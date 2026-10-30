@@ -1,4 +1,4 @@
-﻿Imports System.Data.SqlClient
+﻿Imports MySqlConnector
 Imports System.Collections.Generic
 
 Public Class frmPOS_System
@@ -20,12 +20,36 @@ Public Class frmPOS_System
     Private totalPaid As Decimal = 0
     Private paymentDetails As New List(Of String)()
 
-    Private paymentMethod As String = "Cash" ' Default
+    Private paymentMethod As String = "Cash"
     Private cashAmount As Decimal = 0
     Private onlineAmount As Decimal = 0
 
+    Private Sub frmPOS_System_FormClosing(sender As Object, e As FormClosingEventArgs) Handles MyBase.FormClosing
+        SetUserStatus("OFFLINE")
+    End Sub
+
+    Private Sub SetUserStatus(status As String)
+        Try
+            Using conn As New MySqlConnection(DBConnection.connStr)
+                Dim sql As String = "
+                UPDATE `User_Accounts` 
+                SET `STATUS` = @NewStatus, 
+                    `LAST_LOGIN_DATETIME` = NOW()
+                WHERE `USERNAME` = @User"
+
+                Using cmd As New MySqlCommand(sql, conn)
+                    cmd.Parameters.AddWithValue("@NewStatus", status)
+                    cmd.Parameters.AddWithValue("@User", Login.txtUsername.Text.Trim())
+                    conn.Open()
+                    cmd.ExecuteNonQuery()
+                End Using
+            End Using
+        Catch ex As Exception
+            MessageBox.Show("Status Update Error: " & ex.Message, "Notice", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+        End Try
+    End Sub
+
     Private Sub DeterminePaymentMethod()
-        ' Reset values first
         paymentMethod = "Cash"
         cashAmount = 0
         onlineAmount = 0
@@ -40,13 +64,12 @@ Public Class frmPOS_System
             End If
         Next
 
-        ' Decide final payment type
         If cashAmount > 0 AndAlso onlineAmount > 0 Then
-            paymentMethod = "Split (Cash + Online)"
+            paymentMethod = "Split Payment (Cash + Online)"
         ElseIf onlineAmount > 0 Then
-            paymentMethod = "Online"
+            paymentMethod = "Online Payment"
         Else
-            paymentMethod = "Cash"
+            paymentMethod = "Cash Payment"
         End If
     End Sub
 
@@ -70,16 +93,18 @@ Public Class frmPOS_System
         lblChange.Text = "0.00"
         lblRemainingBalance.Text = ""
         lblRemainingBalance.Visible = False
+
+        SetUserStatus("ONLINE")
     End Sub
 
     Private Sub GetUserBranch()
         Try
-            Using conn As New SqlConnection(DBConnection.connStr)
-                Dim sql As String = "SELECT BRANCH_ID, FULL_NAME FROM dbo.User_Accounts WHERE USERNAME = @Username"
-                Using cmd As New SqlCommand(sql, conn)
+            Using conn As New MySqlConnection(DBConnection.connStr)
+                Dim sql As String = "SELECT `BRANCH_ID`, `FULL_NAME`, `ACCOUNT_ID` FROM `User_Accounts` WHERE `USERNAME` = @Username"
+                Using cmd As New MySqlCommand(sql, conn)
                     cmd.Parameters.AddWithValue("@Username", LoggedInUser)
                     conn.Open()
-                    Using dr As SqlDataReader = cmd.ExecuteReader()
+                    Using dr As MySqlDataReader = cmd.ExecuteReader()
                         If dr.Read() Then
                             UserBranchCode = dr("BRANCH_ID").ToString().Trim()
                             LoggedInUser = dr("FULL_NAME").ToString().Trim()
@@ -98,16 +123,16 @@ Public Class frmPOS_System
 
     Private Sub GetBranchDetails()
         Try
-            Using conn As New SqlConnection(DBConnection.connStr)
-                Dim sql As String = "SELECT BranchName, Address, TIN FROM dbo.Branch_Info WHERE BranchCode = @BranchCode"
+            Using conn As New MySqlConnection(DBConnection.connStr)
+                Dim sql As String = "SELECT `BRANCH` AS BranchName, `ADDRESS`, `TIN`, `ACCOUNT_ID` FROM `branches` WHERE `BRANCH_ID` = @BranchCode"
 
-                Using cmd As New SqlCommand(sql, conn)
+                Using cmd As New MySqlCommand(sql, conn)
                     cmd.Parameters.AddWithValue("@BranchCode", UserBranchCode)
                     conn.Open()
-                    Using dr As SqlDataReader = cmd.ExecuteReader()
+                    Using dr As MySqlDataReader = cmd.ExecuteReader()
                         If dr.Read() Then
                             BranchName = dr("BranchName").ToString().Trim()
-                            BranchAddress = dr("Address").ToString().Trim()
+                            BranchAddress = dr("ADDRESS").ToString().Trim()
                             BranchTIN = dr("TIN").ToString().Trim()
                         Else
                             BranchName = UserBranchCode & " BRANCH"
@@ -160,13 +185,13 @@ Public Class frmPOS_System
 
     Private Sub AddProduct(barcode As String)
         Try
-            Using conn As New SqlConnection(DBConnection.connStr)
-                Dim sql As String = "SELECT BARCODE, DESCRIPTIONS, SIZE, PRICE, AVAILABLE FROM inv.Inventory_Master_file WHERE RTRIM(LTRIM(BARCODE)) = @bcode AND RTRIM(LTRIM(BRANCH_ID)) = @branchId"
-                Using cmd As New SqlCommand(sql, conn)
+            Using conn As New MySqlConnection(DBConnection.connStr)
+                Dim sql As String = "SELECT `BARCODE`, `DESCRIPTIONS`, `SIZE`, `PRICE`, `AVAILABLE` FROM `Inventory_Master_file` WHERE TRIM(`BARCODE`) = @bcode AND TRIM(`BRANCH_ID`) = @branchId"
+                Using cmd As New MySqlCommand(sql, conn)
                     cmd.Parameters.AddWithValue("@bcode", barcode.Trim())
                     cmd.Parameters.AddWithValue("@branchId", UserBranchCode.Trim())
                     conn.Open()
-                    Using dr As SqlDataReader = cmd.ExecuteReader()
+                    Using dr As MySqlDataReader = cmd.ExecuteReader()
                         If dr.Read() Then
                             Dim stockAvailable As Integer = CInt(dr("AVAILABLE"))
                             Dim existingRow As DataGridViewRow = Nothing
@@ -227,9 +252,9 @@ Public Class frmPOS_System
     End Sub
 
     Private Function ProductExistsInAnyBranch(barcode As String) As Boolean
-        Using conn As New SqlConnection(DBConnection.connStr)
-            Dim sql As String = "SELECT COUNT(*) FROM inv.Inventory_Master_file WHERE RTRIM(LTRIM(BARCODE)) = @bcode"
-            Using cmd As New SqlCommand(sql, conn)
+        Using conn As New MySqlConnection(DBConnection.connStr)
+            Dim sql As String = "SELECT COUNT(*) FROM `Inventory_Master_file` WHERE TRIM(`BARCODE`) = @bcode"
+            Using cmd As New MySqlCommand(sql, conn)
                 cmd.Parameters.AddWithValue("@bcode", barcode.Trim())
                 conn.Open()
                 Return CInt(cmd.ExecuteScalar()) > 0
@@ -238,14 +263,12 @@ Public Class frmPOS_System
     End Function
 
     Private Sub dgvCart_KeyDown(sender As Object, e As KeyEventArgs) Handles dgvCart.KeyDown
-        ' When Enter is pressed and a row is selected
         If e.KeyCode = Keys.Enter AndAlso dgvCart.SelectedRows.Count > 0 Then
-            e.SuppressKeyPress = True ' Prevent default beep/action
+            e.SuppressKeyPress = True
 
             Dim row As DataGridViewRow = dgvCart.SelectedRows(0)
 
             Using frmQty As New frmProductQTY()
-                ' Pass the required data
                 frmQty.Barcode = row.Cells("Barcode").Value.ToString().Trim()
                 frmQty.CurrentQty = CInt(row.Cells("Qty").Value)
 
@@ -253,11 +276,9 @@ Public Class frmPOS_System
                     Dim newQuantity As Integer = frmQty.CurrentQty
                     Dim price As Decimal = CDec(row.Cells("Price").Value)
 
-                    ' Update the row
                     row.Cells("Qty").Value = newQuantity
                     row.Cells("SubTotal").Value = Math.Round(price * newQuantity, 2)
 
-                    ' Recalculate total
                     ComputeTotal()
                 End If
             End Using
@@ -356,6 +377,12 @@ Public Class frmPOS_System
         sb.AppendLine("----------------------------------------")
 
         sb.AppendLine($"TOTAL : {totalAmount,20:N2}")
+
+        DeterminePaymentMethod()
+        sb.AppendLine($"PAYMENT METHOD: {paymentMethod}")
+        If cashAmount > 0 Then sb.AppendLine($"Cash Paid: {cashAmount,18:N2}")
+        If onlineAmount > 0 Then sb.AppendLine($"Online Paid: {onlineAmount,16:N2}")
+
         sb.AppendLine($"Amount Paid : {amountPaid,12:N2}")
         sb.AppendLine($"Remaining Balance : {remainingBalance,6:N2}")
         sb.AppendLine($"Change : {changeAmount,20:N2}")
@@ -415,7 +442,6 @@ Public Class frmPOS_System
         totalPaid = Math.Round(totalPaid + applyAmt, 2)
         paymentDetails.Add($"Cash: ₱{applyAmt:N2}")
 
-        ' ✅ SAVE CASH PAYMENT TO DATABASE
         SaveCashPaymentToDB(applyAmt)
 
         txtAmountInput.Clear()
@@ -424,15 +450,15 @@ Public Class frmPOS_System
 
     Private Sub SaveCashPaymentToDB(amount As Decimal)
         Try
-            Using conn As New SqlConnection(DBConnection.connStr)
+            Using conn As New MySqlConnection(DBConnection.connStr)
                 Dim sql As String = "
-                INSERT INTO dbo.Payments (
-                    OrderID, PaymentMethod, ReferenceNumber, AmountPaid, Sender, Remarks, PaymentDate, Status
+                INSERT INTO `Payments` (
+                    `OrderID`, `PaymentMethod`, `ReferenceNumber`, `AmountPaid`, `Sender`, `Remarks`, `PaymentDate`, `Status`
                 ) VALUES (
-                    @OrderID, 'Cash', NULL, @Amount, NULL, 'Cash payment', GETDATE(), 'Completed'
+                    @OrderID, 'Cash', NULL, @Amount, NULL, 'Cash payment', NOW(), 'Completed'
                 )"
 
-                Using cmd As New SqlCommand(sql, conn)
+                Using cmd As New MySqlCommand(sql, conn)
                     cmd.Parameters.AddWithValue("@OrderID", currentOrderID)
                     cmd.Parameters.AddWithValue("@Amount", amount)
                     conn.Open()
@@ -446,29 +472,31 @@ Public Class frmPOS_System
 
     Private Sub SaveSalesTransaction()
         Try
-            Using conn As New SqlConnection(DBConnection.connStr)
+            DeterminePaymentMethod()
+
+            Using conn As New MySqlConnection(DBConnection.connStr)
                 Dim vatable = Math.Round(totalAmount / 1.12D, 2)
                 Dim vatAmt = Math.Round(totalAmount - vatable, 2)
                 Dim itemCount = GetItemCount()
                 Dim discountType = If(discountPercent > 0, "PWD / Senior", "None")
 
                 Dim sql As String = "
-                INSERT INTO dbo.Sales_Transactions (
-                    Transaction_ID, Branch_Code, Cashier_ID, Cashier_Name,
-                    Transaction_Date, Item_Count, Subtotal_Amount, VATable_Amount,
-                    VAT_Amount, Discount_Type, Discount_Percent, Discount_Amount,
-                    Amount_Due, Amount_Paid, Cash_Amount, Online_Amount,
-                    Change_Amount, Payment_Method
-                )
-                VALUES (
-                    @TransID, @BranchCode, @CashierID, @CashierName,
-                    CAST(GETDATE() AS DATE), @ItemCount, @Subtotal, @VATable,
-                    @VAT, @DiscType, @DiscPercent, @DiscAmount,
-                    @AmountDue, @AmountPaid, @CashAmt, @OnlineAmt,
-                    @Change, @PaymentMethod
-                )"
+             INSERT INTO `Sales_Transactions` (
+                 `Transaction_ID`, `Branch_Code`, `Cashier_ID`, `Cashier_Name`,
+                 `Transaction_Date`, `Transaction_Time`, `Item_Count`, `Subtotal_Amount`, `VATable_Amount`,
+                 `VAT_Amount`, `Discount_Type`, `Discount_Percent`, `Discount_Amount`,
+                 `Amount_Due`, `Amount_Paid`, `Cash_Amount`, `Online_Amount`,
+                 `Change_Amount`, `Payment_Method`, `Status`
+             )
+             VALUES (
+                 @TransID, @BranchCode, @CashierID, @CashierName,
+                 CURDATE(), CURTIME(), @ItemCount, @Subtotal, @VATable,
+                 @VAT, @DiscType, @DiscPercent, @DiscAmount,
+                 @AmountDue, @AmountPaid, @CashAmt, @OnlineAmt,
+                 @Change, @PaymentMethod, 'Completed'
+             )"
 
-                Using cmd As New SqlCommand(sql, conn)
+                Using cmd As New MySqlCommand(sql, conn)
                     cmd.Parameters.AddWithValue("@TransID", currentOrderID)
                     cmd.Parameters.AddWithValue("@BranchCode", UserBranchCode)
                     cmd.Parameters.AddWithValue("@CashierID", Login.txtUsername.Text.Trim())
@@ -489,10 +517,158 @@ Public Class frmPOS_System
 
                     conn.Open()
                     cmd.ExecuteNonQuery()
+
+                    Dim updateSalesSql As String = "
+                     UPDATE `branches`
+                     SET `SALES` = IFNULL(`SALES`, 0) + @AddAmount
+                     WHERE TRIM(UPPER(`BRANCH_ID`)) = TRIM(UPPER(@BranchCode))
+                 "
+                    Using cmdUpdate As New MySqlCommand(updateSalesSql, conn)
+                        cmdUpdate.Parameters.AddWithValue("@AddAmount", finalTotal)
+                        cmdUpdate.Parameters.AddWithValue("@BranchCode", UserBranchCode)
+                        cmdUpdate.ExecuteNonQuery()
+                    End Using
+
                 End Using
             End Using
         Catch ex As Exception
             MessageBox.Show("Failed to save sales record: " & ex.Message, "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+        End Try
+    End Sub
+
+    Private Sub SaveToDailySalesSummary()
+        Try
+            Using conn As New MySqlConnection(DBConnection.connStr)
+                Dim checkSql As String = "SELECT 1 FROM `Daily_Sales_Summary` WHERE `Transaction_Date` = CURDATE() AND `Branch_Code` = @BranchCode AND `Cashier_ID` = @CashierID LIMIT 1"
+                Using cmdCheck As New MySqlCommand(checkSql, conn)
+                    cmdCheck.Parameters.AddWithValue("@BranchCode", UserBranchCode)
+                    cmdCheck.Parameters.AddWithValue("@CashierID", Login.txtUsername.Text.Trim())
+                    conn.Open()
+                    Dim exists As Boolean = cmdCheck.ExecuteScalar() IsNot Nothing
+
+                    If exists Then
+                        Dim updSql As String = "
+                        UPDATE `Daily_Sales_Summary`
+                        SET 
+                            `Total_Transactions` = `Total_Transactions` + 1,
+                            `Total_Sales_Amount` = `Total_Sales_Amount` + @SalesAmt,
+                            `Total_Cash` = `Total_Cash` + @CashAmt,
+                            `Total_Online` = `Total_Online` + @OnlineAmt,
+                            `Date_Added` = NOW()
+                        WHERE 
+                            `Transaction_Date` = CURDATE() 
+                            AND `Branch_Code` = @BranchCode 
+                            AND `Cashier_ID` = @CashierID"
+                        Using cmdUpd As New MySqlCommand(updSql, conn)
+                            cmdUpd.Parameters.AddWithValue("@BranchCode", UserBranchCode)
+                            cmdUpd.Parameters.AddWithValue("@CashierID", Login.txtUsername.Text.Trim())
+                            cmdUpd.Parameters.AddWithValue("@SalesAmt", finalTotal)
+                            cmdUpd.Parameters.AddWithValue("@CashAmt", cashAmount)
+                            cmdUpd.Parameters.AddWithValue("@OnlineAmt", onlineAmount)
+                            cmdUpd.ExecuteNonQuery()
+                        End Using
+                    Else
+                        Dim insSql As String = "
+                        INSERT INTO `Daily_Sales_Summary` (
+                            `Branch_Code`, `Cashier_ID`, `Cashier_Name`,
+                            `Transaction_Date`, `Total_Transactions`, `Total_Sales_Amount`,
+                            `Total_Cash`, `Total_Online`, `Date_Added`
+                        )
+                        VALUES (
+                            @BranchCode, @CashierID, @CashierName,
+                            CURDATE(), 1, @SalesAmt,
+                            @CashAmt, @OnlineAmt, NOW()
+                        )"
+                        Using cmdIns As New MySqlCommand(insSql, conn)
+                            cmdIns.Parameters.AddWithValue("@BranchCode", UserBranchCode)
+                            cmdIns.Parameters.AddWithValue("@CashierID", Login.txtUsername.Text.Trim())
+                            cmdIns.Parameters.AddWithValue("@CashierName", LoggedInUser)
+                            cmdIns.Parameters.AddWithValue("@SalesAmt", finalTotal)
+                            cmdIns.Parameters.AddWithValue("@CashAmt", cashAmount)
+                            cmdIns.Parameters.AddWithValue("@OnlineAmt", onlineAmount)
+                            cmdIns.ExecuteNonQuery()
+                        End Using
+                    End If
+                End Using
+            End Using
+        Catch ex As Exception
+            MessageBox.Show("Error updating daily sales summary: " & ex.Message, "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+        End Try
+    End Sub
+
+    Private Sub SaveToDailySalesLog()
+        Try
+            Dim vatable = Math.Round(totalAmount / 1.12D, 2)
+            Dim vatAmt = Math.Round(totalAmount - vatable, 2)
+
+            Dim branchAccountID As String = ""
+            Using connCheck As New MySqlConnection(DBConnection.connStr)
+                Dim sqlCheck As String = "SELECT `ACCOUNT_ID` FROM `branches` WHERE TRIM(UPPER(`BRANCH_ID`)) = TRIM(UPPER(@BranchCode))"
+                Using cmdCheck As New MySqlCommand(sqlCheck, connCheck)
+                    cmdCheck.Parameters.AddWithValue("@BranchCode", UserBranchCode)
+                    connCheck.Open()
+                    Dim result = cmdCheck.ExecuteScalar()
+                    If result IsNot Nothing Then branchAccountID = result.ToString().Trim()
+                End Using
+            End Using
+
+            Using conn As New MySqlConnection(DBConnection.connStr)
+                Dim checkSql As String = "SELECT 1 FROM `Daily_Sales_Log` WHERE `ACCOUNT_ID` = @AccountID AND `BRANCH_ID` = @BranchCode AND `Transaction_Date` = CURDATE() LIMIT 1"
+                Using cmdCheck As New MySqlCommand(checkSql, conn)
+                    cmdCheck.Parameters.AddWithValue("@AccountID", branchAccountID)
+                    cmdCheck.Parameters.AddWithValue("@BranchCode", UserBranchCode)
+                    conn.Open()
+                    Dim exists As Boolean = cmdCheck.ExecuteScalar() IsNot Nothing
+
+                    If exists Then
+                        Dim updSql As String = "
+                        UPDATE `Daily_Sales_Log`
+                        SET
+                            `Total_Transactions` = `Total_Transactions` + 1,
+                            `Cash_Sales` = IFNULL(`Cash_Sales`, 0) + @CashAmt,
+                            `Online_Sales` = IFNULL(`Online_Sales`, 0) + @OnlineAmt,
+                            `Total_Discount` = IFNULL(`Total_Discount`, 0) + @DiscAmt,
+                            `Total_VAT` = IFNULL(`Total_VAT`, 0) + @VatAmt,
+                            `Net_Sales` = IFNULL(`Net_Sales`, 0) + @NetAmt,
+                            `Recorded_At` = NOW()
+                        WHERE `ACCOUNT_ID` = @AccountID AND `BRANCH_ID` = @BranchCode AND `Transaction_Date` = CURDATE()"
+                        Using cmdUpd As New MySqlCommand(updSql, conn)
+                            cmdUpd.Parameters.AddWithValue("@AccountID", branchAccountID)
+                            cmdUpd.Parameters.AddWithValue("@BranchCode", UserBranchCode)
+                            cmdUpd.Parameters.AddWithValue("@CashAmt", cashAmount)
+                            cmdUpd.Parameters.AddWithValue("@OnlineAmt", onlineAmount)
+                            cmdUpd.Parameters.AddWithValue("@DiscAmt", discountAmount)
+                            cmdUpd.Parameters.AddWithValue("@VatAmt", vatAmt)
+                            cmdUpd.Parameters.AddWithValue("@NetAmt", finalTotal)
+                            cmdUpd.ExecuteNonQuery()
+                        End Using
+                    Else
+                        Dim insSql As String = "
+                        INSERT INTO `Daily_Sales_Log` (
+                            `ACCOUNT_ID`, `BRANCH_ID`, `BRANCH_NAME`, `Transaction_Date`,
+                            `Total_Transactions`, `Cash_Sales`, `Online_Sales`, `Total_Discount`,
+                            `Total_VAT`, `Net_Sales`
+                        )
+                        VALUES (
+                            @AccountID, @BranchCode, @BranchName, CURDATE(),
+                            1, @CashAmt, @OnlineAmt, @DiscAmt, @VatAmt, @NetAmt
+                        )"
+                        Using cmdIns As New MySqlCommand(insSql, conn)
+                            cmdIns.Parameters.AddWithValue("@AccountID", branchAccountID)
+                            cmdIns.Parameters.AddWithValue("@BranchCode", UserBranchCode)
+                            cmdIns.Parameters.AddWithValue("@BranchName", BranchName)
+                            cmdIns.Parameters.AddWithValue("@CashAmt", cashAmount)
+                            cmdIns.Parameters.AddWithValue("@OnlineAmt", onlineAmount)
+                            cmdIns.Parameters.AddWithValue("@DiscAmt", discountAmount)
+                            cmdIns.Parameters.AddWithValue("@VatAmt", vatAmt)
+                            cmdIns.Parameters.AddWithValue("@NetAmt", finalTotal)
+                            cmdIns.ExecuteNonQuery()
+                        End Using
+                    End If
+                End Using
+            End Using
+        Catch ex As Exception
+            MessageBox.Show("Error saving to Daily Sales Log: " & ex.Message, "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Warning)
         End Try
     End Sub
 
@@ -514,7 +690,6 @@ Public Class frmPOS_System
 
         Dim changeAmount As Decimal = Math.Max(0, Math.Round(totalNowPaid - finalTotal, 2))
 
-        ' Finalize payment
         If currentInput > 0 Then
             Dim applyAmt As Decimal = Math.Min(currentInput, finalTotal - totalPaid)
             If applyAmt > 0 Then
@@ -525,10 +700,11 @@ Public Class frmPOS_System
         End If
 
         DeductStockFromInventory()
-
         DeterminePaymentMethod()
 
         SaveSalesTransaction()
+        SaveToDailySalesSummary()
+        SaveToDailySalesLog()
         MessageBox.Show(rtbReceipt.Text, "Official Receipt", MessageBoxButtons.OK, MessageBoxIcon.Information)
 
         ResetAll()
@@ -536,13 +712,13 @@ Public Class frmPOS_System
 
     Private Sub DeductStockFromInventory()
         Try
-            Using conn As New SqlConnection(DBConnection.connStr)
+            Using conn As New MySqlConnection(DBConnection.connStr)
                 conn.Open()
                 For Each row As DataGridViewRow In dgvCart.Rows
                     Dim barcode As String = row.Cells("Barcode").Value.ToString().Trim()
                     Dim qtySold As Integer = CInt(row.Cells("Qty").Value)
-                    Dim updateQuery As String = "UPDATE inv.Inventory_Master_file SET AVAILABLE = AVAILABLE - @qty WHERE RTRIM(LTRIM(BARCODE)) = @barcode AND RTRIM(LTRIM(BRANCH_ID)) = @branchId"
-                    Using cmd As New SqlCommand(updateQuery, conn)
+                    Dim updateQuery As String = "UPDATE `Inventory_Master_file` SET `AVAILABLE` = `AVAILABLE` - @qty WHERE TRIM(`BARCODE`) = @barcode AND TRIM(`BRANCH_ID`) = @branchId"
+                    Using cmd As New MySqlCommand(updateQuery, conn)
                         cmd.Parameters.AddWithValue("@qty", qtySold)
                         cmd.Parameters.AddWithValue("@barcode", barcode.Trim())
                         cmd.Parameters.AddWithValue("@branchId", UserBranchCode.Trim())
@@ -580,17 +756,14 @@ Public Class frmPOS_System
     End Sub
 
     Private Sub btnDiscount_Click(sender As Object, e As EventArgs) Handles btnDiscount.Click
-        ' Check if there are items in the cart first
         If dgvCart.Rows.Count = 0 Then
             MessageBox.Show("No items in the cart to apply discount.", "Empty Transaction", MessageBoxButtons.OK, MessageBoxIcon.Warning)
             Return
         End If
 
         Dim frmDisc As New frmPWDDiscount()
-
         frmDisc.TransactionTotal = totalAmount
         frmDisc.ORNumber = currentOrderID
-
         frmDisc.ShowDialog()
     End Sub
 
@@ -599,20 +772,24 @@ Public Class frmPOS_System
             MessageBox.Show("Please select an item to remove.", "No Item Selected", MessageBoxButtons.OK, MessageBoxIcon.Warning)
             Return
         End If
-        If MessageBox.Show("Remove selected item from cart?", "Confirm Action", MessageBoxButtons.YesNo, MessageBoxIcon.Question) = DialogResult.Yes Then
+        If MessageBox.Show("Remove selected item from cart?", "CodeNect System Alliance", MessageBoxButtons.YesNo, MessageBoxIcon.Question) = DialogResult.Yes Then
             dgvCart.Rows.Remove(dgvCart.SelectedRows(0))
             ComputeTotal()
         End If
     End Sub
 
     Private Sub btnCancelTransaction_Click(sender As Object, e As EventArgs) Handles btnCancelTransaction.Click
-        If MessageBox.Show("Cancel the entire transaction?", "Confirm Action", MessageBoxButtons.YesNo, MessageBoxIcon.Question) = DialogResult.Yes Then
+        If MessageBox.Show("Cancel the entire transaction?", "CodeNect System Alliance", MessageBoxButtons.YesNo, MessageBoxIcon.Question) = DialogResult.Yes Then
             ResetAll()
         End If
     End Sub
 
     Private Sub btnExit_Click(sender As Object, e As EventArgs) Handles btnExit.Click
-        Me.Close()
+        If MessageBox.Show("Are you sure you want to exit/logout?", "Confirm", MessageBoxButtons.YesNo, MessageBoxIcon.Question) = DialogResult.Yes Then
+            SetUserStatus("OFFLINE")
+            Me.Hide()
+            Login.Show()
+        End If
     End Sub
 
     Private Sub ResetAll()
@@ -635,10 +812,20 @@ Public Class frmPOS_System
         finalTotal = 0
         totalPaid = 0
         paymentDetails.Clear()
+        cashAmount = 0
+        onlineAmount = 0
+        paymentMethod = "Cash"
         currentOrderID = ""
     End Sub
 
     Private Sub Button1_Click(sender As Object, e As EventArgs) Handles Button1.Click
         frmCash_Declaration.Show()
     End Sub
+
+    Private Sub Button2_Click(sender As Object, e As EventArgs) Handles Button2.Click
+        frmHold_Transaction.Show()
+        Me.Enabled = False
+        frmHold_Transaction.TopMost = True
+    End Sub
+
 End Class

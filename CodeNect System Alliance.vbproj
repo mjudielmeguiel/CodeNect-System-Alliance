@@ -11,7 +11,7 @@
     <AssemblyName>CodeNect System Alliance</AssemblyName>
     <FileAlignment>512</FileAlignment>
     <MyType>WindowsForms</MyType>
-    <TargetFrameworkVersion>v4.8.1</TargetFrameworkVersion>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
     <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
     <Deterministic>true</Deterministic>
     <TargetFrameworkProfile />
@@ -155,6 +155,9 @@
     <SignManifests>true</SignManifests>
   </PropertyGroup>
   <ItemGroup>
+    <Reference Include="BouncyCastle.Cryptography, Version=2.0.0.0, Culture=neutral, PublicKeyToken=072edcf4a5328938, processorArchitecture=MSIL">
+      <HintPath>packages\BouncyCastle.Cryptography.2.6.2\lib\net461\BouncyCastle.Cryptography.dll</HintPath>
+    </Reference>
     <Reference Include="ClosedXML, Version=0.105.0.0, Culture=neutral, PublicKeyToken=fd1eb21b62ae805b, processorArchitecture=MSIL">
       <HintPath>packages\ClosedXML.0.105.0\lib\netstandard2.0\ClosedXML.dll</HintPath>
     </Reference>
@@ -170,11 +173,26 @@
     <Reference Include="ExcelNumberFormat, Version=1.1.0.0, Culture=neutral, PublicKeyToken=23c6f5d73be07eca, processorArchitecture=MSIL">
       <HintPath>packages\ExcelNumberFormat.1.1.0\lib\net20\ExcelNumberFormat.dll</HintPath>
     </Reference>
+    <Reference Include="Google.Protobuf, Version=3.35.0.0, Culture=neutral, PublicKeyToken=a7d26565bac4d604, processorArchitecture=MSIL">
+      <HintPath>packages\Google.Protobuf.3.35.0\lib\net45\Google.Protobuf.dll</HintPath>
+    </Reference>
+    <Reference Include="K4os.Compression.LZ4, Version=1.3.8.0, Culture=neutral, PublicKeyToken=2186fa9121ef231d, processorArchitecture=MSIL">
+      <HintPath>packages\K4os.Compression.LZ4.1.3.8\lib\net462\K4os.Compression.LZ4.dll</HintPath>
+    </Reference>
+    <Reference Include="K4os.Compression.LZ4.Streams, Version=1.3.8.0, Culture=neutral, PublicKeyToken=2186fa9121ef231d, processorArchitecture=MSIL">
+      <HintPath>packages\K4os.Compression.LZ4.Streams.1.3.8\lib\net462\K4os.Compression.LZ4.Streams.dll</HintPath>
+    </Reference>
+    <Reference Include="K4os.Hash.xxHash, Version=1.0.8.0, Culture=neutral, PublicKeyToken=32cd54395057cec3, processorArchitecture=MSIL">
+      <HintPath>packages\K4os.Hash.xxHash.1.0.8\lib\net462\K4os.Hash.xxHash.dll</HintPath>
+    </Reference>
     <Reference Include="MetadataReferenceService.Abstractions, Version=0.0.1.0, Culture=neutral, processorArchitecture=MSIL">
       <HintPath>packages\MetadataReferenceService.Abstractions.0.0.1\lib\netstandard2.0\MetadataReferenceService.Abstractions.dll</HintPath>
     </Reference>
     <Reference Include="MetadataReferenceService.Default, Version=0.0.1.0, Culture=neutral, processorArchitecture=MSIL">
       <HintPath>packages\MetadataReferenceService.Default.0.0.1\lib\net462\MetadataReferenceService.Default.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Bcl.AsyncInterfaces, Version=8.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>packages\Microsoft.Bcl.AsyncInterfaces.8.0.0\lib\net462\Microsoft.Bcl.AsyncInterfaces.dll</HintPath>
     </Reference>
     <Reference Include="Microsoft.Bcl.HashCode, Version=1.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>packages\Microsoft.Bcl.HashCode.1.1.1\lib\net461\Microsoft.Bcl.HashCode.dll</HintPath>
@@ -184,6 +202,18 @@
     </Reference>
     <Reference Include="Microsoft.CodeAnalysis.CSharp, Version=4.8.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
       <HintPath>packages\Microsoft.CodeAnalysis.CSharp.4.8.0\lib\netstandard2.0\Microsoft.CodeAnalysis.CSharp.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Extensions.DependencyInjection.Abstractions, Version=8.0.0.2, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>packages\Microsoft.Extensions.DependencyInjection.Abstractions.8.0.2\lib\net462\Microsoft.Extensions.DependencyInjection.Abstractions.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Extensions.Logging.Abstractions, Version=8.0.0.2, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>packages\Microsoft.Extensions.Logging.Abstractions.8.0.2\lib\net462\Microsoft.Extensions.Logging.Abstractions.dll</HintPath>
+    </Reference>
+    <Reference Include="MySql.Data, Version=26.7.0.0, Culture=neutral, PublicKeyToken=c5687fc88969c44d, processorArchitecture=MSIL">
+      <HintPath>packages\MySql.Data.26.7.0\lib\net48\MySql.Data.dll</HintPath>
+    </Reference>
+    <Reference Include="MySqlConnector, Version=2.0.0.0, Culture=neutral, PublicKeyToken=d33d3e53aa5f8c92, processorArchitecture=MSIL">
+      <HintPath>packages\MySqlConnector.2.6.1\lib\net48\MySqlConnector.dll</HintPath>
     </Reference>
     <Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
       <HintPath>packages\Newtonsoft.Json.13.0.3\lib\net45\Newtonsoft.Json.dll</HintPath>
@@ -209,35 +239,47 @@
     <Reference Include="System">
       <HintPath>..\..\..\..\Program Files (x86)\Reference Assemblies\Microsoft\Framework\.NETFramework\v4.8.1\System.dll</HintPath>
     </Reference>
-    <Reference Include="System.Buffers, Version=4.0.3.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
-      <HintPath>packages\System.Buffers.4.5.1\lib\net461\System.Buffers.dll</HintPath>
+    <Reference Include="System.Buffers, Version=4.0.4.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>packages\System.Buffers.4.6.0\lib\net462\System.Buffers.dll</HintPath>
     </Reference>
     <Reference Include="System.Collections.Immutable, Version=7.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
       <HintPath>packages\System.Collections.Immutable.7.0.0\lib\net462\System.Collections.Immutable.dll</HintPath>
     </Reference>
+    <Reference Include="System.Configuration" />
+    <Reference Include="System.Configuration.ConfigurationManager, Version=10.0.0.8, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>packages\System.Configuration.ConfigurationManager.10.0.8\lib\net462\System.Configuration.ConfigurationManager.dll</HintPath>
+    </Reference>
     <Reference Include="System.Data" />
     <Reference Include="System.Deployment" />
+    <Reference Include="System.Diagnostics.DiagnosticSource, Version=8.0.0.1, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>packages\System.Diagnostics.DiagnosticSource.8.0.1\lib\net462\System.Diagnostics.DiagnosticSource.dll</HintPath>
+    </Reference>
     <Reference Include="System.Drawing" />
-    <Reference Include="System.Memory, Version=4.0.1.2, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
-      <HintPath>packages\System.Memory.4.5.5\lib\net461\System.Memory.dll</HintPath>
+    <Reference Include="System.IO.Pipelines, Version=5.0.0.2, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>packages\System.IO.Pipelines.5.0.2\lib\net461\System.IO.Pipelines.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Management" />
+    <Reference Include="System.Memory, Version=4.0.2.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>packages\System.Memory.4.6.0\lib\net462\System.Memory.dll</HintPath>
     </Reference>
     <Reference Include="System.Messaging" />
     <Reference Include="System.Numerics" />
-    <Reference Include="System.Numerics.Vectors, Version=4.1.4.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
-      <HintPath>packages\System.Numerics.Vectors.4.5.0\lib\net46\System.Numerics.Vectors.dll</HintPath>
+    <Reference Include="System.Numerics.Vectors, Version=4.1.5.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>packages\System.Numerics.Vectors.4.6.0\lib\net462\System.Numerics.Vectors.dll</HintPath>
     </Reference>
     <Reference Include="System.Reflection.Metadata, Version=7.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
       <HintPath>packages\System.Reflection.Metadata.7.0.0\lib\net462\System.Reflection.Metadata.dll</HintPath>
     </Reference>
-    <Reference Include="System.Runtime.CompilerServices.Unsafe, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
-      <HintPath>packages\System.Runtime.CompilerServices.Unsafe.6.0.0\lib\net461\System.Runtime.CompilerServices.Unsafe.dll</HintPath>
+    <Reference Include="System.Runtime.CompilerServices.Unsafe, Version=6.0.3.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>packages\System.Runtime.CompilerServices.Unsafe.6.1.2\lib\net462\System.Runtime.CompilerServices.Unsafe.dll</HintPath>
     </Reference>
     <Reference Include="System.Text.Encoding.CodePages, Version=7.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
       <HintPath>packages\System.Text.Encoding.CodePages.7.0.0\lib\net462\System.Text.Encoding.CodePages.dll</HintPath>
     </Reference>
-    <Reference Include="System.Threading.Tasks.Extensions, Version=4.2.0.1, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
-      <HintPath>packages\System.Threading.Tasks.Extensions.4.5.4\lib\net461\System.Threading.Tasks.Extensions.dll</HintPath>
+    <Reference Include="System.Threading.Tasks.Extensions, Version=4.2.4.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>packages\System.Threading.Tasks.Extensions.4.6.3\lib\net462\System.Threading.Tasks.Extensions.dll</HintPath>
     </Reference>
+    <Reference Include="System.Transactions" />
     <Reference Include="System.Windows.Forms" />
     <Reference Include="System.Xml" />
     <Reference Include="System.Core" />
@@ -245,6 +287,9 @@
     <Reference Include="System.Data.DataSetExtensions" />
     <Reference Include="System.Net.Http" />
     <Reference Include="WindowsBase" />
+    <Reference Include="ZstdSharp, Version=0.8.8.0, Culture=neutral, PublicKeyToken=8d151af33a4ad5cf, processorArchitecture=MSIL">
+      <HintPath>packages\ZstdSharp.Port.0.8.8\lib\net462\ZstdSharp.dll</HintPath>
+    </Reference>
   </ItemGroup>
   <ItemGroup>
     <Import Include="Microsoft.VisualBasic" />
@@ -272,23 +317,65 @@
     <Compile Include="Branch\ADD Branch.vb">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="Branch\frmBranch_Info.Designer.vb">
-      <DependentUpon>frmBranch_Info.vb</DependentUpon>
+    <Compile Include="Dashboard Forms\frmHome.Designer.vb">
+      <DependentUpon>frmHome.vb</DependentUpon>
     </Compile>
-    <Compile Include="Branch\frmBranch_Info.vb">
+    <Compile Include="Dashboard Forms\frmHome.vb">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="DBConnection.vb" />
+    <Compile Include="Discounts\frmDiscountRecords.Designer.vb">
+      <DependentUpon>frmDiscountRecords.vb</DependentUpon>
+    </Compile>
+    <Compile Include="Discounts\frmDiscountRecords.vb">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="frmConnectionSettings.Designer.vb">
       <DependentUpon>frmConnectionSettings.vb</DependentUpon>
     </Compile>
     <Compile Include="frmConnectionSettings.vb">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="inventory\Inventory.Designer.vb">
+    <Compile Include="frmDashboard.Designer.vb">
+      <DependentUpon>frmDashboard.vb</DependentUpon>
+    </Compile>
+    <Compile Include="frmDashboard.vb">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Products ADMIN\frmCategory.Designer.vb">
+      <DependentUpon>frmCategory.vb</DependentUpon>
+    </Compile>
+    <Compile Include="Products ADMIN\frmCategory.vb">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Products ADMIN\frmScanADDProduct.Designer.vb">
+      <DependentUpon>frmScanADDProduct.vb</DependentUpon>
+    </Compile>
+    <Compile Include="Products ADMIN\frmScanADDProduct.vb">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Reports\frmBad_Order.Designer.vb">
+      <DependentUpon>frmBad_Order.vb</DependentUpon>
+    </Compile>
+    <Compile Include="Reports\frmBad_Order.vb">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Reports\frmExpiry.Designer.vb">
+      <DependentUpon>frmExpiry.vb</DependentUpon>
+    </Compile>
+    <Compile Include="Reports\frmExpiry.vb">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Reports\Inventory.Designer.vb">
       <DependentUpon>Inventory.vb</DependentUpon>
     </Compile>
-    <Compile Include="inventory\Inventory.vb">
+    <Compile Include="Reports\Inventory.vb">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Ordering\frmADDStock_QTY.Designer.vb">
+      <DependentUpon>frmADDStock_QTY.vb</DependentUpon>
+    </Compile>
+    <Compile Include="Ordering\frmADDStock_QTY.vb">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Ordering\Ordering_Reports.Designer.vb">
@@ -309,16 +396,16 @@
     <Compile Include="Ordering\Stock_Ordering.vb">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="Ordering\Transaction_Details.Designer.vb">
-      <DependentUpon>Transaction_Details.vb</DependentUpon>
-    </Compile>
-    <Compile Include="Ordering\Transaction_Details.vb">
-      <SubType>Form</SubType>
-    </Compile>
     <Compile Include="Pos System\frmCash_Declaration.Designer.vb">
       <DependentUpon>frmCash_Declaration.vb</DependentUpon>
     </Compile>
     <Compile Include="Pos System\frmCash_Declaration.vb">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Pos System\frmHold_Transaction.Designer.vb">
+      <DependentUpon>frmHold_Transaction.vb</DependentUpon>
+    </Compile>
+    <Compile Include="Pos System\frmHold_Transaction.vb">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Pos System\frmOnlinePayment.Designer.vb">
@@ -357,16 +444,16 @@
     <Compile Include="Price\Price_Adjustment.vb">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="Products\frmADDProduct_Manual.Designer.vb">
+    <Compile Include="Products ADMIN\frmADDProduct_Manual.Designer.vb">
       <DependentUpon>frmADDProduct_Manual.vb</DependentUpon>
     </Compile>
-    <Compile Include="Products\frmADDProduct_Manual.vb">
+    <Compile Include="Products ADMIN\frmADDProduct_Manual.vb">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="Products\frmADDProduct_Scan.Designer.vb">
+    <Compile Include="Products ADMIN\frmADDProduct_Scan.Designer.vb">
       <DependentUpon>frmADDProduct_Scan.vb</DependentUpon>
     </Compile>
-    <Compile Include="Products\frmADDProduct_Scan.vb">
+    <Compile Include="Products ADMIN\frmADDProduct_Scan.vb">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="RTV\frmReturntoVendor_Reports.Designer.vb">
@@ -385,6 +472,18 @@
       <DependentUpon>Branch_Performance.vb</DependentUpon>
     </Compile>
     <Compile Include="Sales\Branch_Performance.vb">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Sales\frmDailySalesSummary.Designer.vb">
+      <DependentUpon>frmDailySalesSummary.vb</DependentUpon>
+    </Compile>
+    <Compile Include="Sales\frmDailySalesSummary.vb">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Sales\frmSalesTransactions.Designer.vb">
+      <DependentUpon>frmSalesTransactions.vb</DependentUpon>
+    </Compile>
+    <Compile Include="Sales\frmSalesTransactions.vb">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="ShelfTag_Printer.Designer.vb">
@@ -411,22 +510,28 @@
     <Compile Include="STR\Transfer_Reports.vb">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="Users\ADD User.Designer.vb">
+    <Compile Include="User Management\ADD User.Designer.vb">
       <DependentUpon>ADD User.vb</DependentUpon>
     </Compile>
-    <Compile Include="Users\ADD User.vb">
+    <Compile Include="User Management\ADD User.vb">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="Users\Edit_User.Designer.vb">
+    <Compile Include="User Management\Edit_User.Designer.vb">
       <DependentUpon>Edit_User.vb</DependentUpon>
     </Compile>
-    <Compile Include="Users\Edit_User.vb">
+    <Compile Include="User Management\Edit_User.vb">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="Vendor\ADD_Vendor.Designer.vb">
+    <Compile Include="Dashboard Forms\frmUsermanager.Designer.vb">
+      <DependentUpon>frmUsermanager.vb</DependentUpon>
+    </Compile>
+    <Compile Include="Dashboard Forms\frmUsermanager.vb">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Vendor System\ADD_Vendor.Designer.vb">
       <DependentUpon>ADD_Vendor.vb</DependentUpon>
     </Compile>
-    <Compile Include="Vendor\ADD_Vendor.vb">
+    <Compile Include="Vendor System\ADD_Vendor.vb">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Branch\Branch Manage.Designer.vb">
@@ -441,10 +546,10 @@
     <Compile Include="DashBoard.vb">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="Products\Description_Manager.Designer.vb">
+    <Compile Include="Products ADMIN\Description_Manager.Designer.vb">
       <DependentUpon>Description_Manager.vb</DependentUpon>
     </Compile>
-    <Compile Include="Products\Description_Manager.vb">
+    <Compile Include="Products ADMIN\Description_Manager.vb">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Login.Designer.vb">
@@ -469,10 +574,10 @@
       <DependentUpon>Settings.settings</DependentUpon>
       <DesignTimeSharedInput>True</DesignTimeSharedInput>
     </Compile>
-    <Compile Include="Products\frmProduct_Information.Designer.vb">
+    <Compile Include="Products ADMIN\frmProduct_Information.Designer.vb">
       <DependentUpon>frmProduct_Information.vb</DependentUpon>
     </Compile>
-    <Compile Include="Products\frmProduct_Information.vb">
+    <Compile Include="Products ADMIN\frmProduct_Information.vb">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Account\Register account.Designer.vb">
@@ -481,28 +586,34 @@
     <Compile Include="Account\Register account.vb">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="Users\User Account Manage.Designer.vb">
-      <DependentUpon>User Account Manage.vb</DependentUpon>
-    </Compile>
-    <Compile Include="Users\User Account Manage.vb">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Vendor\ADD_Vendor_Product.Designer.vb">
+    <Compile Include="Vendor System\ADD_Vendor_Product.Designer.vb">
       <DependentUpon>ADD_Vendor_Product.vb</DependentUpon>
     </Compile>
-    <Compile Include="Vendor\ADD_Vendor_Product.vb">
+    <Compile Include="Vendor System\ADD_Vendor_Product.vb">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="Vendor\Vendor Manage.Designer.vb">
+    <Compile Include="Vendor System\Dashboard Panel Forms\frmDashboard_Summary.Designer.vb">
+      <DependentUpon>frmDashboard_Summary.vb</DependentUpon>
+    </Compile>
+    <Compile Include="Vendor System\Dashboard Panel Forms\frmDashboard_Summary.vb">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Vendor System\frmVendor_Management_Dashboard.Designer.vb">
+      <DependentUpon>frmVendor_Management_Dashboard.vb</DependentUpon>
+    </Compile>
+    <Compile Include="Vendor System\frmVendor_Management_Dashboard.vb">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Vendor System\Vendor Manage.Designer.vb">
       <DependentUpon>Vendor Manage.vb</DependentUpon>
     </Compile>
-    <Compile Include="Vendor\Vendor Manage.vb">
+    <Compile Include="Vendor System\Vendor Manage.vb">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="Vendor\Vendor_Info.Designer.vb">
+    <Compile Include="Vendor System\Vendor_Info.Designer.vb">
       <DependentUpon>Vendor_Info.vb</DependentUpon>
     </Compile>
-    <Compile Include="Vendor\Vendor_Info.vb">
+    <Compile Include="Vendor System\Vendor_Info.vb">
       <SubType>Form</SubType>
     </Compile>
   </ItemGroup>
@@ -513,14 +624,35 @@
     <EmbeddedResource Include="Branch\ADD Branch.resx">
       <DependentUpon>ADD Branch.vb</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="Branch\frmBranch_Info.resx">
-      <DependentUpon>frmBranch_Info.vb</DependentUpon>
+    <EmbeddedResource Include="Dashboard Forms\frmHome.resx">
+      <DependentUpon>frmHome.vb</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Discounts\frmDiscountRecords.resx">
+      <DependentUpon>frmDiscountRecords.vb</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="frmConnectionSettings.resx">
       <DependentUpon>frmConnectionSettings.vb</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="inventory\Inventory.resx">
+    <EmbeddedResource Include="frmDashboard.resx">
+      <DependentUpon>frmDashboard.vb</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Products ADMIN\frmCategory.resx">
+      <DependentUpon>frmCategory.vb</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Products ADMIN\frmScanADDProduct.resx">
+      <DependentUpon>frmScanADDProduct.vb</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Reports\frmBad_Order.resx">
+      <DependentUpon>frmBad_Order.vb</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Reports\frmExpiry.resx">
+      <DependentUpon>frmExpiry.vb</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Reports\Inventory.resx">
       <DependentUpon>Inventory.vb</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Ordering\frmADDStock_QTY.resx">
+      <DependentUpon>frmADDStock_QTY.vb</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Ordering\frmSTO_Information.resx">
       <DependentUpon>frmSTO_Information.vb</DependentUpon>
@@ -531,11 +663,11 @@
     <EmbeddedResource Include="Ordering\Stock_Ordering.resx">
       <DependentUpon>Stock_Ordering.vb</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="Ordering\Transaction_Details.resx">
-      <DependentUpon>Transaction_Details.vb</DependentUpon>
-    </EmbeddedResource>
     <EmbeddedResource Include="Pos System\frmCash_Declaration.resx">
       <DependentUpon>frmCash_Declaration.vb</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Pos System\frmHold_Transaction.resx">
+      <DependentUpon>frmHold_Transaction.vb</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Pos System\frmOnlinePayment.resx">
       <DependentUpon>frmOnlinePayment.vb</DependentUpon>
@@ -555,10 +687,10 @@
     <EmbeddedResource Include="Price\Price_Adjustment.resx">
       <DependentUpon>Price_Adjustment.vb</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="Products\frmADDProduct_Manual.resx">
+    <EmbeddedResource Include="Products ADMIN\frmADDProduct_Manual.resx">
       <DependentUpon>frmADDProduct_Manual.vb</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="Products\frmADDProduct_Scan.resx">
+    <EmbeddedResource Include="Products ADMIN\frmADDProduct_Scan.resx">
       <DependentUpon>frmADDProduct_Scan.vb</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="RTV\frmReturntoVendor_Reports.resx">
@@ -569,6 +701,12 @@
     </EmbeddedResource>
     <EmbeddedResource Include="Sales\Branch_Performance.resx">
       <DependentUpon>Branch_Performance.vb</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Sales\frmDailySalesSummary.resx">
+      <DependentUpon>frmDailySalesSummary.vb</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Sales\frmSalesTransactions.resx">
+      <DependentUpon>frmSalesTransactions.vb</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="ShelfTag_Printer.resx">
       <DependentUpon>ShelfTag_Printer.vb</DependentUpon>
@@ -582,13 +720,16 @@
     <EmbeddedResource Include="STR\Transfer_Reports.resx">
       <DependentUpon>Transfer_Reports.vb</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="Users\ADD User.resx">
+    <EmbeddedResource Include="User Management\ADD User.resx">
       <DependentUpon>ADD User.vb</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="Users\Edit_User.resx">
+    <EmbeddedResource Include="User Management\Edit_User.resx">
       <DependentUpon>Edit_User.vb</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="Vendor\ADD_Vendor.resx">
+    <EmbeddedResource Include="Dashboard Forms\frmUsermanager.resx">
+      <DependentUpon>frmUsermanager.vb</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Vendor System\ADD_Vendor.resx">
       <DependentUpon>ADD_Vendor.vb</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Branch\Branch Manage.resx">
@@ -597,7 +738,7 @@
     <EmbeddedResource Include="DashBoard.resx">
       <DependentUpon>DashBoard.vb</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="Products\Description_Manager.resx">
+    <EmbeddedResource Include="Products ADMIN\Description_Manager.resx">
       <DependentUpon>Description_Manager.vb</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Login.resx">
@@ -609,22 +750,28 @@
       <CustomToolNamespace>My.Resources</CustomToolNamespace>
       <SubType>Designer</SubType>
     </EmbeddedResource>
-    <EmbeddedResource Include="Products\frmProduct_Information.resx">
+    <EmbeddedResource Include="Products ADMIN\frmProduct_Information.resx">
       <DependentUpon>frmProduct_Information.vb</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Account\Register account.resx">
       <DependentUpon>Register account.vb</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="Users\User Account Manage.resx">
-      <DependentUpon>User Account Manage.vb</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Vendor\ADD_Vendor_Product.resx">
+    <EmbeddedResource Include="Vendor System\ADD_Vendor_Product.resx">
       <DependentUpon>ADD_Vendor_Product.vb</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="Vendor\Vendor Manage.resx">
+    <EmbeddedResource Include="Vendor System\Dashboard Panel Forms\frmDashboard_Summary.aa.resx">
+      <DependentUpon>frmDashboard_Summary.vb</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Vendor System\Dashboard Panel Forms\frmDashboard_Summary.resx">
+      <DependentUpon>frmDashboard_Summary.vb</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Vendor System\frmVendor_Management_Dashboard.resx">
+      <DependentUpon>frmVendor_Management_Dashboard.vb</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Vendor System\Vendor Manage.resx">
       <DependentUpon>Vendor Manage.vb</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="Vendor\Vendor_Info.resx">
+    <EmbeddedResource Include="Vendor System\Vendor_Info.resx">
       <DependentUpon>Vendor_Info.vb</DependentUpon>
     </EmbeddedResource>
   </ItemGroup>
@@ -691,6 +838,7 @@
   </ItemGroup>
   <ItemGroup>
     <Folder Include="Badorder\" />
+    <Folder Include="Products user\" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.VisualBasic.targets" />
 </Project>
