@@ -1,4 +1,4 @@
-﻿<Global.Microsoft.VisualBasic.CompilerServices.DesignerGenerated()>
+<Global.Microsoft.VisualBasic.CompilerServices.DesignerGenerated()>
 Partial Class Account_Recovery
     Inherits System.Windows.Forms.Form
 
@@ -28,6 +28,7 @@ Partial Class Account_Recovery
         Dim Label3 As System.Windows.Forms.Label
         Dim Label2 As System.Windows.Forms.Label
         Dim resources As System.ComponentModel.ComponentResourceManager = New System.ComponentModel.ComponentResourceManager(GetType(Account_Recovery))
+        Me.lblRecoveryError = New System.Windows.Forms.Label()
         Me.txtEmail = New System.Windows.Forms.TextBox()
         Me.txtNewPassword = New System.Windows.Forms.TextBox()
         Me.lblPasswordverification = New System.Windows.Forms.Label()
@@ -51,97 +52,107 @@ Partial Class Account_Recovery
         'REASONLabel
         '
         REASONLabel.AutoSize = True
-        REASONLabel.Font = New System.Drawing.Font("Microsoft YaHei UI", 9.75!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-        REASONLabel.Location = New System.Drawing.Point(8, 325)
+        REASONLabel.Font = New System.Drawing.Font("Segoe UI", 9.75!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        REASONLabel.Location = New System.Drawing.Point(12, 382)
         REASONLabel.Name = "REASONLabel"
-        REASONLabel.Size = New System.Drawing.Size(60, 19)
+        REASONLabel.Size = New System.Drawing.Size(58, 17)
         REASONLabel.TabIndex = 7
         REASONLabel.Text = "Reason :"
         '
         'EMAILLabel
         '
         EMAILLabel.AutoSize = True
-        EMAILLabel.Font = New System.Drawing.Font("Microsoft YaHei UI", 9.75!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-        EMAILLabel.Location = New System.Drawing.Point(14, 142)
+        EMAILLabel.Font = New System.Drawing.Font("Segoe UI", 9.75!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        EMAILLabel.Location = New System.Drawing.Point(12, 157)
         EMAILLabel.Name = "EMAILLabel"
-        EMAILLabel.Size = New System.Drawing.Size(48, 19)
+        EMAILLabel.Size = New System.Drawing.Size(46, 17)
         EMAILLabel.TabIndex = 9
         EMAILLabel.Text = "Email :"
         '
         'NEW_PASSWORDLabel
         '
         NEW_PASSWORDLabel.AutoSize = True
-        NEW_PASSWORDLabel.Font = New System.Drawing.Font("Microsoft YaHei UI", 9.75!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-        NEW_PASSWORDLabel.Location = New System.Drawing.Point(5, 245)
+        NEW_PASSWORDLabel.Font = New System.Drawing.Font("Segoe UI", 9.75!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        NEW_PASSWORDLabel.Location = New System.Drawing.Point(12, 232)
         NEW_PASSWORDLabel.Name = "NEW_PASSWORDLabel"
-        NEW_PASSWORDLabel.Size = New System.Drawing.Size(106, 19)
+        NEW_PASSWORDLabel.Size = New System.Drawing.Size(101, 17)
         NEW_PASSWORDLabel.TabIndex = 11
         NEW_PASSWORDLabel.Text = "New Password :"
         '
         'Label3
         '
         Label3.AutoSize = True
-        Label3.Font = New System.Drawing.Font("Microsoft YaHei UI", 9.75!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-        Label3.Location = New System.Drawing.Point(8, 89)
+        Label3.Font = New System.Drawing.Font("Segoe UI", 9.75!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Label3.Location = New System.Drawing.Point(12, 91)
         Label3.Name = "Label3"
-        Label3.Size = New System.Drawing.Size(78, 19)
+        Label3.Size = New System.Drawing.Size(74, 17)
         Label3.TabIndex = 17
         Label3.Text = "Username :"
         '
         'Label2
         '
         Label2.AutoSize = True
-        Label2.Font = New System.Drawing.Font("Microsoft YaHei UI", 9.75!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-        Label2.Location = New System.Drawing.Point(268, 245)
+        Label2.Font = New System.Drawing.Font("Segoe UI", 9.75!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Label2.Location = New System.Drawing.Point(9, 302)
         Label2.Name = "Label2"
-        Label2.Size = New System.Drawing.Size(128, 19)
+        Label2.Size = New System.Drawing.Size(121, 17)
         Label2.TabIndex = 249
         Label2.Text = "Confirm Password :"
+        '
+        'lblRecoveryError
+        '
+        Me.lblRecoveryError.ForeColor = System.Drawing.Color.Maroon
+        Me.lblRecoveryError.Location = New System.Drawing.Point(9, 434)
+        Me.lblRecoveryError.Name = "lblRecoveryError"
+        Me.lblRecoveryError.Size = New System.Drawing.Size(339, 40)
+        Me.lblRecoveryError.TabIndex = 360
+        Me.lblRecoveryError.TextAlign = System.Drawing.ContentAlignment.MiddleLeft
         '
         'txtEmail
         '
         Me.txtEmail.BackColor = System.Drawing.SystemColors.Control
-        Me.txtEmail.Font = New System.Drawing.Font("Microsoft YaHei UI", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-        Me.txtEmail.Location = New System.Drawing.Point(12, 164)
+        Me.txtEmail.Font = New System.Drawing.Font("Segoe UI", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.txtEmail.Location = New System.Drawing.Point(12, 177)
         Me.txtEmail.Name = "txtEmail"
-        Me.txtEmail.Size = New System.Drawing.Size(389, 28)
+        Me.txtEmail.Size = New System.Drawing.Size(339, 29)
         Me.txtEmail.TabIndex = 10
         '
         'txtNewPassword
         '
         Me.txtNewPassword.BackColor = System.Drawing.SystemColors.Control
-        Me.txtNewPassword.Font = New System.Drawing.Font("Microsoft YaHei UI", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-        Me.txtNewPassword.Location = New System.Drawing.Point(12, 267)
+        Me.txtNewPassword.Font = New System.Drawing.Font("Segoe UI", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.txtNewPassword.Location = New System.Drawing.Point(12, 252)
         Me.txtNewPassword.Name = "txtNewPassword"
-        Me.txtNewPassword.Size = New System.Drawing.Size(251, 28)
+        Me.txtNewPassword.Size = New System.Drawing.Size(339, 29)
         Me.txtNewPassword.TabIndex = 12
         Me.txtNewPassword.UseSystemPasswordChar = True
         '
         'lblPasswordverification
         '
         Me.lblPasswordverification.AutoSize = True
-        Me.lblPasswordverification.Location = New System.Drawing.Point(269, 298)
+        Me.lblPasswordverification.Font = New System.Drawing.Font("Segoe UI", 9.75!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.lblPasswordverification.Location = New System.Drawing.Point(12, 354)
         Me.lblPasswordverification.Name = "lblPasswordverification"
-        Me.lblPasswordverification.Size = New System.Drawing.Size(16, 13)
+        Me.lblPasswordverification.Size = New System.Drawing.Size(23, 17)
         Me.lblPasswordverification.TabIndex = 19
         Me.lblPasswordverification.Text = "---"
         '
         'txtUsername
         '
         Me.txtUsername.BackColor = System.Drawing.SystemColors.Control
-        Me.txtUsername.Font = New System.Drawing.Font("Microsoft YaHei UI", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.txtUsername.Font = New System.Drawing.Font("Segoe UI", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.txtUsername.Location = New System.Drawing.Point(12, 111)
         Me.txtUsername.Name = "txtUsername"
-        Me.txtUsername.Size = New System.Drawing.Size(242, 28)
+        Me.txtUsername.Size = New System.Drawing.Size(339, 29)
         Me.txtUsername.TabIndex = 18
         '
         'txtConfirmPassword
         '
         Me.txtConfirmPassword.BackColor = System.Drawing.SystemColors.Control
-        Me.txtConfirmPassword.Font = New System.Drawing.Font("Microsoft YaHei UI", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-        Me.txtConfirmPassword.Location = New System.Drawing.Point(269, 267)
+        Me.txtConfirmPassword.Font = New System.Drawing.Font("Segoe UI", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.txtConfirmPassword.Location = New System.Drawing.Point(12, 322)
         Me.txtConfirmPassword.Name = "txtConfirmPassword"
-        Me.txtConfirmPassword.Size = New System.Drawing.Size(251, 28)
+        Me.txtConfirmPassword.Size = New System.Drawing.Size(339, 29)
         Me.txtConfirmPassword.TabIndex = 15
         Me.txtConfirmPassword.UseSystemPasswordChar = True
         '
@@ -153,7 +164,7 @@ Partial Class Account_Recovery
         Me.Panel1.Dock = System.Windows.Forms.DockStyle.Top
         Me.Panel1.Location = New System.Drawing.Point(0, 0)
         Me.Panel1.Name = "Panel1"
-        Me.Panel1.Size = New System.Drawing.Size(661, 54)
+        Me.Panel1.Size = New System.Drawing.Size(363, 54)
         Me.Panel1.TabIndex = 247
         '
         'Label1
@@ -186,11 +197,11 @@ Partial Class Account_Recovery
         Me.btnCancel.FlatStyle = System.Windows.Forms.FlatStyle.Flat
         Me.btnCancel.Font = New System.Drawing.Font("Microsoft YaHei UI", 9.75!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.btnCancel.ForeColor = System.Drawing.Color.Maroon
-        Me.btnCancel.Location = New System.Drawing.Point(515, 481)
+        Me.btnCancel.Location = New System.Drawing.Point(77, 481)
         Me.btnCancel.Name = "btnCancel"
         Me.btnCancel.Size = New System.Drawing.Size(134, 37)
         Me.btnCancel.TabIndex = 352
-        Me.btnCancel.Text = "Close"
+        Me.btnCancel.Text = "Back to Login"
         Me.btnCancel.TextImageRelation = System.Windows.Forms.TextImageRelation.TextBeforeImage
         Me.btnCancel.UseVisualStyleBackColor = False
         '
@@ -204,7 +215,7 @@ Partial Class Account_Recovery
         Me.btnSave.Font = New System.Drawing.Font("Microsoft YaHei UI", 9.75!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.btnSave.ForeColor = System.Drawing.SystemColors.ButtonHighlight
         Me.btnSave.ImageAlign = System.Drawing.ContentAlignment.MiddleRight
-        Me.btnSave.Location = New System.Drawing.Point(375, 481)
+        Me.btnSave.Location = New System.Drawing.Point(217, 481)
         Me.btnSave.Name = "btnSave"
         Me.btnSave.Size = New System.Drawing.Size(134, 37)
         Me.btnSave.TabIndex = 351
@@ -216,19 +227,20 @@ Partial Class Account_Recovery
         '
         Me.cboReason.BackColor = System.Drawing.SystemColors.Control
         Me.cboReason.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList
-        Me.cboReason.Font = New System.Drawing.Font("Microsoft YaHei UI", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.cboReason.Font = New System.Drawing.Font("Segoe UI", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.cboReason.FormattingEnabled = True
-        Me.cboReason.Location = New System.Drawing.Point(9, 347)
+        Me.cboReason.Location = New System.Drawing.Point(12, 402)
         Me.cboReason.Name = "cboReason"
-        Me.cboReason.Size = New System.Drawing.Size(328, 29)
+        Me.cboReason.Size = New System.Drawing.Size(339, 29)
         Me.cboReason.TabIndex = 359
         '
         'Account_Recovery
         '
         Me.AutoScaleDimensions = New System.Drawing.SizeF(6.0!, 13.0!)
         Me.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font
-        Me.ClientSize = New System.Drawing.Size(661, 530)
+        Me.ClientSize = New System.Drawing.Size(363, 530)
         Me.Controls.Add(Me.cboReason)
+        Me.Controls.Add(Me.lblRecoveryError)
         Me.Controls.Add(Me.btnCancel)
         Me.Controls.Add(Me.btnSave)
         Me.Controls.Add(Label2)
@@ -254,6 +266,7 @@ Partial Class Account_Recovery
         Me.PerformLayout()
 
     End Sub
+    Friend WithEvents lblRecoveryError As Label
     Friend WithEvents txtEmail As TextBox
     Friend WithEvents txtNewPassword As TextBox
     Friend WithEvents txtConfirmPassword As TextBox

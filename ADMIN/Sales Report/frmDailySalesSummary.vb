@@ -1,9 +1,7 @@
 ﻿Imports System.Data
-Imports MySqlConnector
+Imports Npgsql
 
 Public Class frmDailySalesSummary
-
-    Private connStr As String = DBConnection.connStr
     Private ReadOnly _CurrentBranchID As String = Login.LoggedInBranchID
 
     Private Sub frmDailySalesSummary_Load(sender As Object, e As EventArgs) Handles MyBase.Load
@@ -15,31 +13,31 @@ Public Class frmDailySalesSummary
 
     Private Sub LoadSalesSummary()
         Try
-            Using conn As New MySqlConnection(connStr)
+            Using conn As NpgsqlConnection = DBConnection.CreateConnection()
                 Dim sql As New Text.StringBuilder()
                 sql.AppendLine("SELECT")
-                sql.AppendLine("    `summary_id`,")
-                sql.AppendLine("    `account_id`,")
-                sql.AppendLine("    `branch_id`,")
-                sql.AppendLine("    `user_id`,")
-                sql.AppendLine("    `cashier_name`,")
-                sql.AppendLine("    `transaction_date`,")
-                sql.AppendLine("    `total_transactions`,")
-                sql.AppendLine("    `total_sales`,")
-                sql.AppendLine("    `total_cash`,")
-                sql.AppendLine("    `total_online`,")
-                sql.AppendLine("    `date_added`")
-                sql.AppendLine("FROM `daily_sales_summary`")
-                sql.AppendLine("WHERE `transaction_date` BETWEEN @DateFrom AND @DateTo")
-                sql.AppendLine("AND `branch_id` = @BranchID")
-                sql.AppendLine("ORDER BY `transaction_date` DESC, `cashier_name`")
+                sql.AppendLine("    summary_id,")
+                sql.AppendLine("    account_id,")
+                sql.AppendLine("    branch_id,")
+                sql.AppendLine("    user_id,")
+                sql.AppendLine("    cashier_name,")
+                sql.AppendLine("    transaction_date,")
+                sql.AppendLine("    total_transactions,")
+                sql.AppendLine("    total_sales,")
+                sql.AppendLine("    total_cash,")
+                sql.AppendLine("    total_online,")
+                sql.AppendLine("    date_added")
+                sql.AppendLine("FROM daily_sales_summary")
+                sql.AppendLine("WHERE transaction_date BETWEEN @DateFrom AND @DateTo")
+                sql.AppendLine("AND branch_id = @BranchID")
+                sql.AppendLine("ORDER BY transaction_date DESC, cashier_name")
 
-                Using cmd As New MySqlCommand(sql.ToString(), conn)
-                    cmd.Parameters.AddWithValue("@DateFrom", dtpFrom.Value.Date)
-                    cmd.Parameters.AddWithValue("@DateTo", dtpTo.Value.Date.AddDays(1).AddSeconds(-1))
-                    cmd.Parameters.AddWithValue("@BranchID", _CurrentBranchID)
+                Using cmd As New NpgsqlCommand(sql.ToString(), conn)
+                    cmd.Parameters.AddValue("@DateFrom", dtpFrom.Value.Date)
+                    cmd.Parameters.AddValue("@DateTo", dtpTo.Value.Date.AddDays(1).AddSeconds(-1))
+                    cmd.Parameters.AddValue("@BranchID", _CurrentBranchID)
 
-                    Dim da As New MySqlDataAdapter(cmd)
+                    Dim da As New NpgsqlDataAdapter(cmd)
                     Dim dt As New DataTable()
                     da.Fill(dt)
                     dgvBranchList.DataSource = dt

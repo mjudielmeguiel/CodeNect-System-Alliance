@@ -29,7 +29,7 @@ Partial Class ShelfTag_Printer
         Me.btnRefresh = New System.Windows.Forms.Button()
         Me.txtQuantity = New System.Windows.Forms.TextBox()
         Me.txtBarcode = New System.Windows.Forms.TextBox()
-        Me.dgvItems = New System.Windows.Forms.DataGridView()
+        Me.dgvItems = New CodeNectDataGridView()
         Me.Label2 = New System.Windows.Forms.Label()
         Me.rdo50 = New System.Windows.Forms.RadioButton()
         Me.rdo20 = New System.Windows.Forms.RadioButton()

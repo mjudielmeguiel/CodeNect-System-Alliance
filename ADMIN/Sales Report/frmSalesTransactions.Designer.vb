@@ -39,7 +39,7 @@ Partial Class frmSalesTransactions
         Me.btnReset = New System.Windows.Forms.Button()
         Me.dtpTo = New System.Windows.Forms.DateTimePicker()
         Me.dtpFrom = New System.Windows.Forms.DateTimePicker()
-        Me.dgvTransactions = New System.Windows.Forms.DataGridView()
+        Me.dgvTransactions = New CodeNectDataGridView()
         Label2 = New System.Windows.Forms.Label()
         Label1 = New System.Windows.Forms.Label()
         STOCK_AVAILABLELabel = New System.Windows.Forms.Label()

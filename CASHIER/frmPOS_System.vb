@@ -1,4 +1,4 @@
-﻿Imports MySqlConnector
+﻿Imports Npgsql
 Imports System.Collections.Generic
 
 Public Class frmPOS_System
@@ -33,15 +33,15 @@ Public Class frmPOS_System
 
     Private Sub SetUserStatus(status As String)
         Try
-            Using conn As New MySqlConnection(DBConnection.connStr)
+            Using conn As NpgsqlConnection = DBConnection.CreateConnection()
                 Dim sql As String = "
-                UPDATE `user_accounts` 
-                SET `status` = @NewStatus, `last_login` = NOW()
-                WHERE `username` = @User"
+                UPDATE user_accounts
+                SET status = @NewStatus, last_login = NOW()
+                WHERE username = @User"
 
-                Using cmd As New MySqlCommand(sql, conn)
-                    cmd.Parameters.AddWithValue("@NewStatus", status)
-                    cmd.Parameters.AddWithValue("@User", Login.txtUsername.Text.Trim())
+                Using cmd As New NpgsqlCommand(sql, conn)
+                    cmd.Parameters.AddValue("@NewStatus", status)
+                    cmd.Parameters.AddValue("@User", Login.txtUsername.Text.Trim())
                     conn.Open()
                     cmd.ExecuteNonQuery()
                 End Using
@@ -103,12 +103,12 @@ Public Class frmPOS_System
 
     Private Sub GetUserBranch()
         Try
-            Using conn As New MySqlConnection(DBConnection.connStr)
-                Dim sql As String = "SELECT `branch_id`, `full_name`, `account_id`, `user_id` FROM `user_accounts` WHERE `username` = @Username"
-                Using cmd As New MySqlCommand(sql, conn)
-                    cmd.Parameters.AddWithValue("@Username", LoggedInUser)
+            Using conn As NpgsqlConnection = DBConnection.CreateConnection()
+                Dim sql As String = "SELECT branch_id, full_name, account_id, user_id FROM user_accounts WHERE username = @Username"
+                Using cmd As New NpgsqlCommand(sql, conn)
+                    cmd.Parameters.AddValue("@Username", LoggedInUser)
                     conn.Open()
-                    Using dr As MySqlDataReader = cmd.ExecuteReader()
+                    Using dr As NpgsqlDataReader = cmd.ExecuteReader()
                         If dr.Read() Then
                             UserBranchCode = dr("branch_id").ToString().Trim()
                             LoggedInUser = dr("full_name").ToString().Trim()
@@ -130,13 +130,13 @@ Public Class frmPOS_System
 
     Private Sub GetBranchDetails()
         Try
-            Using conn As New MySqlConnection(DBConnection.connStr)
-                Dim sql As String = "SELECT `BRANCH` AS BranchName, `ADDRESS`, `TIN`, `ACCOUNT_ID` FROM `branches` WHERE `BRANCH_ID` = @BranchCode"
+            Using conn As NpgsqlConnection = DBConnection.CreateConnection()
+                Dim sql As String = "SELECT branch AS BranchName, address, tin, account_id FROM branches WHERE branch_id = @BranchCode"
 
-                Using cmd As New MySqlCommand(sql, conn)
-                    cmd.Parameters.AddWithValue("@BranchCode", UserBranchCode)
+                Using cmd As New NpgsqlCommand(sql, conn)
+                    cmd.Parameters.AddValue("@BranchCode", UserBranchCode)
                     conn.Open()
-                    Using dr As MySqlDataReader = cmd.ExecuteReader()
+                    Using dr As NpgsqlDataReader = cmd.ExecuteReader()
                         If dr.Read() Then
                             BranchName = dr("BranchName").ToString().Trim()
                             BranchAddress = dr("ADDRESS").ToString().Trim()
@@ -195,13 +195,13 @@ Public Class frmPOS_System
 
     Private Sub AddProduct(barcode As String)
         Try
-            Using conn As New MySqlConnection(DBConnection.connStr)
-                Dim sql As String = "SELECT `BARCODE`, `DESCRIPTIONS`, `SIZE`, `PRICE`, `AVAILABLE` FROM `inventory_information` WHERE TRIM(`BARCODE`) = @bcode AND TRIM(`BRANCH_ID`) = @branchId"
-                Using cmd As New MySqlCommand(sql, conn)
-                    cmd.Parameters.AddWithValue("@bcode", barcode.Trim())
-                    cmd.Parameters.AddWithValue("@branchId", UserBranchCode.Trim())
+            Using conn As NpgsqlConnection = DBConnection.CreateConnection()
+                Dim sql As String = "SELECT barcode, descriptions, size, price, available FROM inventory_information WHERE TRIM(barcode) = @bcode AND TRIM(branch_id) = @branchId"
+                Using cmd As New NpgsqlCommand(sql, conn)
+                    cmd.Parameters.AddValue("@bcode", barcode.Trim())
+                    cmd.Parameters.AddValue("@branchId", UserBranchCode.Trim())
                     conn.Open()
-                    Using dr As MySqlDataReader = cmd.ExecuteReader()
+                    Using dr As NpgsqlDataReader = cmd.ExecuteReader()
                         If dr.Read() Then
                             Dim stockAvailable As Integer = CInt(dr("AVAILABLE"))
                             Dim existingRow As DataGridViewRow = Nothing
@@ -270,10 +270,10 @@ Public Class frmPOS_System
     End Sub
 
     Private Function ProductExistsInAnyBranch(barcode As String) As Boolean
-        Using conn As New MySqlConnection(DBConnection.connStr)
-            Dim sql As String = "SELECT COUNT(*) FROM `inventory_information` WHERE TRIM(`BARCODE`) = @bcode"
-            Using cmd As New MySqlCommand(sql, conn)
-                cmd.Parameters.AddWithValue("@bcode", barcode.Trim())
+        Using conn As NpgsqlConnection = DBConnection.CreateConnection()
+            Dim sql As String = "SELECT COUNT(*) FROM inventory_information WHERE TRIM(barcode) = @bcode"
+            Using cmd As New NpgsqlCommand(sql, conn)
+                cmd.Parameters.AddValue("@bcode", barcode.Trim())
                 conn.Open()
                 Return CInt(cmd.ExecuteScalar()) > 0
             End Using
@@ -472,17 +472,21 @@ Public Class frmPOS_System
 
     Private Sub SaveCashPaymentToDB(amount As Decimal)
         Try
-            Using conn As New MySqlConnection(DBConnection.connStr)
+            Using conn As NpgsqlConnection = DBConnection.CreateConnection()
                 Dim sql As String = "
-                INSERT INTO `Payments` (
-                    `OrderID`, `PaymentMethod`, `ReferenceNumber`, `AmountPaid`, `Sender`, `Remarks`, `PaymentDate`, `Status`
+                INSERT INTO payments (
+                    transaction_id, account_id, branch_id, user_id, paymentmethod,
+                    referencenumber, amountpaid, sender, remarks, paymentdate, status
                 ) VALUES (
-                    @OrderID, 'Cash', NULL, @Amount, NULL, 'Cash payment', NOW(), 'Completed'
+                    @OrderID, @AccountID, @BranchID, @UserID, 'Cash', NULL, @Amount, NULL, 'Cash payment', NOW(), 'Completed'
                 )"
 
-                Using cmd As New MySqlCommand(sql, conn)
-                    cmd.Parameters.AddWithValue("@OrderID", currentOrderID)
-                    cmd.Parameters.AddWithValue("@Amount", amount)
+                Using cmd As New NpgsqlCommand(sql, conn)
+                    cmd.Parameters.AddValue("@OrderID", currentOrderID)
+                    cmd.Parameters.AddValue("@AccountID", Login.LoggedInAccountID)
+                    cmd.Parameters.AddValue("@BranchID", UserBranchCode)
+                    cmd.Parameters.AddValue("@UserID", LoggedInUserID.ToString())
+                    cmd.Parameters.AddValue("@Amount", amount)
                     conn.Open()
                     cmd.ExecuteNonQuery()
                 End Using
@@ -495,56 +499,56 @@ Public Class frmPOS_System
 
     Private Sub SaveSalesTransaction(ByVal changeValue As Decimal)
         Try
-            Using conn As New MySqlConnection(DBConnection.connStr)
+            Using conn As NpgsqlConnection = DBConnection.CreateConnection()
                 Dim vatable = Math.Round(totalAmount / (1 + VAT_RATE), 2)
                 Dim vatAmt = Math.Round(totalAmount - vatable, 2)
                 Dim itemCount = GetItemCount()
                 Dim discountType = If(discountPercent > 0, "PWD / Senior", "None")
 
                 Dim sql As String = "
-            INSERT INTO `sales_transactions` (
-                `transaction_id`, `branch_id`, `user_id`, `user_name`,
-                `transaction_date`, `transaction_time`, `item_count`, `subtotal_amount`, `vatable_amount`,
-                `vat_amount`, `discount_type`, `discount_percent`, `discount_amount`,
-                `amount_due`, `amount_paid`, `cash_amount`, `online_amount`,
-                `change_amount`, `payment_method`, `status`
+            INSERT INTO sales_transactions (
+                transaction_id, branch_id, user_id, user_name,
+                transaction_date, transaction_time, item_count, subtotal_amount, vatable_amount,
+                vat_amount, discount_type, discount_percent, discount_amount,
+                amount_due, amount_paid, cash_amount, online_amount,
+                change_amount, payment_method, status
             ) VALUES (
                 @TransID, @BranchID, @UserID, @UserName,
-                CURDATE(), CURTIME(), @ItemCount, @Subtotal, @VATable,
+                CURRENT_DATE, LOCALTIMESTAMP(0), @ItemCount, @Subtotal, @VATable,
                 @VAT, @DiscType, @DiscPercent, @DiscAmount,
                 @AmountDue, @AmountPaid, @CashAmt, @OnlineAmt,
                 @Change, @PaymentMethod, 'Completed'
             )"
 
-                Using cmd As New MySqlCommand(sql, conn)
-                    cmd.Parameters.AddWithValue("@TransID", currentOrderID)
-                    cmd.Parameters.AddWithValue("@BranchID", UserBranchCode)
-                    cmd.Parameters.AddWithValue("@UserID", LoggedInUserID)
-                    cmd.Parameters.AddWithValue("@UserName", LoggedInUser)
-                    cmd.Parameters.AddWithValue("@ItemCount", itemCount)
-                    cmd.Parameters.AddWithValue("@Subtotal", totalAmount)
-                    cmd.Parameters.AddWithValue("@VATable", vatable)
-                    cmd.Parameters.AddWithValue("@VAT", vatAmt)
-                    cmd.Parameters.AddWithValue("@DiscType", discountType)
-                    cmd.Parameters.AddWithValue("@DiscPercent", discountPercent)
-                    cmd.Parameters.AddWithValue("@DiscAmount", discountAmount)
-                    cmd.Parameters.AddWithValue("@AmountDue", finalTotal)
-                    cmd.Parameters.AddWithValue("@AmountPaid", Math.Min(totalPaid, finalTotal))
-                    cmd.Parameters.AddWithValue("@CashAmt", cashAmount)
-                    cmd.Parameters.AddWithValue("@OnlineAmt", onlineAmount)
-                    cmd.Parameters.AddWithValue("@Change", Math.Round(changeValue, 2))
-                    cmd.Parameters.AddWithValue("@PaymentMethod", paymentMethod)
+                Using cmd As New NpgsqlCommand(sql, conn)
+                    cmd.Parameters.AddValue("@TransID", currentOrderID)
+                    cmd.Parameters.AddValue("@BranchID", UserBranchCode)
+                    cmd.Parameters.AddValue("@UserID", LoggedInUserID)
+                    cmd.Parameters.AddValue("@UserName", LoggedInUser)
+                    cmd.Parameters.AddValue("@ItemCount", itemCount)
+                    cmd.Parameters.AddValue("@Subtotal", totalAmount)
+                    cmd.Parameters.AddValue("@VATable", vatable)
+                    cmd.Parameters.AddValue("@VAT", vatAmt)
+                    cmd.Parameters.AddValue("@DiscType", discountType)
+                    cmd.Parameters.AddValue("@DiscPercent", discountPercent)
+                    cmd.Parameters.AddValue("@DiscAmount", discountAmount)
+                    cmd.Parameters.AddValue("@AmountDue", finalTotal)
+                    cmd.Parameters.AddValue("@AmountPaid", Math.Min(totalPaid, finalTotal))
+                    cmd.Parameters.AddValue("@CashAmt", cashAmount)
+                    cmd.Parameters.AddValue("@OnlineAmt", onlineAmount)
+                    cmd.Parameters.AddValue("@Change", Math.Round(changeValue, 2))
+                    cmd.Parameters.AddValue("@PaymentMethod", paymentMethod)
 
                     conn.Open()
                     cmd.ExecuteNonQuery()
 
                     Dim updateSalesSql As String = "
-                UPDATE `branches`
-                SET `SALES` = IFNULL(`SALES`, 0) + @AddAmount
-                WHERE TRIM(UPPER(`BRANCH_ID`)) = TRIM(UPPER(@BranchID))"
-                    Using cmdUpdate As New MySqlCommand(updateSalesSql, conn)
-                        cmdUpdate.Parameters.AddWithValue("@AddAmount", finalTotal)
-                        cmdUpdate.Parameters.AddWithValue("@BranchID", UserBranchCode)
+                UPDATE branches
+                SET sales = COALESCE(sales, 0) + @AddAmount
+                WHERE TRIM(UPPER(branch_id)) = TRIM(UPPER(@BranchID))"
+                    Using cmdUpdate As New NpgsqlCommand(updateSalesSql, conn)
+                        cmdUpdate.Parameters.AddValue("@AddAmount", finalTotal)
+                        cmdUpdate.Parameters.AddValue("@BranchID", UserBranchCode)
                         cmdUpdate.ExecuteNonQuery()
                     End Using
                 End Using
@@ -558,58 +562,58 @@ Public Class frmPOS_System
 
     Private Sub SaveToDailySalesSummary()
         Try
-            Using conn As New MySqlConnection(DBConnection.connStr)
-                Dim checkSql As String = "SELECT 1 FROM `daily_sales_summary` WHERE `transaction_date` = CURDATE() AND `branch_id` = @BranchID AND `user_id` = @UserID LIMIT 1"
-                Using cmdCheck As New MySqlCommand(checkSql, conn)
-                    cmdCheck.Parameters.AddWithValue("@BranchID", UserBranchCode)
-                    cmdCheck.Parameters.AddWithValue("@UserID", LoggedInUserID)
+            Using conn As NpgsqlConnection = DBConnection.CreateConnection()
+                Dim checkSql As String = "SELECT 1 FROM daily_sales_summary WHERE transaction_date = CURRENT_DATE AND branch_id = @BranchID AND user_id = @UserID LIMIT 1"
+                Using cmdCheck As New NpgsqlCommand(checkSql, conn)
+                    cmdCheck.Parameters.AddValue("@BranchID", UserBranchCode)
+                    cmdCheck.Parameters.AddValue("@UserID", LoggedInUserID)
                     conn.Open()
                     Dim exists As Boolean = cmdCheck.ExecuteScalar() IsNot Nothing
 
                     If exists Then
                         Dim updSql As String = "
-                        UPDATE `daily_sales_summary`
+                        UPDATE daily_sales_summary
                         SET 
-                            `transaction_id` = @TransID,
-                            `total_transactions` = `total_transactions` + 1,
-                            `total_sales` = `total_sales` + @SalesAmt,
-                            `total_cash` = `total_cash` + @CashAmt,
-                            `total_online` = `total_online` + @OnlineAmt,
-                            `date_added` = NOW()
+                            transaction_id = @TransID,
+                            total_transactions = total_transactions + 1,
+                            total_sales = total_sales + @SalesAmt,
+                            total_cash = total_cash + @CashAmt,
+                            total_online = total_online + @OnlineAmt,
+                            date_added = NOW()
                         WHERE 
-                            `transaction_date` = CURDATE() 
-                            AND `branch_id` = @BranchID 
-                            AND `user_id` = @UserID"
-                        Using cmdUpd As New MySqlCommand(updSql, conn)
-                            cmdUpd.Parameters.AddWithValue("@TransID", currentOrderID)
-                            cmdUpd.Parameters.AddWithValue("@BranchID", UserBranchCode)
-                            cmdUpd.Parameters.AddWithValue("@UserID", LoggedInUserID)
-                            cmdUpd.Parameters.AddWithValue("@SalesAmt", finalTotal)
-                            cmdUpd.Parameters.AddWithValue("@CashAmt", cashAmount)
-                            cmdUpd.Parameters.AddWithValue("@OnlineAmt", onlineAmount)
+                            transaction_date = CURRENT_DATE
+                            AND branch_id = @BranchID
+                            AND user_id = @UserID"
+                        Using cmdUpd As New NpgsqlCommand(updSql, conn)
+                            cmdUpd.Parameters.AddValue("@TransID", currentOrderID)
+                            cmdUpd.Parameters.AddValue("@BranchID", UserBranchCode)
+                            cmdUpd.Parameters.AddValue("@UserID", LoggedInUserID)
+                            cmdUpd.Parameters.AddValue("@SalesAmt", finalTotal)
+                            cmdUpd.Parameters.AddValue("@CashAmt", cashAmount)
+                            cmdUpd.Parameters.AddValue("@OnlineAmt", onlineAmount)
                             cmdUpd.ExecuteNonQuery()
                         End Using
                     Else
                         Dim insSql As String = "
-                        INSERT INTO `daily_sales_summary` (
-                            `transaction_id`, `account_id`, `branch_id`, `user_id`, `cashier_name`,
-                            `transaction_date`, `total_transactions`, `total_sales`,
-                            `total_cash`, `total_online`, `date_added`
+                        INSERT INTO daily_sales_summary (
+                            transaction_id, account_id, branch_id, user_id, cashier_name,
+                            transaction_date, total_transactions, total_sales,
+                            total_cash, total_online, date_added
                         )
                         VALUES (
                             @TransID, @AccountID, @BranchID, @UserID, @CashierName,
-                            CURDATE(), 1, @SalesAmt,
+                            CURRENT_DATE, 1, @SalesAmt,
                             @CashAmt, @OnlineAmt, NOW()
                         )"
-                        Using cmdIns As New MySqlCommand(insSql, conn)
-                            cmdIns.Parameters.AddWithValue("@TransID", currentOrderID)
-                            cmdIns.Parameters.AddWithValue("@AccountID", BranchAccountID)
-                            cmdIns.Parameters.AddWithValue("@BranchID", UserBranchCode)
-                            cmdIns.Parameters.AddWithValue("@UserID", LoggedInUserID)
-                            cmdIns.Parameters.AddWithValue("@CashierName", LoggedInUser)
-                            cmdIns.Parameters.AddWithValue("@SalesAmt", finalTotal)
-                            cmdIns.Parameters.AddWithValue("@CashAmt", cashAmount)
-                            cmdIns.Parameters.AddWithValue("@OnlineAmt", onlineAmount)
+                        Using cmdIns As New NpgsqlCommand(insSql, conn)
+                            cmdIns.Parameters.AddValue("@TransID", currentOrderID)
+                            cmdIns.Parameters.AddValue("@AccountID", BranchAccountID)
+                            cmdIns.Parameters.AddValue("@BranchID", UserBranchCode)
+                            cmdIns.Parameters.AddValue("@UserID", LoggedInUserID)
+                            cmdIns.Parameters.AddValue("@CashierName", LoggedInUser)
+                            cmdIns.Parameters.AddValue("@SalesAmt", finalTotal)
+                            cmdIns.Parameters.AddValue("@CashAmt", cashAmount)
+                            cmdIns.Parameters.AddValue("@OnlineAmt", onlineAmount)
                             cmdIns.ExecuteNonQuery()
                         End Using
                     End If
@@ -668,16 +672,16 @@ Public Class frmPOS_System
 
     Private Sub DeductStockFromInventory()
         Try
-            Using conn As New MySqlConnection(DBConnection.connStr)
+            Using conn As NpgsqlConnection = DBConnection.CreateConnection()
                 conn.Open()
                 For Each row As DataGridViewRow In dgvCart.Rows
                     Dim barcode As String = row.Cells("Barcode").Value.ToString().Trim()
                     Dim qtySold As Integer = CInt(row.Cells("Qty").Value)
-                    Dim updateQuery As String = "UPDATE `inventory_information` SET `AVAILABLE` = `AVAILABLE` - @qty WHERE TRIM(`BARCODE`) = @barcode AND TRIM(`BRANCH_ID`) = @branchId"
-                    Using cmd As New MySqlCommand(updateQuery, conn)
-                        cmd.Parameters.AddWithValue("@qty", qtySold)
-                        cmd.Parameters.AddWithValue("@barcode", barcode.Trim())
-                        cmd.Parameters.AddWithValue("@branchId", UserBranchCode.Trim())
+                    Dim updateQuery As String = "UPDATE inventory_information SET available = available - @qty WHERE TRIM(barcode) = @barcode AND TRIM(branch_id) = @branchId"
+                    Using cmd As New NpgsqlCommand(updateQuery, conn)
+                        cmd.Parameters.AddValue("@qty", qtySold)
+                        cmd.Parameters.AddValue("@barcode", barcode.Trim())
+                        cmd.Parameters.AddValue("@branchId", UserBranchCode.Trim())
                         cmd.ExecuteNonQuery()
                     End Using
                     AuditLogger.LogAction("STOCK_DEDUCT", "POS", $"Stock deducted | Barcode: {barcode} | Qty: {qtySold} | TransID: {currentOrderID}")

@@ -51,7 +51,7 @@ Partial Class Uploads
         Me.DataGridViewTextBoxColumn4 = New System.Windows.Forms.DataGridViewTextBoxColumn()
         Me.DataGridViewTextBoxColumn2 = New System.Windows.Forms.DataGridViewTextBoxColumn()
         Me.DataGridViewTextBoxColumn1 = New System.Windows.Forms.DataGridViewTextBoxColumn()
-        Me.PcountDataGridView = New System.Windows.Forms.DataGridView()
+        Me.PcountDataGridView = New CodeNectDataGridView()
         Me.Panel1.SuspendLayout()
         CType(Me.adminpic, System.ComponentModel.ISupportInitialize).BeginInit()
         CType(Me.userPic, System.ComponentModel.ISupportInitialize).BeginInit()

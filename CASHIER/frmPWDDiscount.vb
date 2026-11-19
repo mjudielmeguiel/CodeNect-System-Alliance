@@ -1,5 +1,5 @@
 ﻿Imports ClosedXML.Excel
-Imports MySqlConnector
+Imports Npgsql
 
 Public Class frmPWDDiscount
 
@@ -8,8 +8,6 @@ Public Class frmPWDDiscount
     Public Property DiscountAmount As Decimal = 0
     Public Property FinalAmount As Decimal = 0
     Public Property ORNumber As String = ""
-
-    Private connStr As String = DBConnection.connStr
     ' ✅ HARDCODED NA LANG LAHAT — WALANG KUKUHA SA DATABASE
     Private Const _vatRatePct As Decimal = 12D
     Private Const _discountRatePct As Decimal = 20D
@@ -63,13 +61,13 @@ Public Class frmPWDDiscount
         If idNum = "" Then Exit Sub
 
         Try
-            Using conn As New MySqlConnection(connStr)
-                Dim query As String = "SELECT * FROM `PWD_DISCOUNT` WHERE `ID_NUMBER` = @idnum ORDER BY `DATERECORDED` DESC LIMIT 1"
-                Using cmd As New MySqlCommand(query, conn)
-                    cmd.Parameters.AddWithValue("@idnum", idNum)
+            Using conn As NpgsqlConnection = DBConnection.CreateConnection()
+                Dim query As String = "SELECT * FROM pwd_discount WHERE id_number = @idnum ORDER BY daterecorded DESC LIMIT 1"
+                Using cmd As New NpgsqlCommand(query, conn)
+                    cmd.Parameters.AddValue("@idnum", idNum)
                     conn.Open()
 
-                    Using dr As MySqlDataReader = cmd.ExecuteReader()
+                    Using dr As NpgsqlDataReader = cmd.ExecuteReader()
                         If dr.Read() Then
                             cboDiscountType.Text = dr("ID_TYPE").ToString().Trim()
                             txtFullName.Text = dr("FULL_NAME").ToString().Trim()
@@ -150,35 +148,35 @@ Public Class frmPWDDiscount
 
     Private Sub SaveToDatabase()
         Try
-            Using conn As New MySqlConnection(connStr)
-                Dim sql = "INSERT INTO `PWD_DISCOUNT` (" &
-                          "`ACCOUNT_ID`, `BRANCH_ID`, `ID_TYPE`, `ID_NUMBER`, `FULL_NAME`, `SUFFIX`, `GENDER`, " &
-                          "`ADDRESS`, `NATIONALITY`, `DATECREATED`, `DATERECORDED`, `DATEOFBIRTH`, " &
-                          "`DISCOUNT_PERCENT`, `DISCOUNT_AMOUNT`, `VAT_EXEMPT`, `TRANSACTION_TOTAL`, `AMOUNT_AFTER_DISCOUNT`, `OR_NUMBER`, `TRANSACTION_ID`" &
+            Using conn As NpgsqlConnection = DBConnection.CreateConnection()
+                Dim sql = "INSERT INTO pwd_discount (" &
+                          "account_id, branch_id, id_type, id_number, full_name, suffix, gender, " &
+                          "address, nationality, datecreated, daterecorded, dateofbirth, " &
+                          "discount_percent, discount_amount, vat_exempt, transaction_total, amount_after_discount, or_number, transaction_id" &
                           ") VALUES (" &
                           "@AccountID, @BranchID, @IDType, @IDNumber, @FullName, @Suffix, @Gender, " &
                           "@Address, @Nationality, NOW(), NOW(), @DOB, " &
                           "@DiscPct, @DiscAmt, @VATExempt, @Total, @Net, @OR, @TransID" &
                           ")"
 
-                Using cmd As New MySqlCommand(sql, conn)
-                    cmd.Parameters.AddWithValue("@AccountID", Login.LoggedInAccountID)
-                    cmd.Parameters.AddWithValue("@BranchID", Login.LoggedInBranchID)
-                    cmd.Parameters.AddWithValue("@IDType", cboDiscountType.Text.Trim())
-                    cmd.Parameters.AddWithValue("@IDNumber", txtIDNumber.Text.Trim())
-                    cmd.Parameters.AddWithValue("@FullName", txtFullName.Text.Trim())
-                    cmd.Parameters.AddWithValue("@Suffix", If(String.IsNullOrWhiteSpace(cboSuffix.Text), DBNull.Value, cboSuffix.Text.Trim()))
-                    cmd.Parameters.AddWithValue("@Gender", If(rdomale.Checked, "Male", "Female"))
-                    cmd.Parameters.AddWithValue("@Address", txtAddress.Text.Trim())
-                    cmd.Parameters.AddWithValue("@Nationality", If(String.IsNullOrWhiteSpace(txtNationality.Text), "Filipino", txtNationality.Text.Trim()))
-                    cmd.Parameters.AddWithValue("@DOB", If(dtpDateOfBirth.CustomFormat = " ", DBNull.Value, dtpDateOfBirth.Value.Date))
-                    cmd.Parameters.AddWithValue("@DiscPct", _discountRatePct)
-                    cmd.Parameters.AddWithValue("@DiscAmt", DiscountAmount)
-                    cmd.Parameters.AddWithValue("@VATExempt", If(_isVATExempt, 1, 0))
-                    cmd.Parameters.AddWithValue("@Total", TransactionTotal)
-                    cmd.Parameters.AddWithValue("@Net", FinalAmount)
-                    cmd.Parameters.AddWithValue("@OR", If(String.IsNullOrWhiteSpace(ORNumber), DBNull.Value, ORNumber.Trim()))
-                    cmd.Parameters.AddWithValue("@TransID", If(String.IsNullOrWhiteSpace(ORNumber), DBNull.Value, ORNumber.Trim()))
+                Using cmd As New NpgsqlCommand(sql, conn)
+                    cmd.Parameters.AddValue("@AccountID", Login.LoggedInAccountID)
+                    cmd.Parameters.AddValue("@BranchID", Login.LoggedInBranchID)
+                    cmd.Parameters.AddValue("@IDType", cboDiscountType.Text.Trim())
+                    cmd.Parameters.AddValue("@IDNumber", txtIDNumber.Text.Trim())
+                    cmd.Parameters.AddValue("@FullName", txtFullName.Text.Trim())
+                    cmd.Parameters.AddValue("@Suffix", If(String.IsNullOrWhiteSpace(cboSuffix.Text), DBNull.Value, cboSuffix.Text.Trim()))
+                    cmd.Parameters.AddValue("@Gender", If(rdomale.Checked, "Male", "Female"))
+                    cmd.Parameters.AddValue("@Address", txtAddress.Text.Trim())
+                    cmd.Parameters.AddValue("@Nationality", If(String.IsNullOrWhiteSpace(txtNationality.Text), "Filipino", txtNationality.Text.Trim()))
+                    cmd.Parameters.AddValue("@DOB", If(dtpDateOfBirth.CustomFormat = " ", DBNull.Value, dtpDateOfBirth.Value.Date))
+                    cmd.Parameters.AddValue("@DiscPct", _discountRatePct)
+                    cmd.Parameters.AddValue("@DiscAmt", DiscountAmount)
+                    cmd.Parameters.AddValue("@VATExempt", _isVATExempt)
+                    cmd.Parameters.AddValue("@Total", TransactionTotal)
+                    cmd.Parameters.AddValue("@Net", FinalAmount)
+                    cmd.Parameters.AddValue("@OR", If(String.IsNullOrWhiteSpace(ORNumber), DBNull.Value, ORNumber.Trim()))
+                    cmd.Parameters.AddValue("@TransID", If(String.IsNullOrWhiteSpace(ORNumber), DBNull.Value, ORNumber.Trim()))
 
                     conn.Open()
                     cmd.ExecuteNonQuery()

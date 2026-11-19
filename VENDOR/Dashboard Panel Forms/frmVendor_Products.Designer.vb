@@ -31,7 +31,7 @@ Partial Class frmVendor_Products
         Me.Label4 = New System.Windows.Forms.Label()
         Me.txtSearch = New System.Windows.Forms.TextBox()
         Me.btnaddproduct = New System.Windows.Forms.Button()
-        Me.dgvProducts = New System.Windows.Forms.DataGridView()
+        Me.dgvProducts = New CodeNectDataGridView()
         CType(Me.dgvProducts, System.ComponentModel.ISupportInitialize).BeginInit()
         Me.SuspendLayout()
         '

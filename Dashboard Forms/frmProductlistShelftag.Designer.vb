@@ -23,7 +23,7 @@ Partial Class frmProductlistShelftag
     <System.Diagnostics.DebuggerStepThrough()> _
     Private Sub InitializeComponent()
         Dim resources As System.ComponentModel.ComponentResourceManager = New System.ComponentModel.ComponentResourceManager(GetType(frmProductlistShelftag))
-        Me.dgvProductList = New System.Windows.Forms.DataGridView()
+        Me.dgvProductList = New CodeNectDataGridView()
         Me.txtSearch = New System.Windows.Forms.TextBox()
         Me.btnClose = New System.Windows.Forms.Button()
         Me.btnrefresh = New System.Windows.Forms.Button()

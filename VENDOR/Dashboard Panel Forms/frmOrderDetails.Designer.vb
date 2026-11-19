@@ -25,7 +25,7 @@ Partial Class frmOrderDetails
         Dim DataGridViewCellStyle5 As System.Windows.Forms.DataGridViewCellStyle = New System.Windows.Forms.DataGridViewCellStyle()
         Dim DataGridViewCellStyle6 As System.Windows.Forms.DataGridViewCellStyle = New System.Windows.Forms.DataGridViewCellStyle()
         Dim resources As System.ComponentModel.ComponentResourceManager = New System.ComponentModel.ComponentResourceManager(GetType(frmOrderDetails))
-        Me.dgvOrderDetails = New System.Windows.Forms.DataGridView()
+        Me.dgvOrderDetails = New CodeNectDataGridView()
         Me.lblPONumber = New System.Windows.Forms.Label()
         Me.btnOrderPlaced = New System.Windows.Forms.Button()
         Me.btnClose = New System.Windows.Forms.Button()

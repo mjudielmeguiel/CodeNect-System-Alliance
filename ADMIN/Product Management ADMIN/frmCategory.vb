@@ -1,9 +1,8 @@
 ﻿Imports System.Data
-Imports MySqlConnector
+Imports Npgsql
 
 Public Class frmCategory
     Private CurrentAccountID As String = ""
-    Private connStr As String = DBConnection.connStr
 
     Private Sub frmCategory_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         CurrentAccountID = Login.LoggedInAccountID
@@ -15,10 +14,10 @@ Public Class frmCategory
     Private Sub LoadCategoryList()
         Try
             lstCategories.Items.Clear()
-            Using conn As New MySqlConnection(connStr)
-                Dim qry As String = "SELECT `category_name` FROM `product_categories` WHERE `ACCOUNT_ID` = @Acc ORDER BY `category_name`"
-                Using cmd As New MySqlCommand(qry, conn)
-                    cmd.Parameters.AddWithValue("@Acc", CurrentAccountID)
+            Using conn As NpgsqlConnection = DBConnection.CreateConnection()
+                Dim qry As String = "SELECT category_name FROM product_categories WHERE account_id = @Acc ORDER BY category_name"
+                Using cmd As New NpgsqlCommand(qry, conn)
+                    cmd.Parameters.AddValue("@Acc", CurrentAccountID)
                     conn.Open()
                     Dim dr = cmd.ExecuteReader()
                     Dim count As Integer = 0
@@ -47,13 +46,13 @@ Public Class frmCategory
         End If
 
         Try
-            Using conn As New MySqlConnection(connStr)
+            Using conn As NpgsqlConnection = DBConnection.CreateConnection()
                 conn.Open()
 
-                Dim checkSql As String = "SELECT COUNT(*) FROM `product_categories` WHERE `ACCOUNT_ID` = @Acc AND `category_name` = @Name"
-                Using cmdCheck As New MySqlCommand(checkSql, conn)
-                    cmdCheck.Parameters.AddWithValue("@Acc", CurrentAccountID)
-                    cmdCheck.Parameters.AddWithValue("@Name", categoryName)
+                Dim checkSql As String = "SELECT COUNT(*) FROM product_categories WHERE account_id = @Acc AND lower(category_name) = lower(@Name)"
+                Using cmdCheck As New NpgsqlCommand(checkSql, conn)
+                    cmdCheck.Parameters.AddValue("@Acc", CurrentAccountID)
+                    cmdCheck.Parameters.AddValue("@Name", categoryName)
                     If CInt(cmdCheck.ExecuteScalar()) > 0 Then
                         MessageBox.Show("May ganito nang Category.", "Duplicate", MessageBoxButtons.OK, MessageBoxIcon.Warning)
                         AuditLogger.LogAction("CREATE_DUPLICATE", "CategoryMgr", $"Duplicate category | Name: {categoryName}")
@@ -61,10 +60,12 @@ Public Class frmCategory
                     End If
                 End Using
 
-                Dim insertSql As String = "INSERT INTO `product_categories` (`ACCOUNT_ID`, `category_name`) VALUES (@Acc, @Name)"
-                Using cmdInsert As New MySqlCommand(insertSql, conn)
-                    cmdInsert.Parameters.AddWithValue("@Acc", CurrentAccountID)
-                    cmdInsert.Parameters.AddWithValue("@Name", categoryName)
+                Dim insertSql As String = "INSERT INTO product_categories
+                    (account_id, category_name, ""s/a_aisle_id"", ""s/a_aisle_number"", ""w/h_aisle_id"", ""w/h_aisle_number"")
+                    VALUES (@Acc, @Name, '', '', '', '')"
+                Using cmdInsert As New NpgsqlCommand(insertSql, conn)
+                    cmdInsert.Parameters.AddValue("@Acc", CurrentAccountID)
+                    cmdInsert.Parameters.AddValue("@Name", categoryName)
                     cmdInsert.ExecuteNonQuery()
                 End Using
 
@@ -94,12 +95,12 @@ Public Class frmCategory
         End If
 
         Try
-            Using conn As New MySqlConnection(connStr)
+            Using conn As NpgsqlConnection = DBConnection.CreateConnection()
                 conn.Open()
-                Dim delSql As String = "DELETE FROM `product_categories` WHERE `ACCOUNT_ID` = @Acc AND `category_name` = @Name"
-                Using cmdDel As New MySqlCommand(delSql, conn)
-                    cmdDel.Parameters.AddWithValue("@Acc", CurrentAccountID)
-                    cmdDel.Parameters.AddWithValue("@Name", selectedCat)
+                Dim delSql As String = "DELETE FROM product_categories WHERE account_id = @Acc AND category_name = @Name"
+                Using cmdDel As New NpgsqlCommand(delSql, conn)
+                    cmdDel.Parameters.AddValue("@Acc", CurrentAccountID)
+                    cmdDel.Parameters.AddValue("@Name", selectedCat)
                     cmdDel.ExecuteNonQuery()
                 End Using
 

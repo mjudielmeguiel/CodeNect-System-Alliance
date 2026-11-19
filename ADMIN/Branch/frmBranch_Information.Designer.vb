@@ -23,7 +23,7 @@ Partial Class frmBranch_Information
     <System.Diagnostics.DebuggerStepThrough()> _
     Private Sub InitializeComponent()
         Dim resources As System.ComponentModel.ComponentResourceManager = New System.ComponentModel.ComponentResourceManager(GetType(frmBranch_Information))
-        Me.dgvProductList = New System.Windows.Forms.DataGridView()
+        Me.dgvProductList = New CodeNectDataGridView()
         Me.txtSearchProduct = New System.Windows.Forms.TextBox()
         Me.Panel3 = New System.Windows.Forms.Panel()
         Me.Panel2 = New System.Windows.Forms.Panel()

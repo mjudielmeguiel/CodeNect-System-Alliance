@@ -32,7 +32,7 @@ Partial Class frmUsermanager
         Me.DataGridViewTextBoxColumn4 = New System.Windows.Forms.DataGridViewTextBoxColumn()
         Me.DataGridViewTextBoxColumn3 = New System.Windows.Forms.DataGridViewTextBoxColumn()
         Me.DataGridViewTextBoxColumn2 = New System.Windows.Forms.DataGridViewTextBoxColumn()
-        Me.dgvUsers = New System.Windows.Forms.DataGridView()
+        Me.dgvUsers = New CodeNectDataGridView()
         Me.btnSubmit = New System.Windows.Forms.Button()
         Me.Label4 = New System.Windows.Forms.Label()
         Me.cboRole = New System.Windows.Forms.ComboBox()

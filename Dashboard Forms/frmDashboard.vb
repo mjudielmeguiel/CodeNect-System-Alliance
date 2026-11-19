@@ -1,27 +1,64 @@
-﻿Imports MySqlConnector
+Imports Npgsql
 
 Public Class frmDashboard
 
-    Private Shared CurrentUserID As String = Nothing
-    Private Shared CurrentUsername As String = Nothing
-    Private Shared IsAdminUser As Boolean = False
+    Private currentUserID As Integer
 
     Private Sub Button10_Click(sender As Object, e As EventArgs) Handles Button10.Click
         menupanel.Visible = Not menupanel.Visible
     End Sub
 
     Private Sub frmDashboard_Load(sender As Object, e As EventArgs) Handles MyBase.Load
-        menupanel.Visible = False
+        menupanel.Visible = True
 
         SaveUserSessionToDBConnection()
 
-        CurrentUserID = If(Login.LoggedInAccountID, "").ToString().Trim()
-        CurrentUsername = If(Login.LoggedInUsername, "").ToString().Trim()
+        Integer.TryParse(Login.LoggedInUserID, currentUserID)
+        ApplyRoleMenu(ResolveRole(Login.LoggedInUserType))
 
-        Dim branchID As String = If(Login.LoggedInBranchID, "").ToString().Trim()
-        IsAdminUser = (String.IsNullOrWhiteSpace(branchID) OrElse branchID = "MAIN OFFICE")
+    End Sub
 
-        LoadHomeForm()
+    Friend Shared Function ResolveRole(storedRole As String) As String
+        Dim role = If(storedRole, String.Empty).Trim()
+        Select Case role.ToUpperInvariant()
+            Case "BRANCH ADMINISTRATOR" : Return "Branch Administrator"
+            Case "IT SUPPORT" : Return "IT Support"
+            Case "MANAGER", "BRANCH MANAGER" : Return "Branch Manager"
+            Case "SUPERVISOR" : Return "Supervisor"
+            Case "RDU", "RECEIVING DEPARTMENT UNIT" : Return "Receiving Department Unit"
+            Case "INVENTORY CLERK" : Return "Inventory Clerk"
+            Case "SALES STAFF" : Return "Sales Staff"
+            Case Else : Return "Unassigned Role"
+        End Select
+    End Function
+
+    Private Sub ApplyRoleMenu(role As String)
+        Dim allowed As Button()
+
+        Select Case role
+            Case "Branch Administrator"
+                allowed = Panel3.Controls.OfType(Of Button)().ToArray()
+            Case "Branch Manager"
+                allowed = {Button3, Button4, Button5, btnINV_Reports,
+                           Button7, btnSTR_Reports, btnPO_Reports, btnRTV_Reports}
+            Case "Supervisor"
+                allowed = {Button3, Button4, btnINV_Reports,
+                           Button7, btnSTR_Reports, btnPO_Reports, btnRTV_Reports}
+            Case "Receiving Department Unit"
+                allowed = {btnPO, btnSTR, btnRTV, Button7, btnSTR_Reports, btnPO_Reports, btnRTV_Reports}
+            Case "Inventory Clerk"
+                allowed = {btnSOTEX_Expiry, Button5, Button2, btnINV_Reports, Button7}
+            Case Else
+                allowed = Array.Empty(Of Button)()
+        End Select
+
+        For Each button As Button In Panel3.Controls.OfType(Of Button)()
+            Dim canUse = button Is Button9 OrElse allowed.Contains(button)
+            button.Visible = canUse
+            button.Enabled = canUse
+        Next
+
+        lblrole.Text = role
     End Sub
 
     Private Sub SaveUserSessionToDBConnection()
@@ -29,79 +66,43 @@ Public Class frmDashboard
         Dim branchID As String = If(Login.LoggedInBranchID IsNot Nothing, Login.LoggedInBranchID.Trim(), "")
         Dim username As String = If(Login.LoggedInUsername IsNot Nothing, Login.LoggedInUsername.Trim(), "")
 
-        If String.IsNullOrWhiteSpace(branchID) OrElse branchID = "MAIN OFFICE" Then
-            DBConnection.CurrentUserBranchID = "MAIN OFFICE"
-            DBConnection.CurrentUserType = "BUSINESS ADMIN"
-        Else
-            DBConnection.CurrentUserBranchID = branchID
-            DBConnection.CurrentUserType = If(Login.LoggedInUserType IsNot Nothing, Login.LoggedInUserType.Trim(), "")
-        End If
+        DBConnection.CurrentUserBranchID = branchID
+        DBConnection.CurrentUserType = ResolveRole(Login.LoggedInUserType)
 
         DBConnection.CurrentUserAccountID = accountID
         DBConnection.CurrentLoggedInUser = username
     End Sub
 
-    Private Sub SetUserOffline()
-        Try
-            Dim uid As String = CurrentUserID?.Trim()
-            Dim uname As String = CurrentUsername?.Trim()
-
-            If String.IsNullOrWhiteSpace(uid) AndAlso String.IsNullOrWhiteSpace(uname) Then
-                Return ' WALA TALAGANG DETALYE
-            End If
-
-            Using conn As New MySqlConnection(DBConnection.connStr)
-                conn.Open()
-
-                Dim totalUpdated As Integer = 0
-
-                If Not String.IsNullOrWhiteSpace(uname) Then
-                    Using cmd1 As New MySqlCommand("UPDATE user_accounts SET STATUS='OFFLINE' WHERE USERNAME=@U", conn)
-                        cmd1.Parameters.AddWithValue("@U", uname)
-                        totalUpdated += cmd1.ExecuteNonQuery()
-                    End Using
-
-                    Using cmd2 As New MySqlCommand("UPDATE account SET STATUS='OFFLINE' WHERE USERNAME=@U", conn)
-                        cmd2.Parameters.AddWithValue("@U", uname)
-                        totalUpdated += cmd2.ExecuteNonQuery()
-                    End Using
-                End If
-
-                If Not String.IsNullOrWhiteSpace(uid) Then
-                    Using cmd3 As New MySqlCommand("UPDATE user_accounts SET STATUS='OFFLINE' WHERE ID=@ID", conn)
-                        cmd3.Parameters.AddWithValue("@ID", uid)
-                        totalUpdated += cmd3.ExecuteNonQuery()
-                    End Using
-                    Using cmd4 As New MySqlCommand("UPDATE account SET STATUS='OFFLINE' WHERE ID=@ID", conn)
-                        cmd4.Parameters.AddWithValue("@ID", uid)
-                        totalUpdated += cmd4.ExecuteNonQuery()
-                    End Using
-                End If
-
-                MessageBox.Show($"Status Updated: {totalUpdated} record(s) set to OFFLINE", "Debug Info", MessageBoxButtons.OK, MessageBoxIcon.Information)
-            End Using
-        Catch ex As Exception
-            MessageBox.Show($"Error setting offline: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
-        End Try
-    End Sub
-
     Private Sub Button9_Click(sender As Object, e As EventArgs) Handles Button9.Click
-        SetUserOffline()
+        If MessageBox.Show(Me, "Are you sure you want to sign out?", "Sign Out",
+                           MessageBoxButtons.YesNo, MessageBoxIcon.Question) <> DialogResult.Yes Then
+            Return
+        End If
 
-        Dim login As New Login()
-        login.Show()
         Me.Close()
     End Sub
 
     Protected Overrides Sub OnFormClosing(e As FormClosingEventArgs)
-        If e.CloseReason = CloseReason.UserClosing Then
-            SetUserOffline()
-        End If
         MyBase.OnFormClosing(e)
-    End Sub
+        If e.Cancel Then Return
 
-    Private Sub Button11_Click(sender As Object, e As EventArgs) Handles Button11.Click
-        LoadHomeForm()
+        Try
+            Const sql As String = "UPDATE user_accounts SET status = 'OFFLINE' WHERE id = @id"
+
+            Using conn As NpgsqlConnection = DBConnection.CreateConnection()
+                Using cmd As New NpgsqlCommand(sql, conn)
+                    cmd.Parameters.AddWithValue("id", NpgsqlTypes.NpgsqlDbType.Integer, currentUserID)
+                    conn.Open()
+                    If cmd.ExecuteNonQuery() <> 1 Then
+                        Throw New InvalidOperationException("The signed-in user record could not be found.")
+                    End If
+                End Using
+            End Using
+        Catch ex As Exception
+            e.Cancel = True
+            MessageBox.Show(Me, "Could not set your status to OFFLINE. Check your connection and try signing out again.",
+                            "Sign Out", MessageBoxButtons.OK, MessageBoxIcon.Error)
+        End Try
     End Sub
 
     Private Sub btnClose_Click(sender As Object, e As EventArgs) Handles btnPO.Click
@@ -113,60 +114,6 @@ Public Class frmDashboard
         STO.Dock = DockStyle.Fill
         Panelmenu.Controls.Add(STO)
         STO.Show()
-    End Sub
-
-    Private Sub LoadHomeForm()
-        Panelmenu.Controls.Clear()
-        Dim branchDisplay As String
-        Dim roleDisplay As String
-
-        If DBConnection.CurrentUserType = "BUSINESS ADMIN" Then
-            branchDisplay = "MAIN OFFICE"
-            roleDisplay = "BUSINESS ADMIN PANEL"
-        Else
-            branchDisplay = If(String.IsNullOrWhiteSpace(DBConnection.CurrentUserBranchID), "NOT ASSIGNED", DBConnection.CurrentUserBranchID)
-            roleDisplay = $"{DBConnection.CurrentUserType} DASHBOARD"
-        End If
-
-        Dim Home As New frmHome
-        Home.lblname.Text = DBConnection.CurrentLoggedInUser
-        Home.lblbranchname.Text = branchDisplay
-        Home.lblrole.Text = roleDisplay
-        Home.TopLevel = False
-        Home.FormBorderStyle = FormBorderStyle.None
-        Home.Dock = DockStyle.Fill
-        Panelmenu.Controls.Add(Home)
-        Home.Show()
-    End Sub
-
-    Private Sub btnuselist_Click(sender As Object, e As EventArgs) Handles btnuselist.Click
-        Panelmenu.Controls.Clear()
-        Dim User As New frmUsermanager
-        User.TopLevel = False
-        User.FormBorderStyle = FormBorderStyle.None
-        User.Dock = DockStyle.Fill
-        Panelmenu.Controls.Add(User)
-        User.Show()
-    End Sub
-
-    Private Sub Button12_Click(sender As Object, e As EventArgs) Handles Button12.Click
-        Panelmenu.Controls.Clear()
-        Dim branch As New Branch_Manage
-        branch.TopLevel = False
-        branch.FormBorderStyle = FormBorderStyle.None
-        branch.Dock = DockStyle.Fill
-        Panelmenu.Controls.Add(branch)
-        branch.Show()
-    End Sub
-
-    Private Sub Button1_Click(sender As Object, e As EventArgs) Handles Button1.Click
-        Panelmenu.Controls.Clear()
-        Dim Description As New frmUser_Description_Manager
-        Description.TopLevel = False
-        Description.FormBorderStyle = FormBorderStyle.None
-        Description.Dock = DockStyle.Fill
-        Panelmenu.Controls.Add(Description)
-        Description.Show()
     End Sub
 
     Private Sub Button3_Click(sender As Object, e As EventArgs) Handles Button3.Click
@@ -183,16 +130,6 @@ Public Class frmDashboard
         ShelfTag_Printer.Show()
     End Sub
 
-    Public Sub OpenDailySales()
-        Panelmenu.Controls.Clear()
-        Dim daily As New frmDailySalesSummary
-        daily.TopLevel = False
-        daily.FormBorderStyle = FormBorderStyle.None
-        daily.Dock = DockStyle.Fill
-        Panelmenu.Controls.Add(daily)
-        daily.Show()
-    End Sub
-
     Private Sub Button8_Click(sender As Object, e As EventArgs) Handles btnSTR.Click
         Panelmenu.Controls.Clear()
         Dim STR As New frmStock_Transfer
@@ -201,10 +138,6 @@ Public Class frmDashboard
         STR.Dock = DockStyle.Fill
         Panelmenu.Controls.Add(STR)
         STR.Show()
-    End Sub
-
-    Private Sub Button6_Click(sender As Object, e As EventArgs) Handles Button6.Click
-        Price_Adjustment.Show()
     End Sub
 
     Private Sub Button5_Click(sender As Object, e As EventArgs) Handles Button5.Click
@@ -239,10 +172,6 @@ Public Class frmDashboard
     End Sub
 
     Private Sub btnRTV_Reports_Click(sender As Object, e As EventArgs) Handles btnRTV_Reports.Click
-        MsgBox("This feature is currently under development. Please check back later.", MsgBoxStyle.Information, "Feature Under Development")
-    End Sub
-
-    Private Sub btnPrice_Adjustment_Reports_Click(sender As Object, e As EventArgs) Handles btnPrice_Adjustment_Reports.Click
         MsgBox("This feature is currently under development. Please check back later.", MsgBoxStyle.Information, "Feature Under Development")
     End Sub
 
@@ -285,13 +214,4 @@ Public Class frmDashboard
         STRR.Show()
     End Sub
 
-    Private Sub btnSales_Report_Click(sender As Object, e As EventArgs) Handles btnSales_Report.Click
-        Panelmenu.Controls.Clear()
-        Dim SalesSummary As New frmDailySalesSummary
-        SalesSummary.TopLevel = False
-        SalesSummary.FormBorderStyle = FormBorderStyle.None
-        SalesSummary.Dock = DockStyle.Fill
-        Panelmenu.Controls.Add(SalesSummary)
-        SalesSummary.Show()
-    End Sub
 End Class

@@ -1,4 +1,4 @@
-﻿Imports MySqlConnector
+﻿Imports Npgsql
 
 Public Class frmProductQTY
 
@@ -20,12 +20,12 @@ Public Class frmProductQTY
 
     Private Sub LoadStock()
         Try
-            Using conn As New MySqlConnection(DBConnection.connStr)
+            Using conn As NpgsqlConnection = DBConnection.CreateConnection()
                 conn.Open()
-                ' ✅ Pinalitan ng tamang table na `inventory_information` + may branch check na
-                Dim cmd As New MySqlCommand("SELECT IFNULL(`AVAILABLE`, 0) FROM `inventory_information` WHERE TRIM(`BARCODE`) = @Barcode AND TRIM(`BRANCH_ID`) = @BranchId", conn)
-                cmd.Parameters.AddWithValue("@Barcode", Barcode.Trim())
-                cmd.Parameters.AddWithValue("@BranchId", UserBranchCode.Trim())
+                ' ✅ Pinalitan ng tamang table na inventory_information + may branch check na
+                Dim cmd As New NpgsqlCommand("SELECT COALESCE(available, 0) FROM inventory_information WHERE TRIM(barcode) = @Barcode AND TRIM(branch_id) = @BranchId", conn)
+                cmd.Parameters.AddValue("@Barcode", Barcode.Trim())
+                cmd.Parameters.AddValue("@BranchId", UserBranchCode.Trim())
 
                 Dim result As Object = cmd.ExecuteScalar()
                 Dim availableStock As Integer = If(result IsNot Nothing, CInt(result), 0)
@@ -63,12 +63,12 @@ Public Class frmProductQTY
 
         Dim availableStock As Integer = 0
         Try
-            Using conn As New MySqlConnection(DBConnection.connStr)
+            Using conn As NpgsqlConnection = DBConnection.CreateConnection()
                 conn.Open()
                 ' ✅ Pinalitan din dito ng tamang table at may branch check
-                Dim cmd As New MySqlCommand("SELECT IFNULL(`AVAILABLE`, 0) FROM `inventory_information` WHERE TRIM(`BARCODE`) = @Barcode AND TRIM(`BRANCH_ID`) = @BranchId", conn)
-                cmd.Parameters.AddWithValue("@Barcode", Barcode.Trim())
-                cmd.Parameters.AddWithValue("@BranchId", UserBranchCode.Trim())
+                Dim cmd As New NpgsqlCommand("SELECT COALESCE(available, 0) FROM inventory_information WHERE TRIM(barcode) = @Barcode AND TRIM(branch_id) = @BranchId", conn)
+                cmd.Parameters.AddValue("@Barcode", Barcode.Trim())
+                cmd.Parameters.AddValue("@BranchId", UserBranchCode.Trim())
 
                 Dim result As Object = cmd.ExecuteScalar()
                 availableStock = If(result IsNot Nothing, CInt(result), 0)

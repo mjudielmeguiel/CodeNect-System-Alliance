@@ -27,7 +27,7 @@ Partial Class frmUser_Description_Manager
         Dim DataGridViewCellStyle3 As System.Windows.Forms.DataGridViewCellStyle = New System.Windows.Forms.DataGridViewCellStyle()
         Dim resources As System.ComponentModel.ComponentResourceManager = New System.ComponentModel.ComponentResourceManager(GetType(frmUser_Description_Manager))
         Me.txtSearch = New System.Windows.Forms.TextBox()
-        Me.dgvProducts = New System.Windows.Forms.DataGridView()
+        Me.dgvProducts = New CodeNectDataGridView()
         Me.Panel2 = New System.Windows.Forms.Panel()
         Me.Panel3 = New System.Windows.Forms.Panel()
         Me.Label4 = New System.Windows.Forms.Label()

@@ -1,10 +1,8 @@
-﻿Imports MySqlConnector
+﻿Imports Npgsql
 Imports System.Drawing
 Imports System.IO
 
 Public Class Price_Adjustment
-
-    Private connStr As String = DBConnection.connStr
     Private currentUserAccountID As String = Login.LoggedInAccountID
     Private currentUserRole As String = Login.LoggedInUserType
 
@@ -38,15 +36,15 @@ Public Class Price_Adjustment
     Private Sub LoadProduct(searchKey As String)
         ClearDisplay()
         Try
-            Using conn As New MySqlConnection(connStr)
+            Using conn As NpgsqlConnection = DBConnection.CreateConnection()
                 conn.Open()
-                Dim sql As String = "SELECT `BRAND`, `DESCRIPTIONS`, `SIZE`, `VENDOR_CODE`, `VENDOR`, `PRICE`, `AVAILABILITY`, `BARCODE`, `SKU`, `ACCOUNT_ID` " &
-                                    "FROM `inventory_information` " &
-                                    "WHERE (`BARCODE` = @Key OR `SKU` = @Key) AND `ACCOUNT_ID` = @AccountID"
-                Using cmd As New MySqlCommand(sql, conn)
-                    cmd.Parameters.AddWithValue("@Key", searchKey)
-                    cmd.Parameters.AddWithValue("@AccountID", currentUserAccountID)
-                    Using reader As MySqlDataReader = cmd.ExecuteReader()
+                Dim sql As String = "SELECT brand, descriptions, size, vendor_code, vendor, price, availability, barcode, sku, account_id " &
+                                    "FROM inventory_information " &
+                                    "WHERE (barcode = @Key OR sku = @Key) AND account_id = @AccountID"
+                Using cmd As New NpgsqlCommand(sql, conn)
+                    cmd.Parameters.AddValue("@Key", searchKey)
+                    cmd.Parameters.AddValue("@AccountID", currentUserAccountID)
+                    Using reader As NpgsqlDataReader = cmd.ExecuteReader()
                         If reader.Read() Then
                             lblBrand.Text = reader("BRAND").ToString()
                             lblDesc.Text = reader("DESCRIPTIONS").ToString()
@@ -96,15 +94,15 @@ Public Class Price_Adjustment
             Return
         End If
         Try
-            Using conn As New MySqlConnection(connStr)
+            Using conn As NpgsqlConnection = DBConnection.CreateConnection()
                 conn.Open()
-                Dim updSql As String = "UPDATE `inventory_information` " &
-                                       "SET `PRICE` = @NewPrice " &
-                                       "WHERE (`BARCODE` = @Key OR `SKU` = @Key) AND `ACCOUNT_ID` = @AccountID"
-                Using cmd As New MySqlCommand(updSql, conn)
-                    cmd.Parameters.AddWithValue("@NewPrice", newPrice)
-                    cmd.Parameters.AddWithValue("@Key", searchKey)
-                    cmd.Parameters.AddWithValue("@AccountID", currentUserAccountID)
+                Dim updSql As String = "UPDATE inventory_information " &
+                                       "SET price = @NewPrice " &
+                                       "WHERE (barcode = @Key OR sku = @Key) AND account_id = @AccountID"
+                Using cmd As New NpgsqlCommand(updSql, conn)
+                    cmd.Parameters.AddValue("@NewPrice", newPrice)
+                    cmd.Parameters.AddValue("@Key", searchKey)
+                    cmd.Parameters.AddValue("@AccountID", currentUserAccountID)
                     Dim rowsUpdated As Integer = cmd.ExecuteNonQuery()
                     If rowsUpdated > 0 Then
                         MessageBox.Show($"Price updated successfully for ALL branches under this Account ID. ({rowsUpdated} record/s updated)", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information)

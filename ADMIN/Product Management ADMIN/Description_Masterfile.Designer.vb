@@ -32,7 +32,7 @@ Partial Class Description_Masterfile
         Me.Label1 = New System.Windows.Forms.Label()
         Me.adminpic = New System.Windows.Forms.PictureBox()
         Me.DescriptionsBindingSource = New System.Windows.Forms.BindingSource(Me.components)
-        Me.DescriptionsDataGridView = New System.Windows.Forms.DataGridView()
+        Me.DescriptionsDataGridView = New CodeNectDataGridView()
         Me.DataGridViewTextBoxColumn2 = New System.Windows.Forms.DataGridViewTextBoxColumn()
         Me.DataGridViewTextBoxColumn3 = New System.Windows.Forms.DataGridViewTextBoxColumn()
         Me.DataGridViewTextBoxColumn4 = New System.Windows.Forms.DataGridViewTextBoxColumn()

@@ -1,6 +1,6 @@
 ﻿Imports System.Data
 Imports System.Text
-Imports MySqlConnector
+Imports Npgsql
 
 Public Class Select_Branch
 
@@ -16,8 +16,6 @@ Public Class Select_Branch
     Public Property Contact As String
     Public Property Manager As String
     Public Property Sales As String
-
-    Private connStr As String = DBConnection.connStr
     Private adminAccountID As String = Login.LoggedInAccountID
 
     Private Sub Select_Branch_Load(sender As Object, e As EventArgs) Handles MyBase.Load
@@ -69,31 +67,31 @@ Public Class Select_Branch
             Dim sql As New StringBuilder()
 
             ' ✅ Lahat ng Branch — WALANG Photo, Status, Reg Date
-            sql.AppendLine("SELECT b.`ACCOUNT_ID`, b.`ACCOUNT`, b.`BRANCH_ID`, b.`BRANCH`, b.`TIN`, b.`BUSINESS_TYPE`, b.`ADDRESS`, b.`EMAIL`, b.`CONTACT`, b.`MANAGER`, b.`SALES`")
-            sql.AppendLine("FROM `branches` b")
+            sql.AppendLine("SELECT b.account_id, b.account, b.branch_id, b.branch, b.tin, b.business_type, b.address, b.email, b.contact, b.manager, b.sales")
+            sql.AppendLine("FROM branches b")
 
-            Dim cmd As New MySqlCommand()
+            Dim cmd As New NpgsqlCommand()
 
             If Not String.IsNullOrWhiteSpace(searchKeyword) Then
-                cmd.Parameters.AddWithValue("@Search", "%" & searchKeyword & "%")
+                cmd.Parameters.AddValue("@Search", "%" & searchKeyword & "%")
                 sql.AppendLine(" WHERE (")
-                sql.AppendLine("    b.`BRANCH` LIKE @Search")
-                sql.AppendLine(" OR b.`ACCOUNT` LIKE @Search")
-                sql.AppendLine(" OR b.`MANAGER` LIKE @Search")
-                sql.AppendLine(" OR b.`ADDRESS` LIKE @Search")
-                sql.AppendLine(" OR b.`ACCOUNT_ID` LIKE @Search")
-                sql.AppendLine(" OR b.`BRANCH_ID` LIKE @Search")
+                sql.AppendLine("    b.branch LIKE @Search")
+                sql.AppendLine(" OR b.account LIKE @Search")
+                sql.AppendLine(" OR b.manager LIKE @Search")
+                sql.AppendLine(" OR b.address LIKE @Search")
+                sql.AppendLine(" OR b.account_id LIKE @Search")
+                sql.AppendLine(" OR b.branch_id LIKE @Search")
                 sql.AppendLine(")")
             End If
 
-            sql.AppendLine(" ORDER BY b.`ACCOUNT`, b.`BRANCH` ASC")
+            sql.AppendLine(" ORDER BY b.account, b.branch ASC")
 
-            Using conn As New MySqlConnection(connStr)
+            Using conn As NpgsqlConnection = DBConnection.CreateConnection()
                 cmd.Connection = conn
                 cmd.CommandText = sql.ToString()
                 conn.Open()
 
-                Using dr As MySqlDataReader = cmd.ExecuteReader()
+                Using dr As NpgsqlDataReader = cmd.ExecuteReader()
                     While dr.Read()
                         Dim accID As String = If(IsDBNull(dr("ACCOUNT_ID")), "", dr("ACCOUNT_ID").ToString().Trim())
                         Dim accName As String = If(IsDBNull(dr("ACCOUNT")), "", dr("ACCOUNT").ToString().Trim())

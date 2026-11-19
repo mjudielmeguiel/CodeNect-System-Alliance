@@ -1,9 +1,7 @@
-﻿Imports MySqlConnector
+﻿Imports Npgsql
 Imports System.Windows.Forms
 
 Public Class frmVendor_Products
-
-    Private ReadOnly connStr As String = DBConnection.connStr
     Private vendorCode As String = Nothing
     Private vendorName As String = Nothing
 
@@ -25,7 +23,7 @@ Public Class frmVendor_Products
         dgvProducts.Columns.Clear()
         dgvProducts.DataSource = Nothing
 
-        Using conn As New MySqlConnection(connStr)
+        Using conn As NpgsqlConnection = DBConnection.CreateConnection()
             conn.Open()
 
             Dim sql As String = "
@@ -58,14 +56,14 @@ Public Class frmVendor_Products
 
             sql &= " ORDER BY BRAND, DESCRIPTIONS"
 
-            Using cmd As New MySqlCommand(sql, conn)
-                cmd.Parameters.AddWithValue("@VENDOR_CODE", vendorCode)
+            Using cmd As New NpgsqlCommand(sql, conn)
+                cmd.Parameters.AddValue("@VENDOR_CODE", vendorCode)
 
                 If Not String.IsNullOrWhiteSpace(searchKeyword) Then
-                    cmd.Parameters.AddWithValue("@KEYWORD", "%" & searchKeyword.Trim() & "%")
+                    cmd.Parameters.AddValue("@KEYWORD", "%" & searchKeyword.Trim() & "%")
                 End If
 
-                Using da As New MySqlDataAdapter(cmd)
+                Using da As New NpgsqlDataAdapter(cmd)
                     Dim dt As New DataTable()
                     da.Fill(dt)
                     dgvProducts.DataSource = dt

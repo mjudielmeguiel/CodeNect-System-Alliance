@@ -28,7 +28,7 @@ Partial Class Select_Branch
         Me.cboAccount = New System.Windows.Forms.ComboBox()
         Me.btnRefresh = New System.Windows.Forms.Button()
         Me.Panel2 = New System.Windows.Forms.Panel()
-        Me.dgvBranches = New System.Windows.Forms.DataGridView()
+        Me.dgvBranches = New CodeNectDataGridView()
         Me.Label4 = New System.Windows.Forms.Label()
         CType(Me.dgvBranches, System.ComponentModel.ISupportInitialize).BeginInit()
         Me.SuspendLayout()

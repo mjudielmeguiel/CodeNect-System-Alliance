@@ -1,5 +1,5 @@
 ﻿Imports System.Data.SqlTypes
-Imports MySqlConnector
+Imports Npgsql
 
 Public Class frmHome
 
@@ -25,7 +25,6 @@ Public Class frmHome
     Private Sub UpdateBranchNameLabel()
         Dim accID As String = DBConnection.CurrentUserAccountID
         Dim userBranchID As String = DBConnection.CurrentUserBranchID
-        Dim userType As String = DBConnection.CurrentUserType
 
         If String.IsNullOrWhiteSpace(userBranchID) Then
             lblbranchname.Text = "No Branch"
@@ -33,19 +32,19 @@ Public Class frmHome
         End If
 
         ' ✅ KUNG ADMIN / MAIN OFFICE — IPALIT "MAIN OFFICE"
-        If userType.Trim().ToUpper() = "BUSINESS ADMIN" OrElse userBranchID.Trim().ToUpper() = "MAIN OFFICE" Then
+        If String.Equals(userBranchID, "MAIN OFFICE", StringComparison.OrdinalIgnoreCase) Then
             lblbranchname.Text = "MAIN OFFICE"
             Return
         End If
 
         ' ✅ KUNG HINDI ADMIN — KUNIN ANG BRANCH NAME MULA SA TABLE
         Try
-            Using conn As New MySqlConnection(DBConnection.connStr)
+            Using conn As NpgsqlConnection = DBConnection.CreateConnection()
                 conn.Open()
-                Dim sql As String = "SELECT `BRANCH` FROM `branches` WHERE `ACCOUNT_ID` = @accid AND `BRANCH_ID` = @branchid LIMIT 1"
-                Using cmd As New MySqlCommand(sql, conn)
-                    cmd.Parameters.AddWithValue("@accid", accID)
-                    cmd.Parameters.AddWithValue("@branchid", userBranchID)
+                Dim sql As String = "SELECT branch FROM branches WHERE account_id = @accid AND branch_id = @branchid LIMIT 1"
+                Using cmd As New NpgsqlCommand(sql, conn)
+                    cmd.Parameters.AddValue("@accid", accID)
+                    cmd.Parameters.AddValue("@branchid", userBranchID)
                     Dim result = cmd.ExecuteScalar()
                     If result IsNot Nothing AndAlso result IsNot DBNull.Value Then
                         lblbranchname.Text = result.ToString()
@@ -67,7 +66,6 @@ Public Class frmHome
     Private Sub LoadDashboardCounts()
         Dim accID As String = DBConnection.CurrentUserAccountID
         Dim userBranchID As String = DBConnection.CurrentUserBranchID
-        Dim userType As String = DBConnection.CurrentUserType
 
         If String.IsNullOrWhiteSpace(accID) Then
             MessageBox.Show("No active account found. Please log in again.", "Notice", MessageBoxButtons.OK, MessageBoxIcon.Warning)
@@ -75,69 +73,48 @@ Public Class frmHome
         End If
 
         Try
-            Using conn As New MySqlConnection(DBConnection.connStr)
+            Using conn As NpgsqlConnection = DBConnection.CreateConnection()
                 conn.Open()
-
-                ' ✅ DETECT: ADMIN = MAIN OFFICE, WALANG BRANCH FILTER
-                Dim IsAdmin As Boolean = (userType = "BUSINESS ADMIN" OrElse userBranchID = "MAIN OFFICE")
 
                 ' ===== Total Users =====
                 Dim sqlUsers As String
-                If IsAdmin Then
-                    sqlUsers = "SELECT COUNT(*) FROM `user_accounts` WHERE `account_id` = @accid"
-                Else
-                    sqlUsers = "SELECT COUNT(*) FROM `user_accounts` WHERE `account_id` = @accid AND `BRANCH_ID` = @branchid"
-                End If
-                Using cmd As New MySqlCommand(sqlUsers, conn)
-                    cmd.Parameters.AddWithValue("@accid", accID)
-                    If Not IsAdmin Then cmd.Parameters.AddWithValue("@branchid", userBranchID)
+                sqlUsers = "SELECT COUNT(*) FROM user_accounts WHERE account_id = @accid AND branch_id = @branchid"
+                Using cmd As New NpgsqlCommand(sqlUsers, conn)
+                    cmd.Parameters.AddValue("@accid", accID)
+                    cmd.Parameters.AddValue("@branchid", userBranchID)
                     lblTotalUsers.Text = cmd.ExecuteScalar().ToString()
                 End Using
 
                 ' ===== Active Users =====
                 Dim sqlActive As String
-                If IsAdmin Then
-                    sqlActive = "SELECT COUNT(*) FROM `user_accounts` WHERE `account_id` = @accid AND `status` = 'ACTIVE'"
-                Else
-                    sqlActive = "SELECT COUNT(*) FROM `user_accounts` WHERE `account_id` = @accid AND `BRANCH_ID` = @branchid AND `status` = 'ACTIVE'"
-                End If
-                Using cmd As New MySqlCommand(sqlActive, conn)
-                    cmd.Parameters.AddWithValue("@accid", accID)
-                    If Not IsAdmin Then cmd.Parameters.AddWithValue("@branchid", userBranchID)
+                sqlActive = "SELECT COUNT(*) FROM user_accounts WHERE account_id = @accid AND branch_id = @branchid AND status = 'ACTIVE'"
+                Using cmd As New NpgsqlCommand(sqlActive, conn)
+                    cmd.Parameters.AddValue("@accid", accID)
+                    cmd.Parameters.AddValue("@branchid", userBranchID)
                     lblActiveUsers.Text = cmd.ExecuteScalar().ToString()
                 End Using
 
                 ' ===== Locked Accounts =====
                 Dim sqlLocked As String
-                If IsAdmin Then
-                    sqlLocked = "SELECT COUNT(*) FROM `user_accounts` WHERE `account_id` = @accid AND `login_attempts` >= 3"
-                Else
-                    sqlLocked = "SELECT COUNT(*) FROM `user_accounts` WHERE `account_id` = @accid AND `BRANCH_ID` = @branchid AND `login_attempts` >= 3"
-                End If
-                Using cmd As New MySqlCommand(sqlLocked, conn)
-                    cmd.Parameters.AddWithValue("@accid", accID)
-                    If Not IsAdmin Then cmd.Parameters.AddWithValue("@branchid", userBranchID)
+                sqlLocked = "SELECT COUNT(*) FROM user_accounts WHERE account_id = @accid AND branch_id = @branchid AND login_attempts >= 3"
+                Using cmd As New NpgsqlCommand(sqlLocked, conn)
+                    cmd.Parameters.AddValue("@accid", accID)
+                    cmd.Parameters.AddValue("@branchid", userBranchID)
                     lblLockedUsers.Text = cmd.ExecuteScalar().ToString()
                 End Using
 
                 ' ===== Total Branches (Account-wide, walang pagbabago) =====
-                Using cmd As New MySqlCommand("SELECT COUNT(*) FROM `branches` WHERE `account_id` = @accid", conn)
-                    cmd.Parameters.AddWithValue("@accid", accID)
+                Using cmd As New NpgsqlCommand("SELECT COUNT(*) FROM branches WHERE account_id = @accid", conn)
+                    cmd.Parameters.AddValue("@accid", accID)
                     lblBranches.Text = cmd.ExecuteScalar().ToString()
                 End Using
 
                 ' ===== Total Products =====
                 Dim sqlProd As String
-                If userType.Trim().ToUpper() = "BUSINESS ADMIN" Then
-                    sqlProd = "SELECT COUNT(*) FROM `admin_inventory_file` WHERE `ACCOUNT_ID` = @accid"
-                Else
-                    sqlProd = "SELECT COUNT(*) FROM `inventory_information` WHERE `ACCOUNT_ID` = @accid AND `BRANCH_ID` = @branchid"
-                End If
-                Using cmdProd As New MySqlCommand(sqlProd, conn)
-                    cmdProd.Parameters.AddWithValue("@accid", accID)
-                    If userType.Trim().ToUpper() <> "BUSINESS ADMIN" Then
-                        cmdProd.Parameters.AddWithValue("@branchid", userBranchID)
-                    End If
+                sqlProd = "SELECT COUNT(*) FROM inventory_information WHERE account_id = @accid AND branch_id = @branchid"
+                Using cmdProd As New NpgsqlCommand(sqlProd, conn)
+                    cmdProd.Parameters.AddValue("@accid", accID)
+                    cmdProd.Parameters.AddValue("@branchid", userBranchID)
                     lblTotalProducts.Text = cmdProd.ExecuteScalar().ToString()
                 End Using
 

@@ -1,10 +1,9 @@
 ﻿Imports System.Data
-Imports MySqlConnector
+Imports Npgsql
 
 Public Class frmADDProduct_Scan
 
     Private Current_AccountID As String = ""
-    Private connStr As String = DBConnection.connStr
     Private _productImagePath As String = ""
 
     Private Const phBarcode As String = "Enter or Scan Barcode..."
@@ -31,10 +30,10 @@ Public Class frmADDProduct_Scan
             cboCategory.Items.Clear()
             If String.IsNullOrEmpty(Current_AccountID) Then Exit Sub
 
-            Using conn As New MySqlConnection(connStr)
-                Dim qry As String = "SELECT `category_name` FROM `product_categories` WHERE `ACCOUNT_ID` = @Acc ORDER BY `category_name`"
-                Using cmd As New MySqlCommand(qry, conn)
-                    cmd.Parameters.AddWithValue("@Acc", Current_AccountID)
+            Using conn As NpgsqlConnection = DBConnection.CreateConnection()
+                Dim qry As String = "SELECT category_name FROM product_categories WHERE account_id = @Acc ORDER BY category_name"
+                Using cmd As New NpgsqlCommand(qry, conn)
+                    cmd.Parameters.AddValue("@Acc", Current_AccountID)
                     conn.Open()
                     Dim dr = cmd.ExecuteReader()
                     While dr.Read()
@@ -58,10 +57,10 @@ Public Class frmADDProduct_Scan
             Dim rnd As New Random()
             Do
                 newSKU = rnd.Next(100000, 999999).ToString("D6")
-                Using conn As New MySqlConnection(connStr)
-                    Dim cmd As New MySqlCommand("SELECT COUNT(*) FROM `admin_inventory_file` WHERE `SKU` = @SKU AND `ACCOUNT_ID` = @AccID", conn)
-                    cmd.Parameters.AddWithValue("@SKU", newSKU)
-                    cmd.Parameters.AddWithValue("@AccID", Current_AccountID)
+                Using conn As NpgsqlConnection = DBConnection.CreateConnection()
+                    Dim cmd As New NpgsqlCommand("SELECT COUNT(*) FROM admin_inventory_file WHERE sku = @SKU AND account_id = @AccID", conn)
+                    cmd.Parameters.AddValue("@SKU", newSKU)
+                    cmd.Parameters.AddValue("@AccID", Current_AccountID)
                     conn.Open()
                     exists = (CInt(cmd.ExecuteScalar()) > 0)
                 End Using
@@ -102,10 +101,10 @@ Public Class frmADDProduct_Scan
 
     Private Sub LoadVendorDetails(barcode As String)
         Try
-            Using conn As New MySqlConnection(connStr)
-                Dim qry As String = "SELECT `DESCRIPTIONS`, `BRAND`, `CATEGORY`, `VENDOR_CODE`, `VENDOR`, `UNIT`, `SIZE`, `PRICE`, `PRODUCT_IMAGE` FROM `Vendor_Products` WHERE TRIM(`BARCODE`) = @BC"
-                Using cmd As New MySqlCommand(qry, conn)
-                    cmd.Parameters.AddWithValue("@BC", barcode)
+            Using conn As NpgsqlConnection = DBConnection.CreateConnection()
+                Dim qry As String = "SELECT descriptions, brand, category, vendor_code, vendor, unit, size, price, product_image FROM vendor_products WHERE TRIM(barcode) = @BC"
+                Using cmd As New NpgsqlCommand(qry, conn)
+                    cmd.Parameters.AddValue("@BC", barcode)
                     conn.Open()
                     Dim dr = cmd.ExecuteReader()
                     If dr.Read() Then
@@ -200,12 +199,12 @@ Public Class frmADDProduct_Scan
 
         ' CHECK DUPLICATE
         Try
-            Using conn As New MySqlConnection(connStr)
-                Dim chk As String = "SELECT COUNT(*) FROM `admin_inventory_file` WHERE `ACCOUNT_ID`=@Acc AND (`BARCODE`=@BC OR `SKU`=@SKU)"
-                Using cmd As New MySqlCommand(chk, conn)
-                    cmd.Parameters.AddWithValue("@Acc", Current_AccountID)
-                    cmd.Parameters.AddWithValue("@BC", bc)
-                    cmd.Parameters.AddWithValue("@SKU", lblSKU.Text.Trim())
+            Using conn As NpgsqlConnection = DBConnection.CreateConnection()
+                Dim chk As String = "SELECT COUNT(*) FROM admin_inventory_file WHERE account_id=@Acc AND (barcode=@BC OR sku=@SKU)"
+                Using cmd As New NpgsqlCommand(chk, conn)
+                    cmd.Parameters.AddValue("@Acc", Current_AccountID)
+                    cmd.Parameters.AddValue("@BC", bc)
+                    cmd.Parameters.AddValue("@SKU", lblSKU.Text.Trim())
                     conn.Open()
                     If CInt(cmd.ExecuteScalar()) > 0 Then
                         MessageBox.Show("Product already exists.", "Duplicate", MessageBoxButtons.OK, MessageBoxIcon.Warning)
@@ -223,23 +222,23 @@ Public Class frmADDProduct_Scan
         ' SAVE
         If MessageBox.Show("Save this product?", "Confirm", MessageBoxButtons.YesNo, MessageBoxIcon.Question) = DialogResult.Yes Then
             Try
-                Using conn As New MySqlConnection(connStr)
-                    Dim ins As String = "INSERT INTO `admin_inventory_file` 
-                    (`ACCOUNT_ID`,`BARCODE`,`BRAND`,`CATEGORY`,`DATE_ADDED`,`DESCRIPTIONS`,`PRICE`,`PRODUCT_IMAGE`,`SIZE`,`SKU`,`UNIT`,`VENDOR`,`VENDOR_CODE`)
+                Using conn As NpgsqlConnection = DBConnection.CreateConnection()
+                    Dim ins As String = "INSERT INTO admin_inventory_file
+                    (account_id,barcode,brand,category,date_added,descriptions,price,product_image,size,sku,unit,vendor,vendor_code)
                     VALUES (@Acc,@BC,@Brand,@Cat,NOW(),@Desc,@Price,@Img,@Size,@SKU,@Unit,@Ven,@VenCode)"
-                    Using cmd As New MySqlCommand(ins, conn)
-                        cmd.Parameters.AddWithValue("@Acc", Current_AccountID)
-                        cmd.Parameters.AddWithValue("@BC", bc)
-                        cmd.Parameters.AddWithValue("@Brand", txtBrand.Text.Trim())
-                        cmd.Parameters.AddWithValue("@Cat", cboCategory.Text.Trim())
-                        cmd.Parameters.AddWithValue("@Desc", txtDescription.Text.Trim())
-                        cmd.Parameters.AddWithValue("@Price", CDec(txtPrice.Text.Trim()))
-                        cmd.Parameters.AddWithValue("@Img", If(String.IsNullOrEmpty(_productImagePath), DBNull.Value, _productImagePath))
-                        cmd.Parameters.AddWithValue("@Size", txtSize.Text.Trim())
-                        cmd.Parameters.AddWithValue("@SKU", lblSKU.Text.Trim())
-                        cmd.Parameters.AddWithValue("@Unit", txtUnit.Text.Trim())
-                        cmd.Parameters.AddWithValue("@Ven", txtVendor.Text.Trim())
-                        cmd.Parameters.AddWithValue("@VenCode", txtVendorcode.Text.Trim())
+                    Using cmd As New NpgsqlCommand(ins, conn)
+                        cmd.Parameters.AddValue("@Acc", Current_AccountID)
+                        cmd.Parameters.AddValue("@BC", bc)
+                        cmd.Parameters.AddValue("@Brand", txtBrand.Text.Trim())
+                        cmd.Parameters.AddValue("@Cat", cboCategory.Text.Trim())
+                        cmd.Parameters.AddValue("@Desc", txtDescription.Text.Trim())
+                        cmd.Parameters.AddValue("@Price", CDec(txtPrice.Text.Trim()))
+                        cmd.Parameters.AddValue("@Img", If(String.IsNullOrEmpty(_productImagePath), DBNull.Value, _productImagePath))
+                        cmd.Parameters.AddValue("@Size", txtSize.Text.Trim())
+                        cmd.Parameters.AddValue("@SKU", lblSKU.Text.Trim())
+                        cmd.Parameters.AddValue("@Unit", txtUnit.Text.Trim())
+                        cmd.Parameters.AddValue("@Ven", txtVendor.Text.Trim())
+                        cmd.Parameters.AddValue("@VenCode", txtVendorcode.Text.Trim())
                         conn.Open()
                         cmd.ExecuteNonQuery()
                     End Using

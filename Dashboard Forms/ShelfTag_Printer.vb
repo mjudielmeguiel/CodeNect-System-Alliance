@@ -1,5 +1,5 @@
 ﻿Imports System.Data
-Imports MySqlConnector
+Imports Npgsql
 Imports System.Drawing
 Imports System.Drawing.Printing
 Imports System.IO
@@ -7,8 +7,6 @@ Imports System.Security.Principal
 Imports System.Text
 
 Public Class ShelfTag_Printer
-
-    Private connStr As String = DBConnection.connStr
 
     ' Branch ID ng kasalukuyang naka-login
     Private userBranchID As String = ""
@@ -176,26 +174,26 @@ Public Class ShelfTag_Printer
         If qtyToAdd < 1 Then qtyToAdd = 1
 
         Try
-            Using conn As New MySqlConnection(connStr)
+            Using conn As NpgsqlConnection = DBConnection.CreateConnection()
                 conn.Open()
 
                 ' Tinanggal na ang PRODUCT_IMAGE sa query
-                Dim qry As String = "SELECT `BARCODE`, `SKU`, `BRAND`, `DESCRIPTIONS`, `SIZE`, `PRICE` 
-                                    FROM `inventory_information` 
-                                    WHERE (TRIM(`BARCODE`) = @Code OR TRIM(`SKU`) = @Code)"
+                Dim qry As String = "SELECT barcode, sku, brand, descriptions, size, price
+                                    FROM inventory_information
+                                    WHERE (TRIM(barcode) = @Code OR TRIM(sku) = @Code)"
 
                 ' Mag-filter lang kung may Branch ID
                 If Not String.IsNullOrEmpty(userBranchID) Then
-                    qry &= " AND TRIM(`BRANCH_ID`) = @BranchID"
+                    qry &= " AND TRIM(branch_id) = @BranchID"
                 End If
 
-                Dim cmd As New MySqlCommand(qry, conn)
-                cmd.Parameters.AddWithValue("@Code", codeInput)
+                Dim cmd As New NpgsqlCommand(qry, conn)
+                cmd.Parameters.AddValue("@Code", codeInput)
                 If Not String.IsNullOrEmpty(userBranchID) Then
-                    cmd.Parameters.AddWithValue("@BranchID", userBranchID)
+                    cmd.Parameters.AddValue("@BranchID", userBranchID)
                 End If
 
-                Using dr As MySqlDataReader = cmd.ExecuteReader()
+                Using dr As NpgsqlDataReader = cmd.ExecuteReader()
                     If dr.Read() Then
                         dgvItems.Rows.Add(
                             dr("BARCODE").ToString().Trim(),

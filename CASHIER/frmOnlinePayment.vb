@@ -1,4 +1,4 @@
-﻿Imports MySqlConnector
+﻿Imports Npgsql
 
 Public Class frmOnlinePayment
 
@@ -90,28 +90,28 @@ Public Class frmOnlinePayment
 
     Private Function SavePaymentToDatabase() As Boolean
         Try
-            Using conn As New MySqlConnection(DBConnection.connStr)
+            Using conn As NpgsqlConnection = DBConnection.CreateConnection()
                 Dim sql As String = "
-                    INSERT INTO `payments` (
-                        `ACCOUNT_ID`, `BRANCH_ID`, `TRANSACTION_ID`, `User_ID`,
-                        `AmountPaid`, `PaymentMethod`, `ReferenceNumber`, `Sender`,
-                        `Remarks`, `PaymentDate`, `Status`
+                    INSERT INTO payments (
+                        account_id, branch_id, transaction_id, user_id,
+                        amountpaid, paymentmethod, referencenumber, sender,
+                        remarks, paymentdate, status
                     ) VALUES (
                         @AccountID, @BranchID, @TransID, @UserID,
                         @Amount, @Method, @RefNo, @Sender,
                         @Remarks, NOW(), 'Completed'
                     )"
 
-                Using cmd As New MySqlCommand(sql, conn)
-                    cmd.Parameters.AddWithValue("@AccountID", Login.LoggedInAccountID)
-                    cmd.Parameters.AddWithValue("@BranchID", Login.LoggedInBranchID)
-                    cmd.Parameters.AddWithValue("@TransID", TransID)
-                    cmd.Parameters.AddWithValue("@UserID", Login.LoggedInUserID)
-                    cmd.Parameters.AddWithValue("@Amount", PaidAmount)
-                    cmd.Parameters.AddWithValue("@Method", PaymentMethod)
-                    cmd.Parameters.AddWithValue("@RefNo", If(String.IsNullOrWhiteSpace(ReferenceNo), DBNull.Value, ReferenceNo))
-                    cmd.Parameters.AddWithValue("@Sender", If(String.IsNullOrWhiteSpace(SenderName), DBNull.Value, SenderName))
-                    cmd.Parameters.AddWithValue("@Remarks", If(String.IsNullOrWhiteSpace(Remarks), DBNull.Value, Remarks))
+                Using cmd As New NpgsqlCommand(sql, conn)
+                    cmd.Parameters.AddValue("@AccountID", Login.LoggedInAccountID)
+                    cmd.Parameters.AddValue("@BranchID", Login.LoggedInBranchID)
+                    cmd.Parameters.AddValue("@TransID", TransID)
+                    cmd.Parameters.AddValue("@UserID", Login.LoggedInUserID)
+                    cmd.Parameters.AddValue("@Amount", PaidAmount)
+                    cmd.Parameters.AddValue("@Method", PaymentMethod)
+                    cmd.Parameters.AddValue("@RefNo", If(String.IsNullOrWhiteSpace(ReferenceNo), DBNull.Value, ReferenceNo))
+                    cmd.Parameters.AddValue("@Sender", If(String.IsNullOrWhiteSpace(SenderName), DBNull.Value, SenderName))
+                    cmd.Parameters.AddValue("@Remarks", If(String.IsNullOrWhiteSpace(Remarks), DBNull.Value, Remarks))
 
                     conn.Open()
                     cmd.ExecuteNonQuery()

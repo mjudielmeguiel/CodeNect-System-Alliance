@@ -1,8 +1,6 @@
-﻿Imports MySqlConnector
+﻿Imports Npgsql
 
 Public Class frmOrders
-
-    Private ReadOnly connStr As String = DBConnection.connStr
 
     Private Sub frmOrders_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         LoadVendorOrders()
@@ -17,7 +15,7 @@ Public Class frmOrders
         End If
 
         Try
-            Using conn As New MySqlConnection(connStr)
+            Using conn As NpgsqlConnection = DBConnection.CreateConnection()
                 conn.Open()
 
                 ' ✅ BINAGO — HINDI NA KASAMA SA LISTAHAN KUNG ACCEPTED O REFUSED NA
@@ -29,11 +27,11 @@ Public Class frmOrders
                       AND STATUS NOT IN ('Accepted', 'Refused', 'Order Placed', 'Completed')
                     ORDER BY REQUEST_DATE DESC"
 
-                Using cmd As New MySqlCommand(sql, conn)
-                    cmd.Parameters.AddWithValue("@VENDOR_CODE", vendorCode)
+                Using cmd As New NpgsqlCommand(sql, conn)
+                    cmd.Parameters.AddValue("@VENDOR_CODE", vendorCode)
 
                     Using dt As New DataTable()
-                        Using da As New MySqlDataAdapter(cmd)
+                        Using da As New NpgsqlDataAdapter(cmd)
                             da.Fill(dt)
                         End Using
 
@@ -143,11 +141,11 @@ Public Class frmOrders
 
     Private Sub UpdateOrderStatus(poNumber As String, newStatus As String)
         Try
-            Using conn As New MySqlConnection(connStr)
+            Using conn As NpgsqlConnection = DBConnection.CreateConnection()
                 conn.Open()
-                Using cmd As New MySqlCommand("UPDATE sto_data SET STATUS = @STATUS WHERE PO_NUMBER = @PO", conn)
-                    cmd.Parameters.AddWithValue("@STATUS", newStatus)
-                    cmd.Parameters.AddWithValue("@PO", poNumber)
+                Using cmd As New NpgsqlCommand("UPDATE sto_data SET STATUS = @STATUS WHERE PO_NUMBER = @PO", conn)
+                    cmd.Parameters.AddValue("@STATUS", newStatus)
+                    cmd.Parameters.AddValue("@PO", poNumber)
                     cmd.ExecuteNonQuery()
                 End Using
             End Using
@@ -169,7 +167,7 @@ Public Class frmOrders
         If String.IsNullOrWhiteSpace(vendorCode) Then Exit Sub
 
         Try
-            Using conn As New MySqlConnection(connStr)
+            Using conn As NpgsqlConnection = DBConnection.CreateConnection()
                 conn.Open()
 
                 ' ✅ HINDI KASAMA SA PAGHANDEL KUNG ACCEPTED/REFUSED NA
@@ -185,12 +183,12 @@ Public Class frmOrders
                            OR BRANCH_ID LIKE @KEYWORD)
                     ORDER BY REQUEST_DATE DESC"
 
-                Using cmd As New MySqlCommand(sql, conn)
-                    cmd.Parameters.AddWithValue("@VENDOR_CODE", vendorCode)
-                    cmd.Parameters.AddWithValue("@KEYWORD", "%" & keyword & "%")
+                Using cmd As New NpgsqlCommand(sql, conn)
+                    cmd.Parameters.AddValue("@VENDOR_CODE", vendorCode)
+                    cmd.Parameters.AddValue("@KEYWORD", "%" & keyword & "%")
 
                     Using dt As New DataTable()
-                        Using da As New MySqlDataAdapter(cmd)
+                        Using da As New NpgsqlDataAdapter(cmd)
                             da.Fill(dt)
                         End Using
                         dgvOrders.DataSource = dt

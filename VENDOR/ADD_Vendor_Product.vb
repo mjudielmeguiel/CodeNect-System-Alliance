@@ -1,5 +1,5 @@
 ﻿Imports System.Data
-Imports MySqlConnector
+Imports Npgsql
 Imports System.Drawing
 Imports System.IO
 
@@ -7,8 +7,6 @@ Public Class ADD_Vendor_Product
 
     Private vendorCode As String = Nothing
     Private vendorName As String = Nothing
-
-    Private connStr As String = DBConnection.connStr
 
     Private Sub ADD_Vendor_Product_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         vendorCode = If(DBConnection.CurrentVendorCode IsNot Nothing, DBConnection.CurrentVendorCode.Trim(), "")
@@ -311,30 +309,30 @@ Public Class ADD_Vendor_Product
 
         Try
             Dim sql As String = "
-                INSERT INTO `Vendor_Products` (
-                    `BARCODE`, `DESCRIPTIONS`, `BRAND`, `CATEGORY`, `VENDOR_CODE`, `VENDOR`, 
-                    `UNIT`, `SIZE`, `PRICE`, `AVAILABLE`, `AVAILABILITY`, `PRODUCT_IMAGE`, `DATE_ADDED`
+                INSERT INTO vendor_products (
+                    barcode, descriptions, brand, category, vendor_code, vendor,
+                    unit, size, price, available, availability, product_image, date_added
                 ) VALUES (
                     @BARCODE, @DESCRIPTIONS, @BRAND, @CATEGORY, @VENDOR_CODE, @VENDOR, 
                     @UNIT, @SIZE, @PRICE, @AVAILABLE, @AVAILABILITY, @PRODUCT_IMAGE, NOW()
                 )"
 
-            Using conn As New MySqlConnection(connStr)
-                Using cmd As New MySqlCommand(sql, conn)
-                    cmd.Parameters.AddWithValue("@BARCODE", txtBarcode.Text.Trim())
-                    cmd.Parameters.AddWithValue("@DESCRIPTIONS", txtDescription.Text.Trim())
-                    cmd.Parameters.AddWithValue("@BRAND", txtBrand.Text.Trim())
-                    cmd.Parameters.AddWithValue("@CATEGORY", cboCategory.Text.Trim())
+            Using conn As NpgsqlConnection = DBConnection.CreateConnection()
+                Using cmd As New NpgsqlCommand(sql, conn)
+                    cmd.Parameters.AddValue("@BARCODE", txtBarcode.Text.Trim())
+                    cmd.Parameters.AddValue("@DESCRIPTIONS", txtDescription.Text.Trim())
+                    cmd.Parameters.AddValue("@BRAND", txtBrand.Text.Trim())
+                    cmd.Parameters.AddValue("@CATEGORY", cboCategory.Text.Trim())
 
-                    cmd.Parameters.AddWithValue("@VENDOR_CODE", vendorCode)
-                    cmd.Parameters.AddWithValue("@VENDOR", vendorName)
+                    cmd.Parameters.AddValue("@VENDOR_CODE", vendorCode)
+                    cmd.Parameters.AddValue("@VENDOR", vendorName)
 
-                    cmd.Parameters.AddWithValue("@UNIT", txtUnit.Text.Trim())
-                    cmd.Parameters.AddWithValue("@SIZE", If(txtSize.Text = "SIZE / WEIGHT", DBNull.Value, txtSize.Text.Trim()))
-                    cmd.Parameters.AddWithValue("@PRICE", CDec(txtPrice.Text.Trim()))
-                    cmd.Parameters.AddWithValue("@AVAILABLE", availableQty)
-                    cmd.Parameters.AddWithValue("@AVAILABILITY", availabilityStatus)
-                    cmd.Parameters.AddWithValue("@PRODUCT_IMAGE", If(imageBytes IsNot Nothing, imageBytes, DBNull.Value))
+                    cmd.Parameters.AddValue("@UNIT", txtUnit.Text.Trim())
+                    cmd.Parameters.AddValue("@SIZE", If(txtSize.Text = "SIZE / WEIGHT", DBNull.Value, txtSize.Text.Trim()))
+                    cmd.Parameters.AddValue("@PRICE", CDec(txtPrice.Text.Trim()))
+                    cmd.Parameters.AddValue("@AVAILABLE", availableQty)
+                    cmd.Parameters.AddValue("@AVAILABILITY", availabilityStatus)
+                    cmd.Parameters.AddValue("@PRODUCT_IMAGE", If(imageBytes IsNot Nothing, imageBytes, DBNull.Value))
 
                     conn.Open()
                     cmd.ExecuteNonQuery()

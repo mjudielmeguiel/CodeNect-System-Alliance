@@ -1,4 +1,4 @@
-﻿Imports MySqlConnector
+﻿Imports Npgsql
 Imports System.IO
 Imports iTextSharp.text
 Imports iTextSharp.text.pdf
@@ -7,7 +7,6 @@ Public Class frmBranch_Information
 
     Private branchData As Dictionary(Of String, String)
     Private branchID As String = ""
-    Private connStr As String = DBConnection.connStr
     Private ReadOnly PlaceholderText As String = "Search Product Using Barcode/SKU/Description"
 
     Public Sub New(branchInfo As Dictionary(Of String, String))
@@ -60,17 +59,17 @@ Public Class frmBranch_Information
     ' ✅ I-LOAD ANG PRODUKTO
     Private Sub LoadProductListToGrid()
         Try
-            Dim sql As String = "SELECT `BARCODE`, `BRAND`, `DESCRIPTIONS`, `CATEGORY`, `PRICE`, `AVAILABLE`, `AVAILABILITY`, `UNIT`, `SIZE`, `SKU`, `VENDOR`, `VENDOR_CODE` " &
-                                "FROM `inventory_information` " &
-                                "WHERE `BRANCH_ID` = @BranchID " &
-                                "ORDER BY `BRAND`, `DESCRIPTIONS` ASC"
+            Dim sql As String = "SELECT barcode, brand, descriptions, category, price, available, availability, unit, size, sku, vendor, vendor_code " &
+                                "FROM inventory_information " &
+                                "WHERE branch_id = @BranchID " &
+                                "ORDER BY brand, descriptions ASC"
 
-            Using conn As New MySqlConnection(connStr)
+            Using conn As NpgsqlConnection = DBConnection.CreateConnection()
                 conn.Open()
-                Using cmd As New MySqlCommand(sql, conn)
-                    cmd.Parameters.AddWithValue("@BranchID", branchID)
+                Using cmd As New NpgsqlCommand(sql, conn)
+                    cmd.Parameters.AddValue("@BranchID", branchID)
                     Dim dt As New DataTable()
-                    Dim da As New MySqlDataAdapter(cmd)
+                    Dim da As New NpgsqlDataAdapter(cmd)
                     da.Fill(dt)
                     If dgvProductList IsNot Nothing Then
                         dgvProductList.DataSource = dt

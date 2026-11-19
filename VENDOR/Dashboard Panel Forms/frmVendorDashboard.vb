@@ -1,4 +1,4 @@
-﻿Imports MySqlConnector
+﻿Imports Npgsql
 
 Public Class frmVendorDashboard
 
@@ -57,13 +57,18 @@ Public Class frmVendorDashboard
     End Sub
 
     Private Sub btnSignOut_Click(sender As Object, e As EventArgs) Handles btnSignOut.Click
+        If MessageBox.Show("Are you sure you want to sign out?", "Sign Out",
+                           MessageBoxButtons.YesNo, MessageBoxIcon.Question) <> DialogResult.Yes Then
+            Return
+        End If
+
         AuditLogger.LogAction("VENDOR_LOGOUT", "Vendor Panel", $"Vendor [{VendorName}] ID: {VendorID} logged out")
 
         Try
-            Using conn As New MySqlConnection(DBConnection.connStr)
+            Using conn As NpgsqlConnection = DBConnection.CreateConnection()
                 conn.Open()
-                Using cmd As New MySqlCommand("UPDATE `vendor_account` SET `STATUS`='OFFLINE' WHERE `ID`=@vid", conn)
-                    cmd.Parameters.AddWithValue("@vid", VendorID)
+                Using cmd As New NpgsqlCommand("UPDATE vendor_account SET status='OFFLINE' WHERE id=@vid", conn)
+                    cmd.Parameters.AddValue("@vid", VendorID)
                     cmd.ExecuteNonQuery()
                 End Using
             End Using

@@ -30,7 +30,7 @@ Partial Class frmPOS_System
         Me.lbldiscount = New System.Windows.Forms.Label()
         Me.adminpic = New System.Windows.Forms.PictureBox()
         Me.lblChange = New System.Windows.Forms.Label()
-        Me.dgvCart = New System.Windows.Forms.DataGridView()
+        Me.dgvCart = New CodeNectDataGridView()
         Me.Panel3 = New System.Windows.Forms.Panel()
         Me.Label3 = New System.Windows.Forms.Label()
         Me.txtBarcode = New System.Windows.Forms.TextBox()

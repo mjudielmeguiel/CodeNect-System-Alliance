@@ -1,5 +1,5 @@
 ﻿Imports System.IO
-Imports MySqlConnector
+Imports Npgsql
 
 Public Class Branch_Manage
 
@@ -19,27 +19,27 @@ Public Class Branch_Manage
                 Return
             End If
 
-            ' ✅ DAPAT MAY `BRANCH_PHOTO` SA DULO NG QUERY
-            Dim Sql As String = "SELECT `ACCOUNT_ID`, `ACCOUNT`, `BRANCH_ID`, `BRANCH`, `TIN`, `TIN_REGISTERED`, `BUSINESS_TYPE`, " &
-                                 "       `ADDRESS`, `EMAIL`, `CONTACT`, `MANAGER`, `SALES`, `STATUS`, `REGISTRATION_DATE`, `BRANCH_PHOTO` " &
-                                 "FROM `branches` " &
-                                 "WHERE `ACCOUNT_ID` = @AccID "
+            ' ✅ DAPAT MAY branch_photo SA DULO NG QUERY
+            Dim Sql As String = "SELECT account_id, account, branch_id, branch, tin, tin_registered, business_type, " &
+                                 "       address, email, contact, manager, sales, status, registration_date, branch_photo " &
+                                 "FROM branches " &
+                                 "WHERE account_id = @AccID "
 
             If Not String.IsNullOrWhiteSpace(SearchText) Then
-                Sql &= "AND (`BRANCH` LIKE CONCAT('%', @Filter, '%') OR `ADDRESS` LIKE CONCAT('%', @Filter, '%') OR `MANAGER` LIKE CONCAT('%', @Filter, '%')) "
+                Sql &= "AND (branch ILIKE ('%' || @Filter || '%') OR address ILIKE ('%' || @Filter || '%') OR manager ILIKE ('%' || @Filter || '%')) "
             End If
 
-            Sql &= "ORDER BY `BRANCH` ASC"
+            Sql &= "ORDER BY branch ASC"
 
-            Using Conn As New MySqlConnection(DBConnection.connStr)
-                Using Cmd As New MySqlCommand(Sql, Conn)
-                    Cmd.Parameters.AddWithValue("@AccID", CurrentAccountID)
+            Using Conn As NpgsqlConnection = DBConnection.CreateConnection()
+                Using Cmd As New NpgsqlCommand(Sql, Conn)
+                    Cmd.Parameters.AddValue("@AccID", CurrentAccountID)
 
                     If Not String.IsNullOrWhiteSpace(SearchText) Then
-                        Cmd.Parameters.AddWithValue("@Filter", SearchText)
+                        Cmd.Parameters.AddValue("@Filter", SearchText)
                     End If
 
-                    Dim Da As New MySqlDataAdapter(Cmd)
+                    Dim Da As New NpgsqlDataAdapter(Cmd)
                     branchesTable = New DataTable()
                     Da.Fill(branchesTable)
 
@@ -138,30 +138,30 @@ Public Class Branch_Manage
             Dim newRegDate As Date = If(regDate.HasValue, regDate.Value, DateTime.Now)
             Dim newStatus As String = If(String.IsNullOrWhiteSpace(status), "Active", status)
 
-            Using conn As New MySqlConnection(DBConnection.connStr)
+            Using conn As NpgsqlConnection = DBConnection.CreateConnection()
                 conn.Open()
 
-                Dim insertSql As String = "INSERT INTO `branches` " &
-                    "(`ACCOUNT_ID`, `ACCOUNT`, `BRANCH_ID`, `BRANCH`, `TIN`, `TIN_REGISTERED`, `BUSINESS_TYPE`, " &
-                    " `ADDRESS`, `EMAIL`, `CONTACT`, `MANAGER`, `SALES`, `STATUS`, `REGISTRATION_DATE`) " &
+                Dim insertSql As String = "INSERT INTO branches " &
+                    "(account_id, account, branch_id, branch, tin, tin_registered, business_type, " &
+                    " address, email, contact, manager, sales, status, registration_date) " &
                     "VALUES (@AccID, @AccName, @BranchID, @BranchName, @TIN, @TinReg, @BusType, " &
                     "        @Address, @Email, @Contact, @Manager, @Sales, @Status, @RegDate)"
 
-                Using cmd As New MySqlCommand(insertSql, conn)
-                    cmd.Parameters.AddWithValue("@AccID", adminAccID)
-                    cmd.Parameters.AddWithValue("@AccName", adminAccName)
-                    cmd.Parameters.AddWithValue("@BranchID", newBranchID)
-                    cmd.Parameters.AddWithValue("@BranchName", branchName)
-                    cmd.Parameters.AddWithValue("@TIN", tin)
-                    cmd.Parameters.AddWithValue("@TinReg", tinRegistered)
-                    cmd.Parameters.AddWithValue("@BusType", businessType)
-                    cmd.Parameters.AddWithValue("@Address", address)
-                    cmd.Parameters.AddWithValue("@Email", email)
-                    cmd.Parameters.AddWithValue("@Contact", contact)
-                    cmd.Parameters.AddWithValue("@Manager", manager)
-                    cmd.Parameters.AddWithValue("@Sales", sales)
-                    cmd.Parameters.AddWithValue("@Status", newStatus)
-                    cmd.Parameters.AddWithValue("@RegDate", newRegDate)
+                Using cmd As New NpgsqlCommand(insertSql, conn)
+                    cmd.Parameters.AddValue("@AccID", adminAccID)
+                    cmd.Parameters.AddValue("@AccName", adminAccName)
+                    cmd.Parameters.AddValue("@BranchID", newBranchID)
+                    cmd.Parameters.AddValue("@BranchName", branchName)
+                    cmd.Parameters.AddValue("@TIN", tin)
+                    cmd.Parameters.AddValue("@TinReg", tinRegistered)
+                    cmd.Parameters.AddValue("@BusType", businessType)
+                    cmd.Parameters.AddValue("@Address", address)
+                    cmd.Parameters.AddValue("@Email", email)
+                    cmd.Parameters.AddValue("@Contact", contact)
+                    cmd.Parameters.AddValue("@Manager", manager)
+                    cmd.Parameters.AddValue("@Sales", sales)
+                    cmd.Parameters.AddValue("@Status", newStatus)
+                    cmd.Parameters.AddValue("@RegDate", newRegDate)
 
                     cmd.ExecuteNonQuery()
                 End Using

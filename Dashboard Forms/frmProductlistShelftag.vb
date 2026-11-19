@@ -1,9 +1,7 @@
 ﻿Imports System.Data
-Imports MySqlConnector
+Imports Npgsql
 
 Public Class frmProductlistShelftag
-
-    Private connStr As String = DBConnection.connStr
     Dim dtSource As New DataTable()
 
     Private Sub frmProductlistShelftag_Load(sender As Object, e As EventArgs) Handles MyBase.Load
@@ -12,19 +10,19 @@ Public Class frmProductlistShelftag
 
     Private Sub LoadProducts()
         Try
-            Using conn As New MySqlConnection(connStr)
+            Using conn As NpgsqlConnection = DBConnection.CreateConnection()
                 conn.Open()
 
-                Dim sql As String = "SELECT `BARCODE`, `SKU`, `BRAND`, `DESCRIPTIONS`, `SIZE`, `PRICE` " &
-                                    "FROM `inventory_information` " &
-                                    "WHERE `BRANCH_ID` = @BID " &
-                                    "ORDER BY `BRAND`, `DESCRIPTIONS`"
+                Dim sql As String = "SELECT barcode, sku, brand, descriptions, size, price " &
+                                    "FROM inventory_information " &
+                                    "WHERE branch_id = @BID " &
+                                    "ORDER BY brand, descriptions"
 
-                Using cmd As New MySqlCommand(sql, conn)
-                    cmd.Parameters.AddWithValue("@BID", Login.LoggedInBranchID)
+                Using cmd As New NpgsqlCommand(sql, conn)
+                    cmd.Parameters.AddValue("@BID", Login.LoggedInBranchID)
 
                     dtSource.Clear()
-                    Using da As New MySqlDataAdapter(cmd)
+                    Using da As New NpgsqlDataAdapter(cmd)
                         da.Fill(dtSource)
                     End Using
 
@@ -44,9 +42,9 @@ Public Class frmProductlistShelftag
             dgvProductList.DataSource = dtSource
         Else
             Dim dv As New DataView(dtSource)
-            dv.RowFilter = "CONVERT(`BARCODE`, System.String) LIKE '%" & filterText & "%' " &
-                           "OR CONVERT(`SKU`, System.String) LIKE '%" & filterText & "%' " &
-                           "OR CONVERT(`DESCRIPTIONS`, System.String) LIKE '%" & filterText & "%'"
+            dv.RowFilter = "CONVERT(barcode, System.String) LIKE '%" & filterText & "%' " &
+                           "OR CONVERT(sku, System.String) LIKE '%" & filterText & "%' " &
+                           "OR CONVERT(descriptions, System.String) LIKE '%" & filterText & "%'"
             dgvProductList.DataSource = dv
         End If
     End Sub

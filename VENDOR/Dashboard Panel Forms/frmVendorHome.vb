@@ -1,4 +1,4 @@
-﻿Imports MySqlConnector
+﻿Imports Npgsql
 
 Public Class frmVendorHome
 
@@ -17,10 +17,10 @@ Public Class frmVendorHome
 
     Private Sub LoadDashboardStats()
         Try
-            Using conn As New MySqlConnection(DBConnection.connStr)
+            Using conn As NpgsqlConnection = DBConnection.CreateConnection()
                 conn.Open()
 
-                lblTotalProducts.Text = GetCount(conn, "SELECT COUNT(*) FROM `vendor_products` WHERE `VENDOR_CODE` = @vcode", VendorCode).ToString()
+                lblTotalProducts.Text = GetCount(conn, "SELECT COUNT(*) FROM vendor_products WHERE vendor_code = @vcode", VendorCode).ToString()
 
                 ' TODO: Create these tables first in your database
                 lblPendingOrders.Text = "0"
@@ -32,9 +32,9 @@ Public Class frmVendorHome
         End Try
     End Sub
 
-    Private Function GetCount(conn As MySqlConnection, sql As String, vcode As String) As Integer
-        Using cmd As New MySqlCommand(sql, conn)
-            cmd.Parameters.AddWithValue("@vcode", vcode)
+    Private Function GetCount(conn As NpgsqlConnection, sql As String, vcode As String) As Integer
+        Using cmd As New NpgsqlCommand(sql, conn)
+            cmd.Parameters.AddValue("@vcode", vcode)
             Dim result = cmd.ExecuteScalar()
             If result IsNot Nothing AndAlso Not IsDBNull(result) Then
                 Return Convert.ToInt32(result)

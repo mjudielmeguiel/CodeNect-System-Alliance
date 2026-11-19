@@ -33,7 +33,7 @@ Partial Class Branch_Manage
         Me.DataGridViewTextBoxColumn6 = New System.Windows.Forms.DataGridViewTextBoxColumn()
         Me.DataGridViewTextBoxColumn7 = New System.Windows.Forms.DataGridViewTextBoxColumn()
         Me.txtSearch = New System.Windows.Forms.TextBox()
-        Me.dgvBranches = New System.Windows.Forms.DataGridView()
+        Me.dgvBranches = New CodeNectDataGridView()
         Me.Panel2 = New System.Windows.Forms.Panel()
         Me.Label4 = New System.Windows.Forms.Label()
         Me.cboRole = New System.Windows.Forms.ComboBox()

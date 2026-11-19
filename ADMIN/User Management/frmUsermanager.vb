@@ -1,10 +1,8 @@
 ﻿Imports System.Data
 Imports System.Text
-Imports MySqlConnector
+Imports Npgsql
 
 Public Class frmUsermanager
-
-    Private connStr As String = DBConnection.connStr
 
     Private Sub frmUsermanager_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         SetupColumns()
@@ -28,7 +26,7 @@ Public Class frmUsermanager
     Private Sub SetupRoleFilter()
         cboRole.Items.Clear()
         cboRole.Items.Add("ALL")
-        cboRole.Items.Add("Admin")
+        cboRole.Items.Add("Branch Administrator")
         cboRole.Items.Add("IT Support")
         cboRole.Items.Add("Branch Manager")
         cboRole.Items.Add("Supervisor")
@@ -47,45 +45,36 @@ Public Class frmUsermanager
         Try
             Dim sql As New StringBuilder()
             sql.AppendLine("SELECT ")
-            sql.AppendLine("    u.`id`, u.`full_name`, u.`user_type`, u.`branch_id`, u.`account_id`, ")
-            sql.AppendLine("    u.`branch_name`, u.`email`, u.`contact`, u.`login_attempts`, u.`status`, u.`date_created`")
-            sql.AppendLine("FROM `user_accounts` u")
+            sql.AppendLine("    u.id, u.full_name, u.user_type, u.branch_id, u.account_id, ")
+            sql.AppendLine("    u.branch_name, u.email, u.contact, u.login_attempts, u.status, u.date_created")
+            sql.AppendLine("FROM user_accounts u")
             sql.AppendLine("WHERE 1 = 1")
 
-            Using conn As New MySqlConnection(connStr)
-                Using cmd As New MySqlCommand()
+            Using conn As NpgsqlConnection = DBConnection.CreateConnection()
+                Using cmd As New NpgsqlCommand()
                     cmd.Connection = conn
 
-                    ' =====================================================
-                    ' 🔐 PANUNTUNAN SA PAGKITA NG LISTAHAN
-                    ' =====================================================
-                    ' ✅ ADMIN: MAKIKITA LAHAT NG USER NA SAKOP NG KANYANG ACCOUNT ID
-                    If Login.IsAdminAccount Then
-                        cmd.Parameters.AddWithValue("@AccID", Login.LoggedInAccountID)
-                        sql.AppendLine(" AND u.`account_id` = @AccID")
-                    Else
-                        ' ✅ BRANCH USER: MAKIKITA LANG NASA KANYANG BRANCH
-                        cmd.Parameters.AddWithValue("@BranchID", Login.LoggedInBranchID)
-                        sql.AppendLine(" AND u.`branch_id` = @BranchID")
-                    End If
+                    cmd.Parameters.AddValue("@AccID", Login.LoggedInAccountID)
+                    cmd.Parameters.AddValue("@BranchID", Login.LoggedInBranchID)
+                    sql.AppendLine(" AND u.account_id = @AccID AND u.branch_id = @BranchID")
 
                     ' FILTER NG ROLE
                     If selectedRole <> "ALL" Then
-                        cmd.Parameters.AddWithValue("@Role", selectedRole)
-                        sql.AppendLine(" AND u.`user_type` = @Role")
+                        cmd.Parameters.AddValue("@Role", selectedRole)
+                        sql.AppendLine(" AND u.user_type = @Role")
                     End If
 
                     ' FILTER NG PAGHANAP
                     If Not String.IsNullOrWhiteSpace(searchText) Then
-                        cmd.Parameters.AddWithValue("@Search", "%" & searchText & "%")
-                        sql.AppendLine(" AND u.`full_name` LIKE @Search")
+                        cmd.Parameters.AddValue("@Search", "%" & searchText & "%")
+                        sql.AppendLine(" AND u.full_name LIKE @Search")
                     End If
 
-                    sql.AppendLine(" ORDER BY u.`date_created` DESC")
+                    sql.AppendLine(" ORDER BY u.date_created DESC")
                     cmd.CommandText = sql.ToString()
 
                     conn.Open()
-                    Using dr As MySqlDataReader = cmd.ExecuteReader()
+                    Using dr As NpgsqlDataReader = cmd.ExecuteReader()
                         While dr.Read()
                             Dim userID As Integer = CInt(dr("id"))
                             Dim fullName As String = dr("full_name").ToString().Trim()

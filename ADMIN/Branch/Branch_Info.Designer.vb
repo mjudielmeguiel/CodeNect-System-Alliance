@@ -43,7 +43,7 @@ Partial Class Branch_Info
         Me.cboManager = New System.Windows.Forms.ComboBox()
         Me.Panel4 = New System.Windows.Forms.Panel()
         Me.TextBox2 = New System.Windows.Forms.TextBox()
-        Me.dgvProducts = New System.Windows.Forms.DataGridView()
+        Me.dgvProducts = New CodeNectDataGridView()
         CType(Me.picLogo, System.ComponentModel.ISupportInitialize).BeginInit()
         CType(Me.userPic, System.ComponentModel.ISupportInitialize).BeginInit()
         CType(Me.adminpic, System.ComponentModel.ISupportInitialize).BeginInit()

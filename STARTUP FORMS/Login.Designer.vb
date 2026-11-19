@@ -26,8 +26,6 @@ Partial Class Login
         Dim resources As System.ComponentModel.ComponentResourceManager = New System.ComponentModel.ComponentResourceManager(GetType(Login))
         Me.LinkLabel1 = New System.Windows.Forms.LinkLabel()
         Me.Timer1 = New System.Windows.Forms.Timer(Me.components)
-        Me.LinkLabel2 = New System.Windows.Forms.LinkLabel()
-        Me.Label1 = New System.Windows.Forms.Label()
         Me.btnShowPass = New System.Windows.Forms.Button()
         Me.btnlogin = New System.Windows.Forms.Button()
         Me.txtPassword = New System.Windows.Forms.TextBox()
@@ -35,6 +33,7 @@ Partial Class Login
         Me.lblError = New System.Windows.Forms.Label()
         Me.Label5 = New System.Windows.Forms.Label()
         Me.PictureBox2 = New System.Windows.Forms.PictureBox()
+        Me.Label1 = New System.Windows.Forms.Label()
         CType(Me.PictureBox2, System.ComponentModel.ISupportInitialize).BeginInit()
         Me.SuspendLayout()
         '
@@ -42,37 +41,14 @@ Partial Class Login
         '
         Me.LinkLabel1.ActiveLinkColor = System.Drawing.Color.DarkRed
         Me.LinkLabel1.AutoSize = True
-        Me.LinkLabel1.Font = New System.Drawing.Font("Microsoft YaHei UI Light", 9.0!)
+        Me.LinkLabel1.Font = New System.Drawing.Font("Segoe UI", 9.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.LinkLabel1.LinkColor = System.Drawing.Color.DarkRed
-        Me.LinkLabel1.Location = New System.Drawing.Point(241, 248)
+        Me.LinkLabel1.Location = New System.Drawing.Point(247, 293)
         Me.LinkLabel1.Name = "LinkLabel1"
-        Me.LinkLabel1.Size = New System.Drawing.Size(106, 17)
+        Me.LinkLabel1.Size = New System.Drawing.Size(100, 15)
         Me.LinkLabel1.TabIndex = 33
         Me.LinkLabel1.TabStop = True
         Me.LinkLabel1.Text = "Forgot Password?"
-        '
-        'LinkLabel2
-        '
-        Me.LinkLabel2.ActiveLinkColor = System.Drawing.Color.DarkRed
-        Me.LinkLabel2.AutoSize = True
-        Me.LinkLabel2.Font = New System.Drawing.Font("Microsoft YaHei UI Light", 9.0!)
-        Me.LinkLabel2.LinkColor = System.Drawing.Color.DarkRed
-        Me.LinkLabel2.Location = New System.Drawing.Point(208, 393)
-        Me.LinkLabel2.Name = "LinkLabel2"
-        Me.LinkLabel2.Size = New System.Drawing.Size(50, 17)
-        Me.LinkLabel2.TabIndex = 37
-        Me.LinkLabel2.TabStop = True
-        Me.LinkLabel2.Text = "Sign Up"
-        '
-        'Label1
-        '
-        Me.Label1.AutoSize = True
-        Me.Label1.Font = New System.Drawing.Font("Microsoft YaHei UI Light", 9.0!)
-        Me.Label1.Location = New System.Drawing.Point(123, 393)
-        Me.Label1.Name = "Label1"
-        Me.Label1.Size = New System.Drawing.Size(79, 17)
-        Me.Label1.TabIndex = 128
-        Me.Label1.Text = "No account?"
         '
         'btnShowPass
         '
@@ -83,7 +59,7 @@ Partial Class Login
         Me.btnShowPass.Font = New System.Drawing.Font("Microsoft Sans Serif", 8.25!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.btnShowPass.ForeColor = System.Drawing.Color.Maroon
         Me.btnShowPass.Image = CType(resources.GetObject("btnShowPass.Image"), System.Drawing.Image)
-        Me.btnShowPass.Location = New System.Drawing.Point(316, 218)
+        Me.btnShowPass.Location = New System.Drawing.Point(315, 263)
         Me.btnShowPass.Name = "btnShowPass"
         Me.btnShowPass.Size = New System.Drawing.Size(29, 24)
         Me.btnShowPass.TabIndex = 133
@@ -96,10 +72,10 @@ Partial Class Login
         Me.btnlogin.BackColor = System.Drawing.Color.DarkRed
         Me.btnlogin.BackgroundImageLayout = System.Windows.Forms.ImageLayout.None
         Me.btnlogin.FlatStyle = System.Windows.Forms.FlatStyle.Flat
-        Me.btnlogin.Font = New System.Drawing.Font("Microsoft YaHei UI", 9.75!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.btnlogin.Font = New System.Drawing.Font("Segoe UI", 9.75!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.btnlogin.ForeColor = System.Drawing.SystemColors.ButtonHighlight
         Me.btnlogin.ImageAlign = System.Drawing.ContentAlignment.MiddleRight
-        Me.btnlogin.Location = New System.Drawing.Point(32, 311)
+        Me.btnlogin.Location = New System.Drawing.Point(32, 355)
         Me.btnlogin.Name = "btnlogin"
         Me.btnlogin.Size = New System.Drawing.Size(315, 37)
         Me.btnlogin.TabIndex = 149
@@ -110,28 +86,28 @@ Partial Class Login
         'txtPassword
         '
         Me.txtPassword.BackColor = System.Drawing.SystemColors.Control
-        Me.txtPassword.Font = New System.Drawing.Font("Microsoft YaHei UI", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-        Me.txtPassword.Location = New System.Drawing.Point(30, 217)
+        Me.txtPassword.Font = New System.Drawing.Font("Segoe UI", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.txtPassword.Location = New System.Drawing.Point(30, 261)
         Me.txtPassword.Name = "txtPassword"
         Me.txtPassword.PasswordChar = Global.Microsoft.VisualBasic.ChrW(9679)
-        Me.txtPassword.Size = New System.Drawing.Size(317, 28)
+        Me.txtPassword.Size = New System.Drawing.Size(317, 29)
         Me.txtPassword.TabIndex = 151
         '
         'txtUsername
         '
         Me.txtUsername.BackColor = System.Drawing.SystemColors.Control
-        Me.txtUsername.Font = New System.Drawing.Font("Microsoft YaHei UI", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-        Me.txtUsername.Location = New System.Drawing.Point(30, 162)
+        Me.txtUsername.Font = New System.Drawing.Font("Segoe UI", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.txtUsername.Location = New System.Drawing.Point(30, 206)
         Me.txtUsername.Name = "txtUsername"
         Me.txtUsername.ScrollBars = System.Windows.Forms.ScrollBars.Horizontal
-        Me.txtUsername.Size = New System.Drawing.Size(317, 28)
+        Me.txtUsername.Size = New System.Drawing.Size(317, 29)
         Me.txtUsername.TabIndex = 150
         '
         'lblError
         '
         Me.lblError.AutoSize = True
         Me.lblError.Font = New System.Drawing.Font("Microsoft YaHei UI", 8.25!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-        Me.lblError.Location = New System.Drawing.Point(27, 143)
+        Me.lblError.Location = New System.Drawing.Point(27, 187)
         Me.lblError.Name = "lblError"
         Me.lblError.Size = New System.Drawing.Size(12, 16)
         Me.lblError.TabIndex = 154
@@ -140,12 +116,12 @@ Partial Class Login
         'Label5
         '
         Me.Label5.AutoSize = True
-        Me.Label5.Font = New System.Drawing.Font("Microsoft YaHei UI Light", 9.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.Label5.Font = New System.Drawing.Font("Segoe UI", 9.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.Label5.Location = New System.Drawing.Point(12, 455)
         Me.Label5.Name = "Label5"
-        Me.Label5.Size = New System.Drawing.Size(197, 17)
+        Me.Label5.Size = New System.Drawing.Size(290, 15)
         Me.Label5.TabIndex = 148
-        Me.Label5.Text = "©2025 CodeNect System Alliance" & Global.Microsoft.VisualBasic.ChrW(13) & Global.Microsoft.VisualBasic.ChrW(10)
+        Me.Label5.Text = "© 2026 CodeNect System Alliance. All rights reserved."
         '
         'PictureBox2
         '
@@ -158,12 +134,23 @@ Partial Class Login
         Me.PictureBox2.TabIndex = 383
         Me.PictureBox2.TabStop = False
         '
+        'Label1
+        '
+        Me.Label1.AutoSize = True
+        Me.Label1.Font = New System.Drawing.Font("Segoe UI Semibold", 14.25!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.Label1.Location = New System.Drawing.Point(27, 126)
+        Me.Label1.Name = "Label1"
+        Me.Label1.Size = New System.Drawing.Size(98, 25)
+        Me.Label1.TabIndex = 384
+        Me.Label1.Text = "Welcome!"
+        '
         'Login
         '
         Me.AutoScaleDimensions = New System.Drawing.SizeF(6.0!, 13.0!)
         Me.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font
         Me.BackColor = System.Drawing.SystemColors.Control
         Me.ClientSize = New System.Drawing.Size(378, 481)
+        Me.Controls.Add(Me.Label1)
         Me.Controls.Add(Me.PictureBox2)
         Me.Controls.Add(Me.lblError)
         Me.Controls.Add(Me.btnShowPass)
@@ -171,9 +158,7 @@ Partial Class Login
         Me.Controls.Add(Me.txtUsername)
         Me.Controls.Add(Me.btnlogin)
         Me.Controls.Add(Me.Label5)
-        Me.Controls.Add(Me.LinkLabel2)
         Me.Controls.Add(Me.LinkLabel1)
-        Me.Controls.Add(Me.Label1)
         Me.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedToolWindow
         Me.Icon = CType(resources.GetObject("$this.Icon"), System.Drawing.Icon)
         Me.Name = "Login"
@@ -186,15 +171,12 @@ Partial Class Login
     End Sub
     Friend WithEvents LinkLabel1 As LinkLabel
     Friend WithEvents Timer1 As Timer
-    Friend WithEvents LinkLabel2 As LinkLabel
-    Friend WithEvents Label1 As Label
     Friend WithEvents btnShowPass As Button
     Friend WithEvents btnlogin As Button
     Friend WithEvents txtPassword As TextBox
     Friend WithEvents txtUsername As TextBox
     Friend WithEvents lblError As Label
     Friend WithEvents Label5 As Label
-    Friend WithEvents PictureBox2 As PictureBox
 
     Private Sub Login_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         txtUsername.Text = PLACEHOLDER_USER
@@ -206,4 +188,7 @@ Partial Class Login
         btnlogin.Enabled = True
         AuditLogger.LogAction("OPEN", "Authentication", "Opened Login form")
     End Sub
+
+    Friend WithEvents PictureBox2 As PictureBox
+    Friend WithEvents Label1 As Label
 End Class

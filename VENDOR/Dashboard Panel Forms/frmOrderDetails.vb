@@ -1,9 +1,8 @@
-﻿Imports MySqlConnector
+﻿Imports Npgsql
 
 Public Class frmOrderDetails
 
     Public Property PO_NUMBER As String = ""
-    Private ReadOnly connStr As String = DBConnection.connStr
 
     Private Sub frmOrderDetails_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         If String.IsNullOrWhiteSpace(PO_NUMBER) Then
@@ -103,7 +102,7 @@ Public Class frmOrderDetails
 
     Private Sub LoadOrderItems()
         Try
-            Using conn As New MySqlConnection(connStr)
+            Using conn As NpgsqlConnection = DBConnection.CreateConnection()
                 conn.Open()
 
                 Dim sql As String = "
@@ -112,10 +111,10 @@ Public Class frmOrderDetails
                     WHERE PO_NUMBER = @PO
                     ORDER BY ID"
 
-                Using cmd As New MySqlCommand(sql, conn)
-                    cmd.Parameters.AddWithValue("@PO", PO_NUMBER)
+                Using cmd As New NpgsqlCommand(sql, conn)
+                    cmd.Parameters.AddValue("@PO", PO_NUMBER)
 
-                    Using dr As MySqlDataReader = cmd.ExecuteReader()
+                    Using dr As NpgsqlDataReader = cmd.ExecuteReader()
                         dgvOrderDetails.Rows.Clear()
 
                         Do While dr.Read()
@@ -154,7 +153,7 @@ Public Class frmOrderDetails
         Try
             Dim grandTotalAll As Decimal = 0
 
-            Using conn As New MySqlConnection(connStr)
+            Using conn As NpgsqlConnection = DBConnection.CreateConnection()
                 conn.Open()
                 Using tran = conn.BeginTransaction()
 
@@ -166,25 +165,25 @@ Public Class frmOrderDetails
 
                         grandTotalAll += newTotal
 
-                        Dim cmdUpdateItem As New MySqlCommand("
+                        Dim cmdUpdateItem As New NpgsqlCommand("
                             UPDATE stock_ordering 
                             SET ORDER_QTY = @QTY, TOTAL = @TOTAL
                             WHERE PO_NUMBER = @PO AND BARCODE = @BARCODE", conn, tran)
 
-                        cmdUpdateItem.Parameters.AddWithValue("@QTY", newQty)
-                        cmdUpdateItem.Parameters.AddWithValue("@TOTAL", newTotal)
-                        cmdUpdateItem.Parameters.AddWithValue("@PO", PO_NUMBER)
-                        cmdUpdateItem.Parameters.AddWithValue("@BARCODE", barcode)
+                        cmdUpdateItem.Parameters.AddValue("@QTY", newQty)
+                        cmdUpdateItem.Parameters.AddValue("@TOTAL", newTotal)
+                        cmdUpdateItem.Parameters.AddValue("@PO", PO_NUMBER)
+                        cmdUpdateItem.Parameters.AddValue("@BARCODE", barcode)
                         cmdUpdateItem.ExecuteNonQuery()
                     Next
 
-                    Dim cmdUpdateStatus As New MySqlCommand("
+                    Dim cmdUpdateStatus As New NpgsqlCommand("
                         UPDATE sto_data 
                         SET STATUS = 'Order Placed', TOTAL = @GRAND_TOTAL
                         WHERE PO_NUMBER = @PO", conn, tran)
 
-                    cmdUpdateStatus.Parameters.AddWithValue("@GRAND_TOTAL", grandTotalAll)
-                    cmdUpdateStatus.Parameters.AddWithValue("@PO", PO_NUMBER)
+                    cmdUpdateStatus.Parameters.AddValue("@GRAND_TOTAL", grandTotalAll)
+                    cmdUpdateStatus.Parameters.AddValue("@PO", PO_NUMBER)
                     cmdUpdateStatus.ExecuteNonQuery()
 
                     tran.Commit()

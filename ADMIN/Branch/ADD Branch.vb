@@ -1,5 +1,5 @@
 ﻿Imports System.IO
-Imports MySqlConnector
+Imports Npgsql
 
 Public Class ADD_Branch
 
@@ -39,10 +39,10 @@ Public Class ADD_Branch
         If String.IsNullOrEmpty(currentAccountID) Then Return False
 
         Try
-            Using conn As New MySqlConnection(DBConnection.connStr)
+            Using conn As NpgsqlConnection = DBConnection.CreateConnection()
                 conn.Open()
-                Dim cmd As New MySqlCommand("SELECT COUNT(*) FROM `branches` WHERE `ACCOUNT_ID` = @AID AND `BUSINESS_TYPE` = 'MAIN OFFICE'", conn)
-                cmd.Parameters.AddWithValue("@AID", currentAccountID)
+                Dim cmd As New NpgsqlCommand("SELECT COUNT(*) FROM branches WHERE account_id = @AID AND business_type = 'MAIN OFFICE'", conn)
+                cmd.Parameters.AddValue("@AID", currentAccountID)
                 Return CInt(cmd.ExecuteScalar()) > 0
             End Using
         Catch
@@ -58,12 +58,12 @@ Public Class ADD_Branch
                 Return
             End If
 
-            Using conn As New MySqlConnection(DBConnection.connStr)
+            Using conn As NpgsqlConnection = DBConnection.CreateConnection()
                 conn.Open()
-                Dim cmd As New MySqlCommand("SELECT `ACCOUNT_ID`, `ACCOUNT` FROM `account` WHERE `ACCOUNT_ID` = @AID", conn)
-                cmd.Parameters.AddWithValue("@AID", Login.LoggedInAccountID)
+                Dim cmd As New NpgsqlCommand("SELECT account_id, account FROM account WHERE account_id = @AID", conn)
+                cmd.Parameters.AddValue("@AID", Login.LoggedInAccountID)
 
-                Using reader As MySqlDataReader = cmd.ExecuteReader()
+                Using reader As NpgsqlDataReader = cmd.ExecuteReader()
                     If reader.Read() Then
                         currentAccountID = reader("ACCOUNT_ID").ToString().Trim()
                         currentAccountName = reader("ACCOUNT").ToString().Trim()
@@ -151,23 +151,23 @@ Public Class ADD_Branch
         End If
 
         Try
-            Using conn As New MySqlConnection(DBConnection.connStr)
+            Using conn As NpgsqlConnection = DBConnection.CreateConnection()
                 conn.Open()
-                Dim cmd As New MySqlCommand(
-                    "INSERT INTO `branches` (`ACCOUNT_ID`, `ACCOUNT`, `BRANCH_ID`, `BRANCH`, `TIN`, `TIN_REGISTERED`, `BUSINESS_TYPE`, `BRANCH_PHOTO`, `ADDRESS`, `EMAIL`, `CONTACT`, `MANAGER`, `SALES`, `REGISTRATION_DATE`, `STATUS`) " &
-                    "VALUES (@AID, @ACC, @BID, @BRN, @TIN, 'REGISTERED', @BT, @LOGO, @ADDR, @EML, @CONT, @MGR, '0.00', CURDATE(), 'ACTIVE')", conn)
+                Dim cmd As New NpgsqlCommand(
+                    "INSERT INTO branches (account_id, account, branch_id, branch, tin, tin_registered, business_type, branch_photo, address, email, contact, manager, sales, registration_date, status) " &
+                    "VALUES (@AID, @ACC, @BID, @BRN, @TIN, 'REGISTERED', @BT, @LOGO, @ADDR, @EML, @CONT, @MGR, '0.00', CURRENT_DATE, 'ACTIVE')", conn)
 
-                cmd.Parameters.AddWithValue("@AID", currentAccountID)
-                cmd.Parameters.AddWithValue("@ACC", currentAccountName)
-                cmd.Parameters.AddWithValue("@BID", lblBranchID.Text.Trim())
-                cmd.Parameters.AddWithValue("@BRN", txtBranch.Text.Trim())
-                cmd.Parameters.AddWithValue("@TIN", txtTIN.Text.Trim())
-                cmd.Parameters.AddWithValue("@BT", cmbBusinessType.Text)
-                cmd.Parameters.AddWithValue("@LOGO", If(logoImageData IsNot Nothing, logoImageData, DBNull.Value))
-                cmd.Parameters.AddWithValue("@ADDR", txtAddress.Text.Trim())
-                cmd.Parameters.AddWithValue("@EML", txtEmail.Text.Trim())
-                cmd.Parameters.AddWithValue("@CONT", txtContact.Text.Trim())
-                cmd.Parameters.AddWithValue("@MGR", txtManager.Text.Trim()) ' ✅ TextBox na
+                cmd.Parameters.AddValue("@AID", currentAccountID)
+                cmd.Parameters.AddValue("@ACC", currentAccountName)
+                cmd.Parameters.AddValue("@BID", lblBranchID.Text.Trim())
+                cmd.Parameters.AddValue("@BRN", txtBranch.Text.Trim())
+                cmd.Parameters.AddValue("@TIN", txtTIN.Text.Trim())
+                cmd.Parameters.AddValue("@BT", cmbBusinessType.Text)
+                cmd.Parameters.AddValue("@LOGO", If(logoImageData IsNot Nothing, logoImageData, DBNull.Value))
+                cmd.Parameters.AddValue("@ADDR", txtAddress.Text.Trim())
+                cmd.Parameters.AddValue("@EML", txtEmail.Text.Trim())
+                cmd.Parameters.AddValue("@CONT", txtContact.Text.Trim())
+                cmd.Parameters.AddValue("@MGR", txtManager.Text.Trim()) ' ✅ TextBox na
 
                 cmd.ExecuteNonQuery()
             End Using

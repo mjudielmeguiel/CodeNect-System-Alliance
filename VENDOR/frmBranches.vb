@@ -1,8 +1,6 @@
-﻿Imports MySqlConnector
+﻿Imports Npgsql
 
 Public Class frmBranches
-
-    Private ReadOnly connStr As String = DBConnection.connStr
 
     Private Sub frmBranches_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         LoadAllAccounts()
@@ -10,7 +8,7 @@ Public Class frmBranches
 
     Private Sub LoadAllAccounts()
         Try
-            Using conn As New MySqlConnection(connStr)
+            Using conn As NpgsqlConnection = DBConnection.CreateConnection()
                 conn.Open()
 
                 Dim sql As String = "
@@ -19,9 +17,9 @@ Public Class frmBranches
                     FROM account
                     ORDER BY ACCOUNT"
 
-                Using cmd As New MySqlCommand(sql, conn)
+                Using cmd As New NpgsqlCommand(sql, conn)
                     Using dt As New DataTable()
-                        Using da As New MySqlDataAdapter(cmd)
+                        Using da As New NpgsqlDataAdapter(cmd)
                             da.Fill(dt)
                         End Using
 
@@ -102,7 +100,7 @@ Public Class frmBranches
         Dim skippedCount As Integer = 0
 
         Try
-            Using conn As New MySqlConnection(connStr)
+            Using conn As NpgsqlConnection = DBConnection.CreateConnection()
                 conn.Open()
                 Using tran = conn.BeginTransaction()
                     Try
@@ -114,10 +112,10 @@ Public Class frmBranches
                         Dim productList As New List(Of ProductInfo)()
 
                         ' ✅ BASAHIN MUNA LAHAT AT ILAGAY SA LISTAHAN BAGO ISARA ANG READER
-                        Using cmdGet As New MySqlCommand(getProductsSql, conn, tran)
-                            cmdGet.Parameters.AddWithValue("@VENDOR_CODE", vendorCode)
+                        Using cmdGet As New NpgsqlCommand(getProductsSql, conn, tran)
+                            cmdGet.Parameters.AddValue("@VENDOR_CODE", vendorCode)
 
-                            Using dr As MySqlDataReader = cmdGet.ExecuteReader()
+                            Using dr As NpgsqlDataReader = cmdGet.ExecuteReader()
                                 While dr.Read()
                                     Dim prod As New ProductInfo()
                                     prod.Barcode = dr("BARCODE").ToString()
@@ -139,9 +137,9 @@ Public Class frmBranches
                                 SELECT COUNT(*) FROM admin_inventory_file 
                                 WHERE BARCODE = @BARCODE AND ACCOUNT_ID = @ACCOUNT_ID"
 
-                            Using cmdCheck As New MySqlCommand(checkSql, conn, tran)
-                                cmdCheck.Parameters.AddWithValue("@BARCODE", item.Barcode)
-                                cmdCheck.Parameters.AddWithValue("@ACCOUNT_ID", accountID)
+                            Using cmdCheck As New NpgsqlCommand(checkSql, conn, tran)
+                                cmdCheck.Parameters.AddValue("@BARCODE", item.Barcode)
+                                cmdCheck.Parameters.AddValue("@ACCOUNT_ID", accountID)
 
                                 Dim exists = Convert.ToInt32(cmdCheck.ExecuteScalar())
 
@@ -159,16 +157,16 @@ Public Class frmBranches
                                 VALUES (@ACCID, @BAR, @BRAND, @DESC, @SIZE, @UNIT,
                                         @VENDOR, @VENDOR_CODE, @IMAGE, NOW(), 0.00, NULL)"
 
-                            Using cmdInsert As New MySqlCommand(insertSql, conn, tran)
-                                cmdInsert.Parameters.AddWithValue("@ACCID", accountID)
-                                cmdInsert.Parameters.AddWithValue("@BAR", item.Barcode)
-                                cmdInsert.Parameters.AddWithValue("@BRAND", item.Brand)
-                                cmdInsert.Parameters.AddWithValue("@DESC", item.Description)
-                                cmdInsert.Parameters.AddWithValue("@SIZE", item.Size)
-                                cmdInsert.Parameters.AddWithValue("@UNIT", item.Unit)
-                                cmdInsert.Parameters.AddWithValue("@VENDOR", item.VendorName)
-                                cmdInsert.Parameters.AddWithValue("@VENDOR_CODE", item.VendorCode)
-                                cmdInsert.Parameters.AddWithValue("@IMAGE", If(String.IsNullOrWhiteSpace(item.ProductImage), DBNull.Value, item.ProductImage))
+                            Using cmdInsert As New NpgsqlCommand(insertSql, conn, tran)
+                                cmdInsert.Parameters.AddValue("@ACCID", accountID)
+                                cmdInsert.Parameters.AddValue("@BAR", item.Barcode)
+                                cmdInsert.Parameters.AddValue("@BRAND", item.Brand)
+                                cmdInsert.Parameters.AddValue("@DESC", item.Description)
+                                cmdInsert.Parameters.AddValue("@SIZE", item.Size)
+                                cmdInsert.Parameters.AddValue("@UNIT", item.Unit)
+                                cmdInsert.Parameters.AddValue("@VENDOR", item.VendorName)
+                                cmdInsert.Parameters.AddValue("@VENDOR_CODE", item.VendorCode)
+                                cmdInsert.Parameters.AddValue("@IMAGE", If(String.IsNullOrWhiteSpace(item.ProductImage), DBNull.Value, item.ProductImage))
                                 cmdInsert.ExecuteNonQuery()
                             End Using
 
@@ -211,7 +209,7 @@ Public Class frmBranches
         Dim keyword As String = txtSearch.Text.Trim()
 
         Try
-            Using conn As New MySqlConnection(connStr)
+            Using conn As NpgsqlConnection = DBConnection.CreateConnection()
                 conn.Open()
 
                 Dim sql As String = "
@@ -225,11 +223,11 @@ Public Class frmBranches
                        OR status LIKE @KEYWORD
                     ORDER BY ACCOUNT"
 
-                Using cmd As New MySqlCommand(sql, conn)
-                    cmd.Parameters.AddWithValue("@KEYWORD", "%" & keyword & "%")
+                Using cmd As New NpgsqlCommand(sql, conn)
+                    cmd.Parameters.AddValue("@KEYWORD", "%" & keyword & "%")
 
                     Using dt As New DataTable()
-                        Using da As New MySqlDataAdapter(cmd)
+                        Using da As New NpgsqlDataAdapter(cmd)
                             da.Fill(dt)
                         End Using
                         dgvBranches.DataSource = dt

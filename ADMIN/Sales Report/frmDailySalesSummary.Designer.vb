@@ -29,7 +29,7 @@ Partial Class frmDailySalesSummary
         Me.btnReset = New System.Windows.Forms.Button()
         Me.dtpTo = New System.Windows.Forms.DateTimePicker()
         Me.dtpFrom = New System.Windows.Forms.DateTimePicker()
-        Me.dgvBranchList = New System.Windows.Forms.DataGridView()
+        Me.dgvBranchList = New CodeNectDataGridView()
         Me.Panel3 = New System.Windows.Forms.Panel()
         Me.Label4 = New System.Windows.Forms.Label()
         Me.Panel2 = New System.Windows.Forms.Panel()

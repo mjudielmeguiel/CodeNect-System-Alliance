@@ -1,11 +1,10 @@
 ﻿Imports System.Data
 Imports System.Drawing
-Imports MySqlConnector
+Imports Npgsql
 
 Public Class Edit_User
 
     Private currentUserID As Integer
-    Private connStr As String = DBConnection.connStr
     Private isEditingAdmin As Boolean = False
     Private currentUserStatus As String = ""
 
@@ -41,9 +40,9 @@ Public Class Edit_User
         Try
             Dim dt As New DataTable()
             Dim sql As String = "SELECT DISTINCT BRANCH_ID, BRANCH FROM branches GROUP BY BRANCH_ID, BRANCH ORDER BY BRANCH ASC"
-            Using conn As New MySqlConnection(connStr)
-                Using cmd As New MySqlCommand(sql, conn)
-                    Using da As New MySqlDataAdapter(cmd)
+            Using conn As NpgsqlConnection = DBConnection.CreateConnection()
+                Using cmd As New NpgsqlCommand(sql, conn)
+                    Using da As New NpgsqlDataAdapter(cmd)
                         da.Fill(dt)
                     End Using
                 End Using
@@ -62,9 +61,9 @@ Public Class Edit_User
     Private Sub btnResetStatus_Click(sender As Object, e As EventArgs) Handles btnResetStatus.Click
         If MessageBox.Show("Reset locked account to OFFLINE?", "Confirm", MessageBoxButtons.YesNo, MessageBoxIcon.Question) = DialogResult.No Then Return
         Try
-            Using conn As New MySqlConnection(connStr)
-                Using cmd As New MySqlCommand("UPDATE user_accounts SET STATUS = 'OFFLINE' WHERE ID = @UID", conn)
-                    cmd.Parameters.AddWithValue("@UID", currentUserID)
+            Using conn As NpgsqlConnection = DBConnection.CreateConnection()
+                Using cmd As New NpgsqlCommand("UPDATE user_accounts SET STATUS = 'OFFLINE' WHERE ID = @UID", conn)
+                    cmd.Parameters.AddValue("@UID", currentUserID)
                     conn.Open()
                     cmd.ExecuteNonQuery()
                 End Using
@@ -96,16 +95,16 @@ Public Class Edit_User
             If Not String.IsNullOrWhiteSpace(txtNewPass.Text) Then sql &= ", PASSWORD = @PASS"
             sql &= " WHERE ID = @UID"
 
-            Using conn As New MySqlConnection(connStr)
-                Using cmd As New MySqlCommand(sql, conn)
-                    cmd.Parameters.AddWithValue("@UID", currentUserID)
-                    cmd.Parameters.AddWithValue("@FN", txtFullName.Text.Trim())
-                    cmd.Parameters.AddWithValue("@UT", newType)
-                    cmd.Parameters.AddWithValue("@BID", newBranchID)
-                    cmd.Parameters.AddWithValue("@EM", txtEmail.Text.Trim())
-                    cmd.Parameters.AddWithValue("@CT", txtContact.Text.Trim())
+            Using conn As NpgsqlConnection = DBConnection.CreateConnection()
+                Using cmd As New NpgsqlCommand(sql, conn)
+                    cmd.Parameters.AddValue("@UID", currentUserID)
+                    cmd.Parameters.AddValue("@FN", txtFullName.Text.Trim())
+                    cmd.Parameters.AddValue("@UT", newType)
+                    cmd.Parameters.AddValue("@BID", newBranchID)
+                    cmd.Parameters.AddValue("@EM", txtEmail.Text.Trim())
+                    cmd.Parameters.AddValue("@CT", txtContact.Text.Trim())
                     If Not String.IsNullOrWhiteSpace(txtNewPass.Text) Then
-                        cmd.Parameters.AddWithValue("@PASS", txtNewPass.Text.Trim())
+                        cmd.Parameters.AddValue("@PASS", txtNewPass.Text.Trim())
                     End If
                     conn.Open()
                     Dim rows = cmd.ExecuteNonQuery()
@@ -126,9 +125,9 @@ Public Class Edit_User
         End If
         If MessageBox.Show("Delete this user?", "Confirm", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) = DialogResult.No Then Return
         Try
-            Using conn As New MySqlConnection(connStr)
-                Using cmd As New MySqlCommand("DELETE FROM user_accounts WHERE ID = @UID", conn)
-                    cmd.Parameters.AddWithValue("@UID", currentUserID)
+            Using conn As NpgsqlConnection = DBConnection.CreateConnection()
+                Using cmd As New NpgsqlCommand("DELETE FROM user_accounts WHERE ID = @UID", conn)
+                    cmd.Parameters.AddValue("@UID", currentUserID)
                     conn.Open()
                     cmd.ExecuteNonQuery()
                 End Using

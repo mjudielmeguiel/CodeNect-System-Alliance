@@ -1,5 +1,5 @@
 ﻿Imports System.IO
-Imports MySqlConnector
+Imports Npgsql
 
 Public Class Add_User
 
@@ -22,12 +22,12 @@ Public Class Add_User
     Private Sub LoadBranches()
         Try
             cboBranch.Items.Clear()
-            Using Conn As New MySqlConnection(DBConnection.connStr)
-                Dim sql As String = "SELECT `BRANCH` FROM `Branches` WHERE `ACCOUNT_ID` = @AccID ORDER BY `BRANCH`"
-                Using cmd As New MySqlCommand(sql, Conn)
-                    cmd.Parameters.AddWithValue("@AccID", Login.LoggedInAccountID)
+            Using Conn As NpgsqlConnection = DBConnection.CreateConnection()
+                Dim sql As String = "SELECT branch FROM branches WHERE account_id = @AccID ORDER BY branch"
+                Using cmd As New NpgsqlCommand(sql, Conn)
+                    cmd.Parameters.AddValue("@AccID", Login.LoggedInAccountID)
                     Conn.Open()
-                    Using dr As MySqlDataReader = cmd.ExecuteReader()
+                    Using dr As NpgsqlDataReader = cmd.ExecuteReader()
                         While dr.Read()
                             cboBranch.Items.Add(dr("BRANCH").ToString().Trim())
                         End While
@@ -44,13 +44,13 @@ Public Class Add_User
     Private Function GetBranchID(branchName As String) As String
         Dim brID As String = "0"
         Try
-            Using Conn As New MySqlConnection(DBConnection.connStr)
-                Dim sql As String = "SELECT `BRANCH_ID` FROM `Branches` WHERE `BRANCH` = @Name AND `ACCOUNT_ID` = @Acc"
-                Using cmd As New MySqlCommand(sql, Conn)
-                    cmd.Parameters.AddWithValue("@Name", branchName.Trim())
-                    cmd.Parameters.AddWithValue("@Acc", Login.LoggedInAccountID)
+            Using Conn As NpgsqlConnection = DBConnection.CreateConnection()
+                Dim sql As String = "SELECT branch_id FROM branches WHERE branch = @Name AND account_id = @Acc"
+                Using cmd As New NpgsqlCommand(sql, Conn)
+                    cmd.Parameters.AddValue("@Name", branchName.Trim())
+                    cmd.Parameters.AddValue("@Acc", Login.LoggedInAccountID)
                     Conn.Open()
-                    Using dr As MySqlDataReader = cmd.ExecuteReader()
+                    Using dr As NpgsqlDataReader = cmd.ExecuteReader()
                         If dr.Read() Then brID = dr("BRANCH_ID").ToString().Trim()
                     End Using
                 End Using
@@ -69,10 +69,10 @@ Public Class Add_User
         Do
             newID = rnd.Next(100000, 1000000)
             exists = False
-            Using Conn As New MySqlConnection(DBConnection.connStr)
-                Dim checkSQL As String = "SELECT COUNT(*) FROM `user_accounts` WHERE `user_id` = @ID"
-                Using cmd As New MySqlCommand(checkSQL, Conn)
-                    cmd.Parameters.AddWithValue("@ID", newID)
+            Using Conn As NpgsqlConnection = DBConnection.CreateConnection()
+                Dim checkSQL As String = "SELECT COUNT(*) FROM user_accounts WHERE user_id = @ID"
+                Using cmd As New NpgsqlCommand(checkSQL, Conn)
+                    cmd.Parameters.AddValue("@ID", newID)
                     Conn.Open()
                     If CInt(cmd.ExecuteScalar()) > 0 Then exists = True
                 End Using
@@ -94,10 +94,10 @@ Public Class Add_User
             Dim brID As String = GetBranchID(brName)
             Dim newUserID As Integer = Integer.Parse(lblUserID.Text)
 
-            Using Conn As New MySqlConnection(DBConnection.connStr)
-                Dim checkSQL As String = "SELECT COUNT(*) FROM `user_accounts` WHERE `username` = @User"
-                Using cmdCheck As New MySqlCommand(checkSQL, Conn)
-                    cmdCheck.Parameters.AddWithValue("@User", txtUsername.Text.Trim())
+            Using Conn As NpgsqlConnection = DBConnection.CreateConnection()
+                Dim checkSQL As String = "SELECT COUNT(*) FROM user_accounts WHERE username = @User"
+                Using cmdCheck As New NpgsqlCommand(checkSQL, Conn)
+                    cmdCheck.Parameters.AddValue("@User", txtUsername.Text.Trim())
                     Conn.Open()
                     If CInt(cmdCheck.ExecuteScalar()) > 0 Then
                         MessageBox.Show("Username already exists!", "Duplicate", MessageBoxButtons.OK, MessageBoxIcon.Warning)
@@ -108,23 +108,23 @@ Public Class Add_User
             End Using
 
             Dim saveSQL As String = "
-                INSERT INTO `user_accounts` 
-                (`account_id`, `branch_id`, `branch_name`, `user_id`, `username`, `password`, `full_name`, `user_type`, `contact`, `email`, `status`, `date_created`) 
+                INSERT INTO user_accounts
+                (account_id, branch_id, branch_name, user_id, username, password, full_name, user_type, contact, email, status, date_created)
                 VALUES 
                 (@AccID, @BrID, @BrName, @UsrID, @Usr, @Pass, @Full, @Type, @Cont, @Mail, 'OFFLINE', NOW())"
 
-            Using Conn As New MySqlConnection(DBConnection.connStr)
-                Using cmdSave As New MySqlCommand(saveSQL, Conn)
-                    cmdSave.Parameters.AddWithValue("@AccID", autoAccID)
-                    cmdSave.Parameters.AddWithValue("@BrID", brID)
-                    cmdSave.Parameters.AddWithValue("@BrName", brName)
-                    cmdSave.Parameters.AddWithValue("@UsrID", newUserID)
-                    cmdSave.Parameters.AddWithValue("@Usr", txtUsername.Text.Trim())
-                    cmdSave.Parameters.AddWithValue("@Pass", txtPassword.Text)
-                    cmdSave.Parameters.AddWithValue("@Full", txtFullName.Text.Trim())
-                    cmdSave.Parameters.AddWithValue("@Type", If(cboUserType.SelectedItem IsNot Nothing, cboUserType.Text.Trim(), ""))
-                    cmdSave.Parameters.AddWithValue("@Cont", txtContact.Text.Trim())
-                    cmdSave.Parameters.AddWithValue("@Mail", txtEmail.Text.Trim())
+            Using Conn As NpgsqlConnection = DBConnection.CreateConnection()
+                Using cmdSave As New NpgsqlCommand(saveSQL, Conn)
+                    cmdSave.Parameters.AddValue("@AccID", autoAccID)
+                    cmdSave.Parameters.AddValue("@BrID", brID)
+                    cmdSave.Parameters.AddValue("@BrName", brName)
+                    cmdSave.Parameters.AddValue("@UsrID", newUserID)
+                    cmdSave.Parameters.AddValue("@Usr", txtUsername.Text.Trim())
+                    cmdSave.Parameters.AddValue("@Pass", txtPassword.Text)
+                    cmdSave.Parameters.AddValue("@Full", txtFullName.Text.Trim())
+                    cmdSave.Parameters.AddValue("@Type", If(cboUserType.SelectedItem IsNot Nothing, cboUserType.Text.Trim(), ""))
+                    cmdSave.Parameters.AddValue("@Cont", txtContact.Text.Trim())
+                    cmdSave.Parameters.AddValue("@Mail", txtEmail.Text.Trim())
                     Conn.Open()
                     cmdSave.ExecuteNonQuery()
                 End Using

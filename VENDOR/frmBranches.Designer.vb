@@ -33,7 +33,7 @@ Partial Class frmBranches
         Me.Panel3 = New System.Windows.Forms.Panel()
         Me.Label4 = New System.Windows.Forms.Label()
         Me.txtSearch = New System.Windows.Forms.TextBox()
-        Me.dgvBranches = New System.Windows.Forms.DataGridView()
+        Me.dgvBranches = New CodeNectDataGridView()
         CType(Me.dgvBranches, System.ComponentModel.ISupportInitialize).BeginInit()
         Me.SuspendLayout()
         '

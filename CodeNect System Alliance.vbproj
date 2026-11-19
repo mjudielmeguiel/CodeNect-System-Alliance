@@ -217,12 +217,6 @@
     <Reference Include="Microsoft.Extensions.Logging.Abstractions, Version=8.0.0.2, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
       <HintPath>packages\Microsoft.Extensions.Logging.Abstractions.8.0.2\lib\net462\Microsoft.Extensions.Logging.Abstractions.dll</HintPath>
     </Reference>
-    <Reference Include="MySql.Data, Version=26.7.0.0, Culture=neutral, PublicKeyToken=c5687fc88969c44d, processorArchitecture=MSIL">
-      <HintPath>packages\MySql.Data.26.7.0\lib\net48\MySql.Data.dll</HintPath>
-    </Reference>
-    <Reference Include="MySqlConnector, Version=2.0.0.0, Culture=neutral, PublicKeyToken=d33d3e53aa5f8c92, processorArchitecture=MSIL">
-      <HintPath>packages\MySqlConnector.2.6.1\lib\net48\MySqlConnector.dll</HintPath>
-    </Reference>
     <Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
       <HintPath>packages\Newtonsoft.Json.13.0.3\lib\net45\Newtonsoft.Json.dll</HintPath>
     </Reference>
@@ -247,14 +241,26 @@
     <Reference Include="Stef.Validation, Version=0.1.1.0, Culture=neutral, PublicKeyToken=8f3400880c321038, processorArchitecture=MSIL">
       <HintPath>packages\Stef.Validation.0.1.1\lib\net40\Stef.Validation.dll</HintPath>
     </Reference>
+    <Reference Include="Npgsql">
+      <HintPath>packages\Npgsql.8.0.9\lib\netstandard2.0\Npgsql.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Text.Json">
+      <HintPath>packages\System.Text.Json.8.0.5\lib\net462\System.Text.Json.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Text.Encodings.Web">
+      <HintPath>packages\System.Text.Encodings.Web.8.0.0\lib\net462\System.Text.Encodings.Web.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Threading.Channels">
+      <HintPath>packages\System.Threading.Channels.8.0.0\lib\net462\System.Threading.Channels.dll</HintPath>
+    </Reference>
     <Reference Include="System">
       <HintPath>..\..\..\..\Program Files (x86)\Reference Assemblies\Microsoft\Framework\.NETFramework\v4.8.1\System.dll</HintPath>
     </Reference>
     <Reference Include="System.Buffers, Version=4.0.5.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>packages\System.Buffers.4.6.1\lib\net462\System.Buffers.dll</HintPath>
     </Reference>
-    <Reference Include="System.Collections.Immutable, Version=7.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
-      <HintPath>packages\System.Collections.Immutable.7.0.0\lib\net462\System.Collections.Immutable.dll</HintPath>
+    <Reference Include="System.Collections.Immutable">
+      <HintPath>packages\System.Collections.Immutable.8.0.0\lib\net462\System.Collections.Immutable.dll</HintPath>
     </Reference>
     <Reference Include="System.Configuration" />
     <Reference Include="System.Configuration.ConfigurationManager, Version=10.0.0.8, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
@@ -317,18 +323,6 @@
     <Import Include="System.Threading.Tasks" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="ADMIN\Branch\frmBranch_Information.Designer.vb">
-      <DependentUpon>frmBranch_Information.vb</DependentUpon>
-    </Compile>
-    <Compile Include="ADMIN\Branch\frmBranch_Information.vb">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="ADMIN\Branch\Select Branch.Designer.vb">
-      <DependentUpon>Select Branch.vb</DependentUpon>
-    </Compile>
-    <Compile Include="ADMIN\Branch\Select Branch.vb">
-      <SubType>Form</SubType>
-    </Compile>
     <Compile Include="STARTUP FORMS\Account_Recovery.Designer.vb">
       <DependentUpon>Account_Recovery.vb</DependentUpon>
     </Compile>
@@ -336,30 +330,10 @@
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Modules\AuditLogger.vb" />
-    <Compile Include="ADMIN\Branch\ADD Branch.Designer.vb">
-      <DependentUpon>ADD Branch.vb</DependentUpon>
-    </Compile>
-    <Compile Include="ADMIN\Branch\ADD Branch.vb">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Dashboard Forms\frmHome.Designer.vb">
-      <DependentUpon>frmHome.vb</DependentUpon>
-    </Compile>
-    <Compile Include="Dashboard Forms\frmHome.vb">
-      <SubType>Form</SubType>
-    </Compile>
     <Compile Include="Modules\DBConnection.vb" />
-    <Compile Include="STARTUP FORMS\frmRegisterVendor.Designer.vb">
-      <DependentUpon>frmRegisterVendor.vb</DependentUpon>
-    </Compile>
-    <Compile Include="STARTUP FORMS\frmRegisterVendor.vb">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="USERS\Discounts\frmDiscountRecords.Designer.vb">
-      <DependentUpon>frmDiscountRecords.vb</DependentUpon>
-    </Compile>
-    <Compile Include="USERS\Discounts\frmDiscountRecords.vb">
-      <SubType>Form</SubType>
+    <Compile Include="Modules\PostgresParameters.vb" />
+    <Compile Include="Modules\CodeNectDataGridView.vb">
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="Dashboard Forms\frmDashboard.Designer.vb">
       <DependentUpon>frmDashboard.vb</DependentUpon>
@@ -373,136 +347,64 @@
     <Compile Include="Dashboard Forms\frmProductlistShelftag.vb">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="USERS\INV\frmPcount.Designer.vb">
+    <Compile Include="INV\frmPcount.Designer.vb">
       <DependentUpon>frmPcount.vb</DependentUpon>
     </Compile>
-    <Compile Include="USERS\INV\frmPcount.vb">
+    <Compile Include="INV\frmPcount.vb">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="USERS\INV\frmPcount_Report.Designer.vb">
+    <Compile Include="INV\frmPcount_Report.Designer.vb">
       <DependentUpon>frmPcount_Report.vb</DependentUpon>
     </Compile>
-    <Compile Include="USERS\INV\frmPcount_Report.vb">
+    <Compile Include="INV\frmPcount_Report.vb">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="USERS\RTV\frmRetun_To_Vendor.Designer.vb">
+    <Compile Include="RTV\frmRetun_To_Vendor.Designer.vb">
       <DependentUpon>frmRetun_To_Vendor.vb</DependentUpon>
     </Compile>
-    <Compile Include="USERS\RTV\frmRetun_To_Vendor.vb">
+    <Compile Include="RTV\frmRetun_To_Vendor.vb">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="USERS\Stock IN OUT\PO\frmStock_Items.Designer.vb">
+    <Compile Include="Stock IN OUT\PO\frmStock_Items.Designer.vb">
       <DependentUpon>frmStock_Items.vb</DependentUpon>
     </Compile>
-    <Compile Include="USERS\Stock IN OUT\PO\frmStock_Items.vb">
+    <Compile Include="Stock IN OUT\PO\frmStock_Items.vb">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="USERS\Product Manager user\frmProductlist.Designer.vb">
+    <Compile Include="Product Manager user\frmProductlist.Designer.vb">
       <DependentUpon>frmProductlist.vb</DependentUpon>
     </Compile>
-    <Compile Include="USERS\Product Manager user\frmProductlist.vb">
+    <Compile Include="Product Manager user\frmProductlist.vb">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="USERS\Product Manager user\frmProductScanAdd.Designer.vb">
+    <Compile Include="Product Manager user\frmProductScanAdd.Designer.vb">
       <DependentUpon>frmProductScanAdd.vb</DependentUpon>
     </Compile>
-    <Compile Include="USERS\Product Manager user\frmProductScanAdd.vb">
+    <Compile Include="Product Manager user\frmProductScanAdd.vb">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="ADMIN\Product Management ADMIN\frmCategory.Designer.vb">
-      <DependentUpon>frmCategory.vb</DependentUpon>
-    </Compile>
-    <Compile Include="ADMIN\Product Management ADMIN\frmCategory.vb">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="USERS\Stock IN OUT\PO\Ordering_Reports.Designer.vb">
+    <Compile Include="Stock IN OUT\PO\Ordering_Reports.Designer.vb">
       <DependentUpon>Ordering_Reports.vb</DependentUpon>
     </Compile>
-    <Compile Include="USERS\Stock IN OUT\PO\Ordering_Reports.vb">
+    <Compile Include="Stock IN OUT\PO\Ordering_Reports.vb">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="USERS\Stock IN OUT\PO\PO Logs\frmTransaction_Items.Designer.vb">
+    <Compile Include="Stock IN OUT\PO\PO Logs\frmTransaction_Items.Designer.vb">
       <DependentUpon>frmTransaction_Items.vb</DependentUpon>
     </Compile>
-    <Compile Include="USERS\Stock IN OUT\PO\PO Logs\frmTransaction_Items.vb">
+    <Compile Include="Stock IN OUT\PO\PO Logs\frmTransaction_Items.vb">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="USERS\Stock IN OUT\PO\PO Logs\Order_History.Designer.vb">
+    <Compile Include="Stock IN OUT\PO\PO Logs\Order_History.Designer.vb">
       <DependentUpon>Order_History.vb</DependentUpon>
     </Compile>
-    <Compile Include="USERS\Stock IN OUT\PO\PO Logs\Order_History.vb">
+    <Compile Include="Stock IN OUT\PO\PO Logs\Order_History.vb">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="USERS\Stock IN OUT\PO\Stock_Ordering.Designer.vb">
+    <Compile Include="Stock IN OUT\PO\Stock_Ordering.Designer.vb">
       <DependentUpon>Stock_Ordering.vb</DependentUpon>
     </Compile>
-    <Compile Include="USERS\Stock IN OUT\PO\Stock_Ordering.vb">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="CASHIER\frmCash_Declaration.Designer.vb">
-      <DependentUpon>frmCash_Declaration.vb</DependentUpon>
-    </Compile>
-    <Compile Include="CASHIER\frmCash_Declaration.vb">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="CASHIER\frmHold_Transaction.Designer.vb">
-      <DependentUpon>frmHold_Transaction.vb</DependentUpon>
-    </Compile>
-    <Compile Include="CASHIER\frmHold_Transaction.vb">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="CASHIER\frmOnlinePayment.Designer.vb">
-      <DependentUpon>frmOnlinePayment.vb</DependentUpon>
-    </Compile>
-    <Compile Include="CASHIER\frmOnlinePayment.vb">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="CASHIER\frmPOS_System.Designer.vb">
-      <DependentUpon>frmPOS_System.vb</DependentUpon>
-    </Compile>
-    <Compile Include="CASHIER\frmPOS_System.vb">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="CASHIER\frmProductQTY.Designer.vb">
-      <DependentUpon>frmProductQTY.vb</DependentUpon>
-    </Compile>
-    <Compile Include="CASHIER\frmProductQTY.vb">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="CASHIER\frmPWDDiscount.Designer.vb">
-      <DependentUpon>frmPWDDiscount.vb</DependentUpon>
-    </Compile>
-    <Compile Include="CASHIER\frmPWDDiscount.vb">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="CASHIER\frmTransactionComplete.Designer.vb">
-      <DependentUpon>frmTransactionComplete.vb</DependentUpon>
-    </Compile>
-    <Compile Include="CASHIER\frmTransactionComplete.vb">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Dashboard Forms\Price_Adjustment.Designer.vb">
-      <DependentUpon>Price_Adjustment.vb</DependentUpon>
-    </Compile>
-    <Compile Include="Dashboard Forms\Price_Adjustment.vb">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="ADMIN\Product Management ADMIN\frmADDProduct_Scan.Designer.vb">
-      <DependentUpon>frmADDProduct_Scan.vb</DependentUpon>
-    </Compile>
-    <Compile Include="ADMIN\Product Management ADMIN\frmADDProduct_Scan.vb">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="ADMIN\Sales Report\frmDailySalesSummary.Designer.vb">
-      <DependentUpon>frmDailySalesSummary.vb</DependentUpon>
-    </Compile>
-    <Compile Include="ADMIN\Sales Report\frmDailySalesSummary.vb">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="ADMIN\Sales Report\frmSalesTransactions.Designer.vb">
-      <DependentUpon>frmSalesTransactions.vb</DependentUpon>
-    </Compile>
-    <Compile Include="ADMIN\Sales Report\frmSalesTransactions.vb">
+    <Compile Include="Stock IN OUT\PO\Stock_Ordering.vb">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Dashboard Forms\ShelfTag_Printer.Designer.vb">
@@ -511,46 +413,16 @@
     <Compile Include="Dashboard Forms\ShelfTag_Printer.vb">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="USERS\Stock IN OUT\STR\frmStock_Transfer.Designer.vb">
+    <Compile Include="Stock IN OUT\STR\frmStock_Transfer.Designer.vb">
       <DependentUpon>frmStock_Transfer.vb</DependentUpon>
     </Compile>
-    <Compile Include="USERS\Stock IN OUT\STR\frmStock_Transfer.vb">
+    <Compile Include="Stock IN OUT\STR\frmStock_Transfer.vb">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="USERS\Stock IN OUT\STR\Transfer_Reports.Designer.vb">
+    <Compile Include="Stock IN OUT\STR\Transfer_Reports.Designer.vb">
       <DependentUpon>Transfer_Reports.vb</DependentUpon>
     </Compile>
-    <Compile Include="USERS\Stock IN OUT\STR\Transfer_Reports.vb">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="ADMIN\User Management\ADD User.Designer.vb">
-      <DependentUpon>ADD User.vb</DependentUpon>
-    </Compile>
-    <Compile Include="ADMIN\User Management\ADD User.vb">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="ADMIN\User Management\Edit_User.Designer.vb">
-      <DependentUpon>Edit_User.vb</DependentUpon>
-    </Compile>
-    <Compile Include="ADMIN\User Management\Edit_User.vb">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="ADMIN\User Management\frmUsermanager.Designer.vb">
-      <DependentUpon>frmUsermanager.vb</DependentUpon>
-    </Compile>
-    <Compile Include="ADMIN\User Management\frmUsermanager.vb">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="ADMIN\Branch\Branch Manage.Designer.vb">
-      <DependentUpon>Branch Manage.vb</DependentUpon>
-    </Compile>
-    <Compile Include="ADMIN\Branch\Branch Manage.vb">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="ADMIN\Product Management ADMIN\Description_Manager.Designer.vb">
-      <DependentUpon>Description_Manager.vb</DependentUpon>
-    </Compile>
-    <Compile Include="ADMIN\Product Management ADMIN\Description_Manager.vb">
+    <Compile Include="Stock IN OUT\STR\Transfer_Reports.vb">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="STARTUP FORMS\Login.Designer.vb">
@@ -575,76 +447,10 @@
       <DependentUpon>Settings.settings</DependentUpon>
       <DesignTimeSharedInput>True</DesignTimeSharedInput>
     </Compile>
-    <Compile Include="STARTUP FORMS\Register account.Designer.vb">
-      <DependentUpon>Register account.vb</DependentUpon>
-    </Compile>
-    <Compile Include="STARTUP FORMS\Register account.vb">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="VENDOR\ADD_Vendor_Product.Designer.vb">
-      <DependentUpon>ADD_Vendor_Product.vb</DependentUpon>
-    </Compile>
-    <Compile Include="VENDOR\ADD_Vendor_Product.vb">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="VENDOR\Dashboard Panel Forms\frmOrderDetails.Designer.vb">
-      <DependentUpon>frmOrderDetails.vb</DependentUpon>
-    </Compile>
-    <Compile Include="VENDOR\Dashboard Panel Forms\frmOrderDetails.vb">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="VENDOR\Dashboard Panel Forms\frmVendorDashboard.Designer.vb">
-      <DependentUpon>frmVendorDashboard.vb</DependentUpon>
-    </Compile>
-    <Compile Include="VENDOR\Dashboard Panel Forms\frmVendorDashboard.vb">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="VENDOR\Dashboard Panel Forms\frmVendorHome.Designer.vb">
-      <DependentUpon>frmVendorHome.vb</DependentUpon>
-    </Compile>
-    <Compile Include="VENDOR\Dashboard Panel Forms\frmVendorHome.vb">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="VENDOR\Dashboard Panel Forms\frmVendor_Products.Designer.vb">
-      <DependentUpon>frmVendor_Products.vb</DependentUpon>
-    </Compile>
-    <Compile Include="VENDOR\Dashboard Panel Forms\frmVendor_Products.vb">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="VENDOR\frmBranches.Designer.vb">
-      <DependentUpon>frmBranches.vb</DependentUpon>
-    </Compile>
-    <Compile Include="VENDOR\frmBranches.vb">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="VENDOR\frmOrders.Designer.vb">
-      <DependentUpon>frmOrders.vb</DependentUpon>
-    </Compile>
-    <Compile Include="VENDOR\frmOrders.vb">
-      <SubType>Form</SubType>
-    </Compile>
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="ADMIN\Branch\frmBranch_Information.resx">
-      <DependentUpon>frmBranch_Information.vb</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="ADMIN\Branch\Select Branch.resx">
-      <DependentUpon>Select Branch.vb</DependentUpon>
-    </EmbeddedResource>
     <EmbeddedResource Include="STARTUP FORMS\Account_Recovery.resx">
       <DependentUpon>Account_Recovery.vb</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="ADMIN\Branch\ADD Branch.resx">
-      <DependentUpon>ADD Branch.vb</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Dashboard Forms\frmHome.resx">
-      <DependentUpon>frmHome.vb</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="STARTUP FORMS\frmRegisterVendor.resx">
-      <DependentUpon>frmRegisterVendor.vb</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="USERS\Discounts\frmDiscountRecords.resx">
-      <DependentUpon>frmDiscountRecords.vb</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Dashboard Forms\frmDashboard.resx">
       <DependentUpon>frmDashboard.vb</DependentUpon>
@@ -652,95 +458,44 @@
     <EmbeddedResource Include="Dashboard Forms\frmProductlistShelftag.resx">
       <DependentUpon>frmProductlistShelftag.vb</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="USERS\INV\frmPcount.resx">
+    <EmbeddedResource Include="INV\frmPcount.resx">
       <DependentUpon>frmPcount.vb</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="USERS\INV\frmPcount_Report.resx">
+    <EmbeddedResource Include="INV\frmPcount_Report.resx">
       <DependentUpon>frmPcount_Report.vb</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="USERS\RTV\frmRetun_To_Vendor.resx">
+    <EmbeddedResource Include="RTV\frmRetun_To_Vendor.resx">
       <DependentUpon>frmRetun_To_Vendor.vb</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="USERS\Stock IN OUT\PO\frmStock_Items.resx">
+    <EmbeddedResource Include="Stock IN OUT\PO\frmStock_Items.resx">
       <DependentUpon>frmStock_Items.vb</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="USERS\Product Manager user\frmProductlist.resx">
+    <EmbeddedResource Include="Product Manager user\frmProductlist.resx">
       <DependentUpon>frmProductlist.vb</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="USERS\Product Manager user\frmProductScanAdd.resx">
+    <EmbeddedResource Include="Product Manager user\frmProductScanAdd.resx">
       <DependentUpon>frmProductScanAdd.vb</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="ADMIN\Product Management ADMIN\frmCategory.resx">
-      <DependentUpon>frmCategory.vb</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="USERS\Stock IN OUT\PO\Ordering_Reports.resx">
+    <EmbeddedResource Include="Stock IN OUT\PO\Ordering_Reports.resx">
       <DependentUpon>Ordering_Reports.vb</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="USERS\Stock IN OUT\PO\PO Logs\frmTransaction_Items.resx">
+    <EmbeddedResource Include="Stock IN OUT\PO\PO Logs\frmTransaction_Items.resx">
       <DependentUpon>frmTransaction_Items.vb</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="USERS\Stock IN OUT\PO\PO Logs\Order_History.resx">
+    <EmbeddedResource Include="Stock IN OUT\PO\PO Logs\Order_History.resx">
       <DependentUpon>Order_History.vb</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="USERS\Stock IN OUT\PO\Stock_Ordering.resx">
+    <EmbeddedResource Include="Stock IN OUT\PO\Stock_Ordering.resx">
       <DependentUpon>Stock_Ordering.vb</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="CASHIER\frmCash_Declaration.resx">
-      <DependentUpon>frmCash_Declaration.vb</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="CASHIER\frmHold_Transaction.resx">
-      <DependentUpon>frmHold_Transaction.vb</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="CASHIER\frmOnlinePayment.resx">
-      <DependentUpon>frmOnlinePayment.vb</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="CASHIER\frmPOS_System.resx">
-      <DependentUpon>frmPOS_System.vb</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="CASHIER\frmProductQTY.resx">
-      <DependentUpon>frmProductQTY.vb</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="CASHIER\frmPWDDiscount.resx">
-      <DependentUpon>frmPWDDiscount.vb</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="CASHIER\frmTransactionComplete.resx">
-      <DependentUpon>frmTransactionComplete.vb</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Dashboard Forms\Price_Adjustment.resx">
-      <DependentUpon>Price_Adjustment.vb</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="ADMIN\Product Management ADMIN\frmADDProduct_Scan.resx">
-      <DependentUpon>frmADDProduct_Scan.vb</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="ADMIN\Sales Report\frmDailySalesSummary.resx">
-      <DependentUpon>frmDailySalesSummary.vb</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="ADMIN\Sales Report\frmSalesTransactions.resx">
-      <DependentUpon>frmSalesTransactions.vb</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Dashboard Forms\ShelfTag_Printer.resx">
       <DependentUpon>ShelfTag_Printer.vb</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="USERS\Stock IN OUT\STR\frmStock_Transfer.resx">
+    <EmbeddedResource Include="Stock IN OUT\STR\frmStock_Transfer.resx">
       <DependentUpon>frmStock_Transfer.vb</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="USERS\Stock IN OUT\STR\Transfer_Reports.resx">
+    <EmbeddedResource Include="Stock IN OUT\STR\Transfer_Reports.resx">
       <DependentUpon>Transfer_Reports.vb</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="ADMIN\User Management\ADD User.resx">
-      <DependentUpon>ADD User.vb</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="ADMIN\User Management\Edit_User.resx">
-      <DependentUpon>Edit_User.vb</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="ADMIN\User Management\frmUsermanager.resx">
-      <DependentUpon>frmUsermanager.vb</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="ADMIN\Branch\Branch Manage.resx">
-      <DependentUpon>Branch Manage.vb</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="ADMIN\Product Management ADMIN\Description_Manager.resx">
-      <DependentUpon>Description_Manager.vb</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="STARTUP FORMS\Login.resx">
       <DependentUpon>Login.vb</DependentUpon>
@@ -750,30 +505,6 @@
       <LastGenOutput>Resources.Designer.vb</LastGenOutput>
       <CustomToolNamespace>My.Resources</CustomToolNamespace>
       <SubType>Designer</SubType>
-    </EmbeddedResource>
-    <EmbeddedResource Include="STARTUP FORMS\Register account.resx">
-      <DependentUpon>Register account.vb</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="VENDOR\ADD_Vendor_Product.resx">
-      <DependentUpon>ADD_Vendor_Product.vb</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="VENDOR\Dashboard Panel Forms\frmOrderDetails.resx">
-      <DependentUpon>frmOrderDetails.vb</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="VENDOR\Dashboard Panel Forms\frmVendorDashboard.resx">
-      <DependentUpon>frmVendorDashboard.vb</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="VENDOR\Dashboard Panel Forms\frmVendorHome.resx">
-      <DependentUpon>frmVendorHome.vb</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="VENDOR\Dashboard Panel Forms\frmVendor_Products.resx">
-      <DependentUpon>frmVendor_Products.vb</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="VENDOR\frmBranches.resx">
-      <DependentUpon>frmBranches.vb</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="VENDOR\frmOrders.resx">
-      <DependentUpon>frmOrders.vb</DependentUpon>
     </EmbeddedResource>
   </ItemGroup>
   <ItemGroup>

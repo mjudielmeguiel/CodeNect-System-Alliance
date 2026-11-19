@@ -1,29 +1,29 @@
-﻿Imports MySqlConnector
+﻿Imports Npgsql
 Imports System.Net
 
 Module AuditLogger
     Public Sub LogAction(actionType As String, moduleName As String, details As String,
                          Optional oldVal As String = Nothing, Optional newVal As String = Nothing)
         Try
-            Using conn As New MySqlConnection(DBConnection.connStr)
+            Using conn As NpgsqlConnection = DBConnection.CreateConnection()
                 conn.Open()
-                Dim cmd As New MySqlCommand("
+                Dim cmd As New NpgsqlCommand("
                     INSERT INTO SYSTEM_AUDIT_LOG 
                     (ACCOUNT_ID, USER_ID, USERNAME, BRANCH_ID, ACTION_TYPE, MODULE_NAME, ACTION_DETAILS, OLD_VALUE, NEW_VALUE, IP_ADDRESS, DEVICE_NAME)
                     VALUES (@aid, @uid, @un, @bid, @act, @mod, @det, @old, @new, @ip, @dev)
                 ", conn)
 
-                cmd.Parameters.AddWithValue("@aid", Login.LoggedInAccountID)
-                cmd.Parameters.AddWithValue("@uid", Login.LoggedInUserID)
-                cmd.Parameters.AddWithValue("@un", Login.LoggedInUsername)
-                cmd.Parameters.AddWithValue("@bid", Login.LoggedInBranchID)
-                cmd.Parameters.AddWithValue("@act", actionType)
-                cmd.Parameters.AddWithValue("@mod", moduleName)
-                cmd.Parameters.AddWithValue("@det", details)
-                cmd.Parameters.AddWithValue("@old", If(oldVal, DBNull.Value))
-                cmd.Parameters.AddWithValue("@new", If(newVal, DBNull.Value))
-                cmd.Parameters.AddWithValue("@ip", GetLocalIP())
-                cmd.Parameters.AddWithValue("@dev", Environment.MachineName)
+                cmd.Parameters.AddValue("@aid", Login.LoggedInAccountID)
+                cmd.Parameters.AddValue("@uid", Login.LoggedInUserID)
+                cmd.Parameters.AddValue("@un", Login.LoggedInUsername)
+                cmd.Parameters.AddValue("@bid", Login.LoggedInBranchID)
+                cmd.Parameters.AddValue("@act", actionType)
+                cmd.Parameters.AddValue("@mod", moduleName)
+                cmd.Parameters.AddValue("@det", details)
+                cmd.Parameters.AddValue("@old", If(oldVal, DBNull.Value))
+                cmd.Parameters.AddValue("@new", If(newVal, DBNull.Value))
+                cmd.Parameters.AddValue("@ip", GetLocalIP())
+                cmd.Parameters.AddValue("@dev", Environment.MachineName)
 
                 cmd.ExecuteNonQuery()
             End Using
