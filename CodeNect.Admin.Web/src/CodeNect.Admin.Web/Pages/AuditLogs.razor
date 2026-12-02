@@ -1,0 +1,114 @@
+@page "/audit-logs"
+@inject IAdminService AdminService
+@inject ISnackbar Snackbar
+
+<PageTitle>Audit Logs</PageTitle>
+
+<MudCard Elevation="3" Class="mb-4">
+    <MudCardHeader>
+        <CardHeaderContent>System Audit Logs</CardHeaderContent>
+    </MudCardHeader>
+    <MudCardContent>
+        <MudGrid Class="mb-4">
+            <MudItem xs="12" sm="6" md="3">
+                <MudTextField @bind-Value="_searchText" Label="Search" Placeholder="Search by username, action..." Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" Immediate="true" />
+            </MudItem>
+            <MudItem xs="12" sm="6" md="3">
+                <MudSelect @bind-Value="_selectedAction" Label="Filter by Action" Dense="true">
+                    <MudSelectItem Value="@("")">All Actions</MudSelectItem>
+                    @foreach (var action in _actionTypes)
+                    {
+                        <MudSelectItem Value="@action">@action</MudSelectItem>
+                    }
+                </MudSelect>
+            </MudItem>
+            <MudItem xs="12" sm="6" md="3">
+                <MudSelect @bind-Value="_selectedModule" Label="Filter by Module" Dense="true">
+                    <MudSelectItem Value="@("")">All Modules</MudSelectItem>
+                    @foreach (var module in _modules)
+                    {
+                        <MudSelectItem Value="@module">@module</MudSelectItem>
+                    }
+                </MudSelect>
+            </MudItem>
+            <MudItem xs="12" sm="6" md="3">
+                <MudDateRangePicker @bind-DateRange="_dateRange" Label="Date Range" DateFormat="MM/dd/yyyy" HelperText="Optional" />
+            </MudItem>
+        </MudGrid>
+
+        <MudTable Items="@_logs" Dense="true" Hover="true" Striped="true" RowsPerPage="10">
+            <HeaderContent>
+                <MudTh>Time</MudTh>
+                <MudTh>Username</MudTh>
+                <MudTh>Action</MudTh>
+                <MudTh>Module</MudTh>
+                <MudTh>Details</MudTh>
+                <MudTh>Old Value</MudTh>
+                <MudTh>New Value</MudTh>
+                <MudTh>IP Address</MudTh>
+            </HeaderContent>
+            <RowTemplate>
+                <MudTd>@context.ActionTime.ToString("MMM dd, yyyy HH:mm:ss")</MudTd>
+                <MudTd>@context.Username</MudTd>
+                <MudTd>
+                    <MudChip Size="Size.Small" Color="@GetActionColor(context.ActionType)">@context.ActionType</MudChip>
+                </MudTd>
+                <MudTd>@context.ModuleName</MudTd>
+                <MudTd>@context.ActionDetails</MudTd>
+                <MudTd>@context.OldValue</MudTd>
+                <MudTd>@context.NewValue</MudTd>
+                <MudTd>@context.IpAddress</MudTd>
+            </RowTemplate>
+            <PagerContent>
+                <MudTablePager PageSizeOptions="new int[] { 10, 25, 50, 100 }" />
+            </PagerContent>
+        </MudTable>
+    </MudCardContent>
+</MudCard>
+
+@code {
+    private string _searchText = "";
+    private string _selectedAction = "";
+    private string _selectedModule = "";
+    private DateRange? _dateRange;
+    private List<AuditLog> _logs = new();
+    private List<string> _actionTypes = new();
+    private List<string> _modules = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadAuditLogs();
+    }
+
+    private async Task LoadAuditLogs()
+    {
+        try
+        {
+            _logs = await AdminService.GetAuditLogsAsync(_searchText, _selectedAction, _selectedModule, _dateRange?.Start, _dateRange?.End);
+
+            // Extract unique action types and modules for filters
+            _actionTypes = _logs.Select(l => l.ActionType).Distinct().OrderBy(x => x).ToList();
+            _modules = _logs.Select(l => l.ModuleName).Distinct().OrderBy(x => x).ToList();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Error loading audit logs: {ex.Message}", Severity.Error);
+        }
+    }
+
+    private Color GetActionColor(string? action)
+    {
+        return action?.ToUpper() switch
+        {
+            "LOGIN" or "LOGIN_SUCCESS" => Color.Success,
+            "LOGIN_FAILED" or "LOGIN_DENIED" => Color.Error,
+            "INSERT" or "CREATE" or "USER_ADDED" or "BRANCH_ADDED" => Color.Success,
+            "UPDATE" or "EDIT" or "USER_UPDATED" or "BRANCH_UPDATED" => Color.Primary,
+            "DELETE" or "REMOVE" or "USER_DELETED" or "BRANCH_DELETED" => Color.Error,
+            "OPEN" or "VIEW" => Color.Info,
+            "ERROR" or "SAVE_FAILED" or "SAVE_ERROR" => Color.Error,
+            "UPLOAD" => Color.Warning,
+            _ => Color.Default
+        };
+    }
+}

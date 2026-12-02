@@ -1,0 +1,213 @@
+@page "/branches/create"
+@page "/branches/edit/{Id:int}"
+@using CodeNect.Admin.Web.Components
+@inject IAdminService AdminService
+@inject ISnackbar Snackbar
+@inject NavigationManager NavigationManager
+
+<PageTitle>@(_isEdit ? "Edit Branch" : "Add New Branch")</PageTitle>
+
+<MudCard Elevation="3" Class="mb-4" Style="max-width: 900px;">
+    <MudCardHeader>
+        <CardHeaderContent>@(_isEdit ? "Edit Branch" : "Add New Branch")</CardHeaderContent>
+    </MudCardHeader>
+    <MudCardContent>
+        <EditForm Model="@_branch" OnValidSubmit="@HandleValidSubmit">
+            <DataAnnotationsValidator />
+            <ValidationSummary />
+
+            <MudGrid>
+                <MudItem xs="12" sm="6">
+                    <MudTextField @bind-Value="_branch.BranchId" Label="Branch ID" Required="true" RequiredError="Branch ID is required" Disabled="@_isEdit" HelperText="Auto-generated for new branches" />
+                </MudItem>
+                <MudItem xs="12" sm="6">
+                    <MudTextField @bind-Value="_branch.BranchName" Label="Branch Name" Required="true" RequiredError="Branch name is required" />
+                </MudItem>
+                <MudItem xs="12" sm="6">
+                    <MudSelect @bind-Value="_branch.BusinessType" Label="Business Type" Required="true" RequiredError="Business type is required" Dense="true">
+                        <MudSelectItem Value="@("")">Select Type</MudSelectItem>
+                        @foreach (var type in BusinessTypes.AllTypes)
+                        {
+                            <MudSelectItem Value="@type">@type</MudSelectItem>
+                        }
+                    </MudSelect>
+                </MudItem>
+                <MudItem xs="12" sm="6">
+                    <MudTextField @bind-Value="_branch.TIN" Label="TIN" HelperText="Tax Identification Number" />
+                </MudItem>
+                <MudItem xs="12" sm="6">
+                    <MudTextField @bind-Value="_branch.TINRegistered" Label="TIN Registered" HelperText="Date or status" />
+                </MudItem>
+                <MudItem xs="12">
+                    <MudTextField @bind-Value="_branch.Address" Label="Address" Required="true" RequiredError="Address is required" FullWidth="true" />
+                </MudItem>
+                <MudItem xs="12" sm="6">
+                    <MudTextField @bind-Value="_branch.Email" Label="Email" InputType="InputType.Email" HelperText="Optional" />
+                </MudItem>
+                <MudItem xs="12" sm="6">
+                    <MudTextField @bind-Value="_branch.Contact" Label="Contact" HelperText="Phone number" />
+                </MudItem>
+                <MudItem xs="12" sm="6">
+                    <MudTextField @bind-Value="_branch.Manager" Label="Manager Name" Required="true" RequiredError="Manager is required" />
+                </MudItem>
+                <MudItem xs="12" sm="6">
+                    <MudSelect @bind-Value="_branch.Status" Label="Status" Required="true" RequiredError="Status is required" Dense="true">
+                        <MudSelectItem Value="@("")">Select Status</MudSelectItem>
+                        @foreach (var status in BranchStatuses.AllStatuses)
+                        {
+                            <MudSelectItem Value="@status">@status</MudSelectItem>
+                        }
+                    </MudSelect>
+                </MudItem>
+                <MudItem xs="12" sm="6">
+                    <MudDatePicker @bind-Value="_branch.RegistrationDate" Label="Registration Date" Format="MM/dd/yyyy" HelperText="Optional" />
+                </MudItem>
+                <MudItem xs="12" sm="6">
+                    <MudTextField @bind-Value="_branch.Sales" Label="Sales" InputType="InputType.Number" Step="0.01" HelperText="Optional" />
+                </MudItem>
+                <MudItem xs="12">
+                    <MudTextField @bind-Value="_branch.BranchPhoto" Label="Branch Photo URL" HelperText="Optional - URL to branch photo/logo" FullWidth="true" />
+                </MudItem>
+            </MudGrid>
+
+            <MudDivider Class="my-4" />
+            <section aria-labelledby="branch-location-heading" class="mb-4">
+                <h2 id="branch-location-heading" class="h5">Branch Location</h2>
+                <p>Click the map to place a pin, or enter the latitude and longitude.</p>
+                <BranchLocationMap Editable="true" Latitude="_branch.Latitude" Longitude="_branch.Longitude"
+                                   OnCoordinateSelected="SetLocation" />
+                <div class="row g-3 mt-1 align-items-end">
+                    <div class="col-sm-4">
+                        <label for="branch-latitude" class="form-label">Latitude</label>
+                        <InputNumber id="branch-latitude" class="form-control" @bind-Value="_branch.Latitude" min="-90" max="90" step="any" />
+                    </div>
+                    <div class="col-sm-4">
+                        <label for="branch-longitude" class="form-label">Longitude</label>
+                        <InputNumber id="branch-longitude" class="form-control" @bind-Value="_branch.Longitude" min="-180" max="180" step="any" />
+                    </div>
+                    <div class="col-sm-4">
+                        <MudButton ButtonType="ButtonType.Button" OnClick="ClearLocation">Clear pin</MudButton>
+                    </div>
+                </div>
+            </section>
+
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" ButtonType="ButtonType.Submit" StartIcon="@Icons.Material.Filled.Save">
+                @(_isEdit ? "Update Branch" : "Create Branch")
+            </MudButton>
+            <MudButton Variant="Variant.Text" Color="Color.Default" Class="ms-2" OnClick="@(() => NavigationManager.NavigateTo(ReturnPath))">
+                Cancel
+            </MudButton>
+        </EditForm>
+    </MudCardContent>
+</MudCard>
+
+@code {
+    [Parameter]
+    public int? Id { get; set; }
+
+    [Parameter, SupplyParameterFromQuery(Name = "fromDashboard")]
+    public bool? FromDashboard { get; set; }
+
+    private bool _isEdit => Id.HasValue;
+    private string ReturnPath => !_isEdit && FromDashboard == true ? "/" : "/branches";
+    private Branch _branch = new();
+    private string _generatedBranchId = "";
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Id is int branchId)
+        {
+            await LoadBranch(branchId);
+        }
+        else
+        {
+            // Generate branch ID for new branch
+            _branch = new Branch();
+            _generatedBranchId = GenerateBranchId();
+            _branch.BranchId = _generatedBranchId;
+            _branch.Status = "Active";
+            _branch.RegistrationDate = DateTime.Now;
+        }
+    }
+
+    private void SetLocation(BranchLocationMap.Coordinate location)
+    {
+        _branch.Latitude = location.Latitude;
+        _branch.Longitude = location.Longitude;
+    }
+
+    private void ClearLocation()
+    {
+        _branch.Latitude = null;
+        _branch.Longitude = null;
+    }
+
+    private async Task LoadBranch(int id)
+    {
+        try
+        {
+            var branch = await AdminService.GetBranchByIdAsync(id);
+            if (branch != null)
+            {
+                _branch = branch;
+            }
+            else
+            {
+                Snackbar.Add("Branch not found", Severity.Error);
+                NavigationManager.NavigateTo("/branches");
+            }
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Error loading branch: {ex.Message}", Severity.Error);
+        }
+    }
+
+    private string GenerateBranchId()
+    {
+        var datePart = DateTime.Now.ToString("yyyyMMdd");
+        var random = new Random();
+        return $"{datePart}-{random.Next(1000, 9999)}";
+    }
+
+    private async Task HandleValidSubmit()
+    {
+        try
+        {
+            // Check branch ID uniqueness for new branches
+            if (!_isEdit)
+            {
+                var existingBranch = await AdminService.GetBranchesAsync();
+                if (existingBranch.Any(b => b.BranchId == _branch.BranchId))
+                {
+                    Snackbar.Add("Branch ID already exists, generating new one...", Severity.Warning);
+                    _branch.BranchId = GenerateBranchId();
+                }
+            }
+
+            if (_isEdit)
+            {
+                var success = await AdminService.UpdateBranchAsync(_branch);
+                if (success)
+                {
+                    Snackbar.Add("Branch updated successfully", Severity.Success);
+                    NavigationManager.NavigateTo("/branches");
+                }
+                else
+                {
+                    Snackbar.Add("Failed to update branch", Severity.Error);
+                }
+            }
+            else
+            {
+                var createdBranch = await AdminService.CreateBranchAsync(_branch);
+                Snackbar.Add("Branch created successfully", Severity.Success);
+                NavigationManager.NavigateTo(ReturnPath);
+            }
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Error: {ex.Message}", Severity.Error);
+        }
+    }
+}

@@ -1,0 +1,204 @@
+@page "/users/create"
+@page "/users/edit/{Id:int}"
+@inject IAdminService AdminService
+@inject ISnackbar Snackbar
+@inject ILogger<UserForm> Logger
+@inject NavigationManager NavigationManager
+
+<PageTitle>@(_isEdit ? "Edit User" : "Add New User")</PageTitle>
+
+<MudCard Elevation="3" Class="mb-4" Style="max-width: 800px;">
+    <MudCardHeader>
+        <CardHeaderContent>@(_isEdit ? "Edit User" : "Add New User")</CardHeaderContent>
+    </MudCardHeader>
+    <MudCardContent>
+        <EditForm Model="@_user" OnValidSubmit="@HandleValidSubmit">
+            <DataAnnotationsValidator />
+            <ValidationSummary />
+            @if (_formError is not null)
+            {
+                <MudAlert Severity="Severity.Error" Class="mb-3">@_formError</MudAlert>
+            }
+
+            <MudGrid>
+                <MudItem xs="12" sm="6">
+                    <MudTextField @bind-Value="_user.FullName" Label="Full Name" Required="true" RequiredError="Full name is required" />
+                </MudItem>
+                <MudItem xs="12" sm="6">
+                    <MudTextField @bind-Value="_user.Username" Label="Username" Required="true" RequiredError="Username is required" />
+                </MudItem>
+                <MudItem xs="12" sm="6">
+                    <MudTextField @bind-Value="_user.Email" Label="Email" InputType="InputType.Email" HelperText="Optional" />
+                </MudItem>
+                <MudItem xs="12" sm="6">
+                    <MudTextField @bind-Value="_user.Contact" Label="Contact" HelperText="Optional" />
+                </MudItem>
+                <MudItem xs="12" sm="6">
+                    <MudSelect @bind-Value="_user.UserType" Label="Role" Required="true" RequiredError="Role is required" Dense="true">
+                        <MudSelectItem Value="@("")">Select Role</MudSelectItem>
+                        @foreach (var role in UserRoles.AllRoles)
+                        {
+                            <MudSelectItem Value="@role">@role</MudSelectItem>
+                        }
+                    </MudSelect>
+                </MudItem>
+                <MudItem xs="12" sm="6">
+                    <MudSelect @bind-Value="_user.BranchId" Label="Branch" Required="true" RequiredError="Branch is required" Dense="true" T="string">
+                        <MudSelectItem Value="@("")">Select Branch</MudSelectItem>
+                        @foreach (var branch in _branches)
+                        {
+                            <MudSelectItem Value="@branch.BranchId">@branch.BranchName</MudSelectItem>
+                        }
+                    </MudSelect>
+                </MudItem>
+                <MudItem xs="12" sm="6">
+                    <MudTextField @bind-Value="_user.Status" Label="Status" Required="true" RequiredError="Status is required" />
+                </MudItem>
+                <MudItem xs="12" sm="6">
+                    <MudTextField @bind-Value="@_password" Label="Password" Immediate="true" autocomplete="new-password" InputType="@(_showPassword ? InputType.Text : InputType.Password)" Required="!_isEdit" HelperText="@(_isEdit ? "Leave blank to keep current password" : "Required")" Adornment="Adornment.End" AdornmentIcon="@(_showPassword ? Icons.Material.Filled.VisibilityOff : Icons.Material.Filled.Visibility)" OnAdornmentClick="@TogglePasswordVisibility" />
+                </MudItem>
+                <MudItem xs="12" sm="6">
+                    <MudTextField @bind-Value="@_confirmPassword" Label="Confirm Password" Immediate="true" autocomplete="new-password" InputType="@(_showPassword ? InputType.Text : InputType.Password)" Required="!_isEdit" HelperText="@(_isEdit ? "Leave blank to keep current password" : "Required")" />
+                </MudItem>
+            </MudGrid>
+
+            <MudDivider Class="my-4" />
+
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" ButtonType="ButtonType.Submit" Disabled="_saving" StartIcon="@Icons.Material.Filled.Save">
+                @(_isEdit ? "Update User" : "Create User")
+            </MudButton>
+            <MudButton Variant="Variant.Text" Color="Color.Default" Class="ms-2" OnClick="@(() => NavigationManager.NavigateTo("/users"))">
+                Cancel
+            </MudButton>
+        </EditForm>
+    </MudCardContent>
+</MudCard>
+
+@code {
+    [Parameter]
+    public int? Id { get; set; }
+
+    private bool _isEdit => Id.HasValue;
+    private User _user = new();
+    private string _password = "";
+    private string _confirmPassword = "";
+    private bool _showPassword;
+    private bool _saving;
+    private string? _formError;
+    private List<Branch> _branches = new();
+
+    protected override Task OnInitializedAsync() => LoadBranches();
+
+    protected override async Task OnParametersSetAsync()
+    {
+        _user = new User();
+        _password = _confirmPassword = "";
+        _showPassword = false;
+        _formError = null;
+
+        if (Id is int userId)
+            await LoadUser(userId);
+    }
+
+    private async Task LoadBranches()
+    {
+        try
+        {
+            _branches = await AdminService.GetBranchesAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Error loading branches: {ex.Message}", Severity.Error);
+        }
+    }
+
+    private async Task LoadUser(int id)
+    {
+        try
+        {
+            var user = await AdminService.GetUserByIdAsync(id);
+            if (user != null)
+            {
+                _user = user;
+            }
+            else
+            {
+                Snackbar.Add("User not found", Severity.Error);
+                NavigationManager.NavigateTo("/users");
+            }
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Error loading user: {ex.Message}", Severity.Error);
+        }
+    }
+
+    private void TogglePasswordVisibility()
+    {
+        _showPassword = !_showPassword;
+    }
+
+    private async Task HandleValidSubmit()
+    {
+        if (_saving)
+            return;
+
+        _formError = null;
+        var enteredPassword = _password ?? "";
+        var confirmation = _confirmPassword ?? "";
+        var password = _isEdit && enteredPassword.Length == 0 && confirmation.Length == 0 ? null : enteredPassword;
+        if (password is not null && string.IsNullOrWhiteSpace(password))
+        {
+            _formError = "Password is required.";
+            return;
+        }
+
+        if (password is not null && password != confirmation)
+        {
+            _formError = "Passwords do not match.";
+            return;
+        }
+
+        _saving = true;
+        try
+        {
+            _user.FullName = _user.FullName.Trim();
+            _user.Username = _user.Username.Trim();
+            if (await AdminService.IsUsernameExistsAsync(_user.Username, _isEdit ? _user.Id : null))
+            {
+                _formError = "That username is already in use.";
+                return;
+            }
+
+            if (_isEdit)
+            {
+                if (!await AdminService.UpdateUserAsync(_user, password))
+                {
+                    _formError = "This user could not be found.";
+                    return;
+                }
+            }
+            else
+            {
+                await AdminService.CreateUserAsync(_user, password!);
+            }
+
+            _password = _confirmPassword = "";
+            Snackbar.Add(_isEdit ? "User updated successfully" : "User created successfully", Severity.Success);
+            NavigationManager.NavigateTo("/users");
+        }
+        catch (ArgumentException ex)
+        {
+            _formError = ex.Message;
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Could not save the branch user.");
+            _formError = "The user couldn’t be saved. Please try again.";
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+}

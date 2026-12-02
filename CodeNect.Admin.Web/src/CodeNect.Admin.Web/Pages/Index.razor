@@ -1,0 +1,318 @@
+@page "/"
+@using System.Globalization
+@using CodeNect.Admin.Web.Components
+@inject IAdminService AdminService
+@inject ISnackbar Snackbar
+@inject ILogger<Index> Logger
+
+<PageTitle>Dashboard</PageTitle>
+
+<div class="d-flex flex-wrap justify-content-between align-items-baseline">
+    <h1 class="admin-page-title">Dashboard</h1>
+    <div class="mb-3">
+        <MudButton Href="@($"/sales?{SalesDateQuery}")" Color="Color.Primary" Variant="Variant.Filled">Sales Dashboard</MudButton>
+        <MudButton Href="/reports" Color="Color.Primary">All Reports</MudButton>
+    </div>
+</div>
+
+<MudGrid Spacing="3" Class="admin-dashboard-grid">
+    <MudItem xs="12" sm="6" md="3">
+        <MudCard Class="admin-stat" Elevation="0">
+            <MudText Typo="Typo.h4">@_totalUsers</MudText>
+            <MudText Typo="Typo.body1">Total Users</MudText>
+        </MudCard>
+    </MudItem>
+    <MudItem xs="12" sm="6" md="3">
+        <MudCard Class="admin-stat" Elevation="0">
+            <MudText Typo="Typo.h4">@(_branches?.Count.ToString() ?? "—")</MudText>
+            <MudText Typo="Typo.body1">Total Branches</MudText>
+        </MudCard>
+    </MudItem>
+    <MudItem xs="12" sm="6" md="3">
+        <MudCard Class="admin-stat" Elevation="0">
+            <MudText Typo="Typo.h4">@_activeUsers</MudText>
+            <MudText Typo="Typo.body1">Active Users</MudText>
+        </MudCard>
+    </MudItem>
+    <MudItem xs="12" sm="6" md="3">
+        <MudCard Class="admin-stat" Elevation="0">
+            <MudText Typo="Typo.h4">@_lockedUsers</MudText>
+            <MudText Typo="Typo.body1">Locked Users</MudText>
+        </MudCard>
+    </MudItem>
+</MudGrid>
+
+<section class="my-4" aria-labelledby="dashboard-monthly-sales">
+    <MudCard Class="admin-panel" Elevation="0">
+        <MudCardContent>
+            <div class="d-flex flex-wrap align-items-start justify-content-between gap-3">
+                <div>
+                    <h2 id="dashboard-monthly-sales" class="h5 mb-2">Monthly Sales for @MonthLabel</h2>
+                    @if (_branchSales is not null)
+                    {
+                        <div class="h4 mb-1">@Money(_branchSales.Values.Sum(row => row.Sales))</div>
+                        <div class="text-muted">All branches · @_branchSales.Values.Sum(row => row.Transactions).ToString("N0") completed transactions</div>
+                    }
+                    else
+                    {
+                        <p class="mb-0" role="status">@(_branchLoadFailed || _salesLoadFailed ? "Sales unavailable" : "Loading sales…")</p>
+                    }
+                </div>
+                <form @onsubmit="ApplyMonthAsync" @onsubmit:preventDefault>
+                    <label for="dashboard-sales-month" class="form-label mb-1">Sales month</label>
+                    <div class="d-flex gap-2 align-items-center">
+                        <input id="dashboard-sales-month" class="form-control" type="month" required
+                               @bind="_requestedMonth" @bind:format="yyyy-MM" disabled="@(_branches is null || _salesLoading)" />
+                        <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Outlined" Color="Color.Primary"
+                                   Disabled="@(_branches is null || _salesLoading)">Apply</MudButton>
+                    </div>
+                </form>
+            </div>
+        </MudCardContent>
+    </MudCard>
+</section>
+
+<section class="my-4" aria-labelledby="dashboard-branches">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+        <h2 id="dashboard-branches" class="h5 mb-0">Branches</h2>
+        <MudButton Href="/branches/create?fromDashboard=true" Color="Color.Primary" Variant="Variant.Filled"
+                   StartIcon="@Icons.Material.Filled.Add">Add Branch</MudButton>
+    </div>
+    @if (_branches is null)
+    {
+        <p role="status">@(_branchLoadFailed ? "Branches could not be loaded." : "Loading branches…")</p>
+    }
+    else if (_branches.Count == 0)
+    {
+        <p>No branches yet.</p>
+    }
+    else
+    {
+        <MudGrid Spacing="3">
+            @foreach (var branch in _branches)
+            {
+                var filter = Uri.EscapeDataString(branch.BranchId);
+                <MudItem xs="12" sm="6" lg="4" @key="branch.Id">
+                    <MudCard Class="admin-panel h-100 d-flex flex-column" Elevation="0">
+                        <MudCardContent>
+                            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                                <h3 class="h6 mb-0">@branch.BranchName</h3>
+                                <MudChip Color="@GetBranchStatusColor(branch.Status)" Size="Size.Small">@branch.Status</MudChip>
+                            </div>
+                            @if (!string.IsNullOrWhiteSpace(branch.Address))
+                            {
+                                <div class="text-muted mt-2">@branch.Address</div>
+                            }
+                            <div class="border-top pt-3 mt-3">
+                                <div class="text-muted">Net sales for @MonthLabel</div>
+                                @if (_branchSales is null)
+                                {
+                                    <div role="status">@(_salesLoadFailed ? "Sales unavailable" : "Loading sales…")</div>
+                                }
+                                else if (_branchSales.TryGetValue(branch.BranchId, out var sales))
+                                {
+                                    <div class="h4 mb-1">@Money(sales.Sales)</div>
+                                    <div class="text-muted">@sales.Transactions.ToString("N0") completed transactions</div>
+                                }
+                                else
+                                {
+                                    <div>Sales unavailable</div>
+                                }
+                            </div>
+                        </MudCardContent>
+                        <MudCardActions Class="mt-auto d-flex flex-wrap">
+                            <MudButton Href="@($"/sales?branch={filter}&{SalesDateQuery}")" Color="Color.Primary" Size="Size.Small">Sales details</MudButton>
+                            <MudButton Href="@($"/reports?type=sales&branch={filter}&{SalesDateQuery}")" Color="Color.Primary" Size="Size.Small">Daily sales report</MudButton>
+                            <MudButton Href="@($"/reports?branch={filter}")" Color="Color.Primary" Size="Size.Small">Branch reports</MudButton>
+                        </MudCardActions>
+                    </MudCard>
+                </MudItem>
+            }
+        </MudGrid>
+    }
+</section>
+
+<section class="my-4" aria-labelledby="dashboard-reports">
+    <div class="d-flex flex-wrap align-items-baseline justify-content-between gap-2 mb-3">
+        <h2 class="h5 mb-0" id="dashboard-reports">Reports</h2>
+        <span class="text-muted">@_reportDay.ToString("MMMM d, yyyy", CultureInfo.InvariantCulture) · Philippine time</span>
+    </div>
+    @if (_reportCounts is null)
+    {
+        <p class="text-muted" role="status">@(_reportCountsFailed ? "Report counts unavailable." : "Loading report counts…")</p>
+    }
+    <ReportDirectory Today="@_reportDay" Counts="@_reportCounts" />
+</section>
+
+<MudGrid Spacing="3" Class="admin-dashboard-grid">
+    <MudItem xs="12">
+        <MudCard Class="admin-panel" Elevation="0">
+            <MudCardHeader>
+                <CardHeaderContent>Recent Users</CardHeaderContent>
+                <CardHeaderActions>
+                    <MudButton Variant="Variant.Text" Color="Color.Primary" Href="/users" Size="Size.Small">View All</MudButton>
+                </CardHeaderActions>
+            </MudCardHeader>
+            <MudCardContent>
+                <MudTable Items="@_recentUsers" Dense="true" Hover="true" Striped="true">
+                    <HeaderContent>
+                        <MudTh>Name</MudTh>
+                        <MudTh>Role</MudTh>
+                        <MudTh>Branch</MudTh>
+                        <MudTh>Status</MudTh>
+                        <MudTh>Created</MudTh>
+                    </HeaderContent>
+                    <RowTemplate>
+                        <MudTd DataLabel="Name">@context.FullName</MudTd>
+                        <MudTd DataLabel="Role">@context.UserType</MudTd>
+                        <MudTd DataLabel="Branch">@context.BranchName</MudTd>
+                        <MudTd DataLabel="Status">
+                            <MudChip Color="@GetStatusColor(context.Status)" Size="Size.Small">@context.Status</MudChip>
+                        </MudTd>
+                        <MudTd DataLabel="Created">@context.DateCreated.ToString("MMM dd, yyyy")</MudTd>
+                    </RowTemplate>
+                </MudTable>
+            </MudCardContent>
+        </MudCard>
+    </MudItem>
+</MudGrid>
+
+@code {
+    private int _totalUsers;
+    private int _activeUsers;
+    private int _lockedUsers;
+    private List<User> _recentUsers = new();
+    private List<Branch>? _branches;
+    private Dictionary<string, BranchSalesRow>? _branchSales;
+    private bool _branchLoadFailed;
+    private bool _salesLoadFailed;
+
+    private bool _salesLoading;
+    private DateOnly _salesMonth;
+    private DateTime? _requestedMonth;
+    private DateOnly _reportDay;
+    private ReportCardCounts? _reportCounts;
+    private bool _reportCountsFailed;
+
+    private string MonthLabel => _salesMonth.ToString("MMMM yyyy", CultureInfo.InvariantCulture);
+    private DateOnly MonthEnd => new(_salesMonth.Year, _salesMonth.Month, DateTime.DaysInMonth(_salesMonth.Year, _salesMonth.Month));
+    private string SalesDateQuery => FormattableString.Invariant($"from={_salesMonth:yyyy-MM-dd}&through={MonthEnd:yyyy-MM-dd}");
+
+    protected override Task OnInitializedAsync()
+    {
+        var manilaToday = DateTimeOffset.UtcNow.ToOffset(TimeSpan.FromHours(8));
+        _reportDay = DateOnly.FromDateTime(manilaToday.DateTime);
+        _salesMonth = new DateOnly(manilaToday.Year, manilaToday.Month, 1);
+        _requestedMonth = _salesMonth.ToDateTime(TimeOnly.MinValue);
+        return Task.WhenAll(LoadUsersAsync(), LoadBranchesAsync(), LoadReportCountsAsync());
+    }
+
+    private Task ApplyMonthAsync()
+    {
+        if (_salesLoading || _requestedMonth is not DateTime requested)
+            return Task.CompletedTask;
+
+        return LoadMonthlySalesAsync(new DateOnly(requested.Year, requested.Month, 1));
+    }
+
+    private async Task LoadReportCountsAsync()
+    {
+        try
+        {
+            _reportCounts = await AdminService.GetReportCardCountsAsync(_reportDay);
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Could not load dashboard report counts.");
+            _reportCountsFailed = true;
+        }
+    }
+
+    private async Task LoadUsersAsync()
+    {
+        try
+        {
+            var users = await AdminService.GetUsersAsync();
+            _totalUsers = users.Count;
+            _activeUsers = users.Count(u => u.Status?.ToUpper() == "ONLINE" || u.Status?.ToUpper() == "ACTIVE");
+            _lockedUsers = users.Count(u => u.Status?.ToUpper() == "LOCKED");
+            _recentUsers = users.Take(5).ToList();
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Could not load dashboard users.");
+            Snackbar.Add("Could not load dashboard users.", Severity.Error);
+        }
+    }
+
+    private async Task LoadBranchesAsync()
+    {
+        try
+        {
+            _branches = await AdminService.GetBranchesAsync();
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Could not load dashboard branches.");
+            _branchLoadFailed = true;
+            return;
+        }
+
+        await LoadMonthlySalesAsync(_salesMonth);
+    }
+
+    private async Task LoadMonthlySalesAsync(DateOnly month)
+    {
+        _salesMonth = month;
+        _salesLoadFailed = false;
+
+        if (_branches?.Count == 0)
+        {
+            _branchSales = new();
+            return;
+        }
+
+        _branchSales = null;
+        _salesLoading = true;
+        StateHasChanged();
+        try
+        {
+            var overview = await AdminService.GetSalesOverviewAsync("", month, MonthEnd);
+            _branchSales = overview.Branches.ToDictionary(row => row.BranchId);
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Could not load monthly dashboard sales.");
+            _salesLoadFailed = true;
+        }
+        finally
+        {
+            _salesLoading = false;
+        }
+    }
+
+    private static string Money(decimal amount) => $"₱{amount:N2}";
+
+    private Color GetStatusColor(string? status)
+    {
+        return status?.ToUpper() switch
+        {
+            "ONLINE" => Color.Success,
+            "ACTIVE" => Color.Success,
+            "OFFLINE" => Color.Default,
+            "LOCKED" => Color.Error,
+            _ => Color.Default
+        };
+    }
+
+    private Color GetBranchStatusColor(string? status)
+    {
+        return status?.ToLower() switch
+        {
+            "active" => Color.Success,
+            "inactive" => Color.Error,
+            "pending" => Color.Warning,
+            _ => Color.Default
+        };
+    }
+}

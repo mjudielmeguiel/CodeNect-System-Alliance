@@ -1,0 +1,17 @@
+@page "/logout"
+@model CodeNect.Admin.Web.Pages.LogoutModel
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Sign out";
+}
+
+<main class="admin-login">
+    <section class="admin-login-card" aria-labelledby="logout-title">
+        <h1 id="logout-title">Sign out?</h1>
+        <form method="post" asp-page="/Logout">
+            <button type="submit">Sign out</button>
+        </form>
+        <a href="/">Back to dashboard</a>
+    </section>
+</main>

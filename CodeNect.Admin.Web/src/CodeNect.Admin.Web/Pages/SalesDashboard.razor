@@ -1,0 +1,190 @@
+@page "/sales"
+@using System.Globalization
+@using CodeNect.Admin.Web.Components
+@inject IAdminService AdminService
+@inject ILogger<SalesDashboard> Logger
+
+<PageTitle>Sales Dashboard</PageTitle>
+<h1 class="admin-page-title d-print-none">Sales Dashboard</h1>
+
+<MudCard Class="admin-panel mb-3 d-print-none" Elevation="0">
+    <MudCardContent>
+        <form @onsubmit="LoadAsync" @onsubmit:preventDefault class="d-flex flex-wrap align-items-end gap-3">
+            <label>Branch
+                <select class="form-select" @bind="_branch">
+                    <option value="">All branches</option>
+                    @foreach (var branch in _branches)
+                    {
+                        <option value="@branch.BranchId">@branch.BranchName</option>
+                    }
+                </select>
+            </label>
+            <label>From <input class="form-control" type="date" @bind="_from" /></label>
+            <label>Through <input class="form-control" type="date" @bind="_through" /></label>
+            <button class="btn btn-outline-secondary" disabled="@_busy">Apply filters</button>
+            <ReportDownloadButton Kind="sales" BranchId="@_appliedBranch" From="@_appliedFrom" Through="@_appliedThrough"
+                                  Disabled="@(_busy || _overview is null)" />
+            <ReportPrintButton Label="Print sales report" Disabled="@(_busy || _overview is null)" />
+        </form>
+    </MudCardContent>
+</MudCard>
+
+@if (_error is not null)
+{
+    <MudAlert Severity="Severity.Error" Class="mb-3 d-print-none">@_error</MudAlert>
+}
+
+@if (_busy)
+{
+    <MudProgressLinear Indeterminate="true" Class="d-print-none" />
+}
+else if (_overview is SalesOverview overview)
+{
+    <section class="admin-print-report">
+        <ReportPrintHeader Title="Sales Dashboard" BranchId="@_appliedBranch" Branches="@_branches"
+                           ShowDateRange="true" From="@_appliedFrom" Through="@_appliedThrough" />
+        <MudGrid Spacing="3" Class="mb-3">
+            <MudItem xs="12" sm="6" md="3">
+                <MudCard Class="admin-stat" Elevation="0">
+                    <MudText Typo="Typo.h5">@Money(overview.Branches.Sum(row => row.Sales))</MudText>
+                    <MudText>Net sales</MudText>
+                </MudCard>
+            </MudItem>
+            <MudItem xs="12" sm="6" md="3">
+                <MudCard Class="admin-stat" Elevation="0">
+                    <MudText Typo="Typo.h5">@overview.Branches.Sum(row => row.Transactions).ToString("N0")</MudText>
+                    <MudText>Completed transactions</MudText>
+                </MudCard>
+            </MudItem>
+            <MudItem xs="12" sm="6" md="3">
+                <MudCard Class="admin-stat" Elevation="0">
+                    <MudText Typo="Typo.h5">@overview.Branches.Sum(row => row.Items).ToString("N0")</MudText>
+                    <MudText>Items sold</MudText>
+                </MudCard>
+            </MudItem>
+            <MudItem xs="12" sm="6" md="3">
+                <MudCard Class="admin-stat" Elevation="0">
+                    <MudText Typo="Typo.h5">@Money(overview.Branches.Sum(row => row.Discounts))</MudText>
+                    <MudText>Discounts</MudText>
+                </MudCard>
+            </MudItem>
+        </MudGrid>
+
+        <MudCard Class="admin-panel mb-3" Elevation="0">
+            <MudCardHeader>
+                <CardHeaderContent><h2 class="h5 mb-0">Sales by branch</h2></CardHeaderContent>
+                <CardHeaderActions>
+                    <MudButton Class="d-print-none" Href="@ReportLink("transactions", _appliedBranch)" Color="Color.Primary">Transactions</MudButton>
+                    <MudButton Class="d-print-none" Href="@ReportLink("sales", _appliedBranch)" Color="Color.Primary">Daily summaries</MudButton>
+                </CardHeaderActions>
+            </MudCardHeader>
+            <MudCardContent>
+                <MudTable Items="overview.Branches" Dense="true" Hover="true" Striped="true">
+                    <HeaderContent>
+                        <MudTh>Branch</MudTh><MudTh>Completed sales</MudTh><MudTh>Items</MudTh>
+                        <MudTh>Net sales</MudTh><MudTh>Discounts</MudTh><MudTh Class="d-print-none">Reports</MudTh>
+                    </HeaderContent>
+                    <RowTemplate>
+                        <MudTd DataLabel="Branch">@context.Branch</MudTd>
+                        <MudTd DataLabel="Completed sales">@context.Transactions.ToString("N0")</MudTd>
+                        <MudTd DataLabel="Items">@context.Items.ToString("N0")</MudTd>
+                        <MudTd DataLabel="Net sales">@Money(context.Sales)</MudTd>
+                        <MudTd DataLabel="Discounts">@Money(context.Discounts)</MudTd>
+                        <MudTd DataLabel="Reports" Class="d-print-none"><MudButton Href="@ReportLink("transactions", context.BranchId)" Color="Color.Primary" Size="Size.Small">View sales</MudButton></MudTd>
+                    </RowTemplate>
+                    <NoRecordsContent>No branches match this filter.</NoRecordsContent>
+                </MudTable>
+            </MudCardContent>
+        </MudCard>
+
+        <MudCard Class="admin-panel" Elevation="0">
+            <MudCardHeader><CardHeaderContent><h2 class="h5 mb-0">Daily sales · most recent 14 days with sales</h2></CardHeaderContent></MudCardHeader>
+            <MudCardContent>
+                @if (overview.Days.Count == 0)
+                {
+                    <p class="mb-0">No completed sales in this period.</p>
+                }
+                else
+                {
+                    var scale = Math.Max(1m, overview.Days.Max(day => day.Sales));
+                    <div class="admin-sales-trend">
+                        @foreach (var day in overview.Days)
+                        {
+                            var width = Math.Clamp(day.Sales / scale * 100m, 0m, 100m).ToString("0.##", CultureInfo.InvariantCulture);
+                            <span>@day.Date.ToString("MMM dd, yyyy")</span>
+                            <span class="admin-sales-track" aria-hidden="true"><span style="width:@(width + "%")"></span></span>
+                            <span>@Money(day.Sales)</span>
+                        }
+                    </div>
+                }
+            </MudCardContent>
+        </MudCard>
+    </section>
+}
+
+@code {
+    [Parameter, SupplyParameterFromQuery(Name = "branch")] public string? BranchFilter { get; set; }
+    [Parameter, SupplyParameterFromQuery(Name = "from")] public string? FromFilter { get; set; }
+    [Parameter, SupplyParameterFromQuery(Name = "through")] public string? ThroughFilter { get; set; }
+
+    private List<Branch> _branches = new();
+    private SalesOverview? _overview;
+    private string _branch = "";
+    private string _appliedBranch = "";
+    private DateTime? _from;
+    private DateTime? _through;
+    private DateOnly? _appliedFrom;
+    private DateOnly? _appliedThrough;
+    private bool _busy;
+    private string? _error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try { _branches = await AdminService.GetBranchesAsync(); }
+        catch (Exception exception) { Logger.LogError(exception, "Could not load the sales branch filter."); }
+    }
+
+    protected override Task OnParametersSetAsync()
+    {
+        _branch = BranchFilter?.Trim() ?? "";
+        _from = ParseFilterDate(FromFilter);
+        _through = ParseFilterDate(ThroughFilter);
+        return LoadAsync();
+    }
+
+    private static DateTime? ParseFilterDate(string? value) =>
+        DateTime.TryParseExact(value, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date) ? date : null;
+
+    private async Task LoadAsync()
+    {
+        if (_busy) return;
+        if (_from > _through)
+        {
+            _error = "The end date must be on or after the start date.";
+            return;
+        }
+
+        _error = null;
+        _busy = true;
+        try
+        {
+            var from = _from.HasValue ? DateOnly.FromDateTime(_from.Value) : (DateOnly?)null;
+            var through = _through.HasValue ? DateOnly.FromDateTime(_through.Value) : (DateOnly?)null;
+            var branch = _branch;
+            _overview = await AdminService.GetSalesOverviewAsync(branch, from, through);
+            (_appliedBranch, _appliedFrom, _appliedThrough) = (branch, from, through);
+        }
+        catch (Exception exception)
+        {
+            _overview = null;
+            Logger.LogError(exception, "Could not load sales dashboard data.");
+            _error = "Sales couldn’t be loaded.";
+        }
+        finally { _busy = false; }
+    }
+
+    private string ReportLink(string type, string branch) =>
+        $"/reports?type={type}&branch={Uri.EscapeDataString(branch)}&from={_appliedFrom:yyyy-MM-dd}&through={_appliedThrough:yyyy-MM-dd}&completed={type == "transactions"}";
+
+    private static string Money(decimal amount) => $"₱{amount:N2}";
+}

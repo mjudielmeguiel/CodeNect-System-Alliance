@@ -1,0 +1,195 @@
+@page "/users"
+@using CodeNect.Admin.Web.Components
+@inject IAdminService AdminService
+@inject IDialogService DialogService
+@inject ISnackbar Snackbar
+
+<PageTitle>User Management</PageTitle>
+
+<MudCard Elevation="3" Class="mb-4">
+    <MudCardHeader>
+        <CardHeaderContent>User List</CardHeaderContent>
+        <CardHeaderActions>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" Href="/users/create" StartIcon="@Icons.Material.Filled.PersonAdd">Add User</MudButton>
+        </CardHeaderActions>
+    </MudCardHeader>
+    <MudCardContent>
+        <MudGrid Class="mb-4">
+            <MudItem xs="12" sm="6" md="3">
+                <MudTextField @bind-Value="_searchText" Label="Search" Placeholder="Search by name, email..." Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" Immediate="true" />
+            </MudItem>
+            <MudItem xs="12" sm="6" md="3">
+                <MudSelect @bind-Value="_selectedRole" Label="Filter by Role" Dense="true">
+                    <MudSelectItem Value="@("")">All Roles</MudSelectItem>
+                    @foreach (var role in UserRoles.AllRoles)
+                    {
+                        <MudSelectItem Value="@role">@role</MudSelectItem>
+                    }
+                </MudSelect>
+            </MudItem>
+            <MudItem xs="12" sm="6" md="3">
+                <MudSelect @bind-Value="_selectedStatus" Label="Filter by Status" Dense="true">
+                    <MudSelectItem Value="@("")">All Status</MudSelectItem>
+                    <MudSelectItem Value="@("ONLINE")">Online</MudSelectItem>
+                    <MudSelectItem Value="@("OFFLINE")">Offline</MudSelectItem>
+                    <MudSelectItem Value="@("ACTIVE")">Active</MudSelectItem>
+                    <MudSelectItem Value="@("LOCKED")">Locked</MudSelectItem>
+                </MudSelect>
+            </MudItem>
+        </MudGrid>
+
+        <MudTable T="User" ServerData="@LoadUsers" Dense="true" Hover="true" Striped="true" RowsPerPage="10" @ref="_table">
+            <HeaderContent>
+                <MudTh><MudTableSortLabel T="User" SortLabel="Id">ID</MudTableSortLabel></MudTh>
+                <MudTh><MudTableSortLabel T="User" SortLabel="FullName">Full Name</MudTableSortLabel></MudTh>
+                <MudTh><MudTableSortLabel T="User" SortLabel="Username">Username</MudTableSortLabel></MudTh>
+                <MudTh><MudTableSortLabel T="User" SortLabel="UserType">Role</MudTableSortLabel></MudTh>
+                <MudTh><MudTableSortLabel T="User" SortLabel="BranchName">Branch</MudTableSortLabel></MudTh>
+                <MudTh><MudTableSortLabel T="User" SortLabel="Email">Email</MudTableSortLabel></MudTh>
+                <MudTh><MudTableSortLabel T="User" SortLabel="Status">Status</MudTableSortLabel></MudTh>
+                <MudTh><MudTableSortLabel T="User" SortLabel="DateCreated">Created</MudTableSortLabel></MudTh>
+                <MudTh>Actions</MudTh>
+            </HeaderContent>
+            <RowTemplate>
+                <MudTd>@context.Id</MudTd>
+                <MudTd>@context.FullName</MudTd>
+                <MudTd>@context.Username</MudTd>
+                <MudTd>
+                    <MudChip Size="Size.Small" Color="@GetRoleColor(context.UserType)">@context.UserType</MudChip>
+                </MudTd>
+                <MudTd>@context.BranchName</MudTd>
+                <MudTd>@context.Email</MudTd>
+                <MudTd>
+                    <MudChip Color="@GetStatusColor(context.Status)" Size="Size.Small">@context.Status</MudChip>
+                </MudTd>
+                <MudTd>@context.DateCreated.ToString("MMM dd, yyyy")</MudTd>
+                <MudTd>
+                    <MudButton Variant="Variant.Text" Size="Size.Small" Color="Color.Primary" Href="@($"/users/edit/{context.Id}")" StartIcon="@Icons.Material.Filled.Edit" />
+                    <MudButton Variant="Variant.Text" Size="Size.Small" Color="Color.Error" OnClick="@(() => DeleteUser(context.Id, context.FullName))" StartIcon="@Icons.Material.Filled.Delete" />
+                </MudTd>
+            </RowTemplate>
+            <PagerContent>
+                <MudTablePager PageSizeOptions="new int[] { 10, 25, 50, 100 }" />
+            </PagerContent>
+        </MudTable>
+    </MudCardContent>
+</MudCard>
+
+@code {
+    private string _searchText = "";
+    private string _selectedRole = "";
+    private string _selectedStatus = "";
+    private MudTable<User> _table = default!;
+
+    private async Task<TableData<User>> LoadUsers(TableState state)
+    {
+        try
+        {
+            var users = await AdminService.GetUsersAsync();
+
+            // Apply filters
+            if (!string.IsNullOrWhiteSpace(_searchText))
+            {
+                users = users.Where(u =>
+                    (u.FullName?.Contains(_searchText, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                    (u.Username?.Contains(_searchText, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                    (u.Email?.Contains(_searchText, StringComparison.OrdinalIgnoreCase) ?? false)
+                ).ToList();
+            }
+
+            if (!string.IsNullOrWhiteSpace(_selectedRole))
+            {
+                users = users.Where(u => u.UserType == _selectedRole).ToList();
+            }
+
+            if (!string.IsNullOrWhiteSpace(_selectedStatus))
+            {
+                users = users.Where(u => u.Status?.ToUpper() == _selectedStatus.ToUpper()).ToList();
+            }
+
+            var sortedItems = state.SortDirection switch
+            {
+                SortDirection.Ascending => users.OrderBy(u => GetPropertyValue(u, state.SortLabel)),
+                SortDirection.Descending => users.OrderByDescending(u => GetPropertyValue(u, state.SortLabel)),
+                _ => users.OrderByDescending(u => u.DateCreated)
+            };
+
+            return new TableData<User>
+            {
+                Items = sortedItems.Skip(state.Page * state.PageSize).Take(state.PageSize).ToList(),
+                TotalItems = users.Count
+            };
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Error loading users: {ex.Message}", Severity.Error);
+            return new TableData<User> { Items = new List<User>(), TotalItems = 0 };
+        }
+    }
+
+    private object? GetPropertyValue(User user, string propertyName)
+    {
+        return propertyName switch
+        {
+            "Id" => user.Id,
+            "FullName" => user.FullName,
+            "Username" => user.Username,
+            "UserType" => user.UserType,
+            "BranchName" => user.BranchName,
+            "Email" => user.Email,
+            "Status" => user.Status,
+            "DateCreated" => user.DateCreated,
+            _ => user.Id
+        };
+    }
+
+    private async Task DeleteUser(int id, string fullName)
+    {
+        var parameters = new DialogParameters
+        {
+            { nameof(ConfirmDialog.ContentText), $"Are you sure you want to delete user '{fullName}'?" },
+            { nameof(ConfirmDialog.ButtonText), "Delete" },
+            { nameof(ConfirmDialog.Color), Color.Error }
+        };
+
+        var dialog = DialogService.Show<ConfirmDialog>("Delete User", parameters);
+        var result = await dialog.Result;
+
+        if (result is { Cancelled: false, Data: true })
+        {
+            var success = await AdminService.DeleteUserAsync(id);
+            if (success)
+            {
+                Snackbar.Add("User deleted successfully", Severity.Success);
+                await _table.ReloadServerData();
+            }
+            else
+            {
+                Snackbar.Add("Failed to delete user", Severity.Error);
+            }
+        }
+    }
+
+    private Color GetStatusColor(string? status)
+    {
+        return status?.ToUpper() switch
+        {
+            "ONLINE" => Color.Success,
+            "ACTIVE" => Color.Success,
+            "OFFLINE" => Color.Default,
+            "LOCKED" => Color.Error,
+            _ => Color.Default
+        };
+    }
+
+    private Color GetRoleColor(string? role)
+    {
+        return role switch
+        {
+            "IT Support" => Color.Secondary,
+            "Branch Manager" => Color.Success,
+            "Supervisor" => Color.Info,
+            _ => Color.Default
+        };
+    }
+}

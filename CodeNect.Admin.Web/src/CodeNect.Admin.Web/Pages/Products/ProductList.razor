@@ -1,0 +1,100 @@
+@page "/products"
+@inject IAdminService AdminService
+@inject ILogger<ProductList> Logger
+
+<PageTitle>Products</PageTitle>
+
+<h1 class="admin-page-title">Products</h1>
+
+<MudCard Class="admin-panel" Elevation="0">
+    <MudCardHeader>
+        <CardHeaderContent>Product Catalog</CardHeaderContent>
+        <CardHeaderActions>
+            <MudButton Color="Color.Primary" Variant="Variant.Filled" Href="/products/create"
+                       StartIcon="@Icons.Material.Filled.Add">Add Product</MudButton>
+        </CardHeaderActions>
+    </MudCardHeader>
+    <MudCardContent>
+        @if (_loadFailed)
+        {
+            <MudAlert Severity="Severity.Error">Products couldn’t be loaded. Refresh the page to try again.</MudAlert>
+        }
+        else
+        {
+            <MudTextField @bind-Value="_search" Label="Search by description, barcode, or SKU" Immediate="true"
+                          Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" />
+            <MudTable Items="_products" Filter="MatchesSearch" Loading="_loading" RowsPerPage="10"
+                      Dense="true" Hover="true" Striped="true">
+                <HeaderContent>
+                    <MudTh>Description</MudTh>
+                    <MudTh>Barcode</MudTh>
+                    <MudTh>SKU</MudTh>
+                    <MudTh>Brand</MudTh>
+                    <MudTh>Category</MudTh>
+                    <MudTh>Size</MudTh>
+                    <MudTh>Vendor</MudTh>
+                    <MudTh>Vendor code</MudTh>
+                    <MudTh>Pieces / case</MudTh>
+                    <MudTh>Selling price / piece</MudTh>
+                    <MudTh>Selling price / case</MudTh>
+                    <MudTh>Vendor cost / case</MudTh>
+                    <MudTh>Actions</MudTh>
+                </HeaderContent>
+                <RowTemplate>
+                    <MudTd DataLabel="Description">@context.Description</MudTd>
+                    <MudTd DataLabel="Barcode">@context.Barcode</MudTd>
+                    <MudTd DataLabel="SKU">@context.Sku</MudTd>
+                    <MudTd DataLabel="Brand">@context.Brand</MudTd>
+                    <MudTd DataLabel="Category">@context.Category</MudTd>
+                    <MudTd DataLabel="Size">@context.Size</MudTd>
+                    <MudTd DataLabel="Vendor">@context.Vendor</MudTd>
+                    <MudTd DataLabel="Vendor code">@context.VendorCode</MudTd>
+                    <MudTd DataLabel="Pieces / case">@(context.PiecesPerCase?.ToString() ?? context.Unit ?? "—")</MudTd>
+                    <MudTd DataLabel="Selling price / piece">@Money(context.Price)</MudTd>
+                    <MudTd DataLabel="Selling price / case">@Money(context.SellingPricePerCase)</MudTd>
+                    <MudTd DataLabel="Vendor cost / case">@Money(context.VendorCaseCost)</MudTd>
+                    <MudTd DataLabel="Actions">
+                        <MudButton Color="Color.Primary" Size="Size.Small" Href="@($"/products/edit/{context.Id}")">Edit</MudButton>
+                    </MudTd>
+                </RowTemplate>
+                <NoRecordsContent><MudText>No products found.</MudText></NoRecordsContent>
+                <PagerContent><MudTablePager PageSizeOptions="new[] { 10, 25, 50 }" /></PagerContent>
+            </MudTable>
+        }
+    </MudCardContent>
+</MudCard>
+
+@code {
+    private List<Product> _products = new();
+    private string _search = "";
+    private bool _loading = true;
+    private bool _loadFailed;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _products = await AdminService.GetProductsAsync();
+        }
+        catch (Exception exception)
+        {
+            Logger.LogError(exception, "Could not load the admin product catalog.");
+            _loadFailed = true;
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private static string Money(decimal? amount) => amount is decimal value ? $"₱{value:N2}" : "—";
+
+    private bool MatchesSearch(Product product)
+    {
+        var search = _search?.Trim();
+        return string.IsNullOrEmpty(search) ||
+            product.Description.Contains(search, StringComparison.OrdinalIgnoreCase) ||
+            product.Barcode.Contains(search, StringComparison.OrdinalIgnoreCase) ||
+            product.Sku?.Contains(search, StringComparison.OrdinalIgnoreCase) == true;
+    }
+}

@@ -1,0 +1,72 @@
+@using System.Globalization
+@using Microsoft.AspNetCore.WebUtilities
+@inject IAdminService AdminService
+
+<nav aria-label="Report types">
+    <ul class="admin-report-grid list-unstyled">
+        @foreach (var report in AdminService.ReportTypes)
+        {
+            <li @key="report.Name">
+                <a class="admin-report-link" href="@(Disabled ? null : ReportUrl(report))"
+                   aria-disabled="@(Disabled ? "true" : null)"
+                   aria-current="@(SelectedReport == report.Name ? "page" : null)">
+                    <span>
+                        <span>@report.Label</span>
+                        @if (Counts?.Reports.TryGetValue(report.Name, out var count) == true)
+                        {
+                            <span class="admin-report-count"><strong>@count.ToString("N0")</strong> @(report.IsSnapshot ? "current items" : "today")</span>
+                        }
+                    </span>
+                    <span aria-hidden="true">→</span>
+                </a>
+            </li>
+        }
+        <li>
+            <a class="admin-report-link" href="@(Disabled ? null : StockUrl("/branch-stock"))"
+               aria-disabled="@(Disabled ? "true" : null)">
+                <span>
+                    <span>Branch Inventory</span>
+                    @if (Counts is not null)
+                    {
+                        <span class="admin-report-count"><strong>@Counts.StockItems.ToString("N0")</strong> current items</span>
+                    }
+                </span>
+                <span aria-hidden="true">→</span>
+            </a>
+        </li>
+        <li>
+            <a class="admin-report-link" href="@(Disabled ? null : StockUrl("/branch-stock/out-of-stock"))"
+               aria-disabled="@(Disabled ? "true" : null)">
+                <span>
+                    <span>Out of Stock</span>
+                    @if (Counts is not null)
+                    {
+                        <span class="admin-report-count"><strong>@Counts.OutOfStockItems.ToString("N0")</strong> current items</span>
+                    }
+                </span>
+                <span aria-hidden="true">→</span>
+            </a>
+        </li>
+    </ul>
+</nav>
+
+@code {
+    [Parameter] public string BranchId { get; set; } = "";
+    [Parameter] public string? SelectedReport { get; set; }
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public DateOnly? From { get; set; }
+    [Parameter] public DateOnly? Through { get; set; }
+    [Parameter] public DateOnly? Today { get; set; }
+    [Parameter] public ReportCardCounts? Counts { get; set; }
+
+    private string ReportUrl(ReportType report) => QueryHelpers.AddQueryString("/reports", new Dictionary<string, string?>
+    {
+        ["type"] = report.Name,
+        ["branch"] = BranchId.Length == 0 ? null : BranchId,
+        ["from"] = (report.IsSnapshot ? From : Today ?? From)?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+        ["through"] = (report.IsSnapshot ? Through : Today ?? Through)?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
+    });
+
+    private string StockUrl(string path) =>
+        BranchId.Length == 0 ? path : QueryHelpers.AddQueryString(path, "branch", BranchId);
+}

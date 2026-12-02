@@ -1,0 +1,91 @@
+@page "/accounts"
+@page "/clients"
+@inject IAdminService AdminService
+@inject ISnackbar Snackbar
+
+<PageTitle>Client Accounts</PageTitle>
+<h1 class="admin-page-title">Client Accounts</h1>
+
+<MudCard Elevation="3" Class="mb-4">
+    <MudCardHeader>
+        <CardHeaderContent>Account Directory</CardHeaderContent>
+    </MudCardHeader>
+    <MudCardContent>
+        <MudGrid Class="mb-4">
+            <MudItem xs="12" sm="6" md="3">
+                <MudTextField @bind-Value="_searchText" Label="Search" Placeholder="Search by name, username..." Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" Immediate="true" />
+            </MudItem>
+        </MudGrid>
+
+        <MudTable Items="@_accounts" Filter="MatchesSearch" Dense="true" Hover="true" Striped="true">
+            <HeaderContent>
+                <MudTh>ID</MudTh>
+                <MudTh>Account ID</MudTh>
+                <MudTh>Account Name</MudTh>
+                <MudTh>Owner</MudTh>
+                <MudTh>Username</MudTh>
+                <MudTh>Email</MudTh>
+                <MudTh>Contact</MudTh>
+                <MudTh>Address</MudTh>
+                <MudTh>Status</MudTh>
+                <MudTh>Created</MudTh>
+            </HeaderContent>
+            <RowTemplate>
+                <MudTd>@context.Id</MudTd>
+                <MudTd>@context.AccountId</MudTd>
+                <MudTd>@context.AccountName</MudTd>
+                <MudTd>@context.OwnerFullName</MudTd>
+                <MudTd>@context.Username</MudTd>
+                <MudTd>@context.Email</MudTd>
+                <MudTd>@context.Contact</MudTd>
+                <MudTd>@context.Address</MudTd>
+                <MudTd>
+                    <MudChip Color="@GetStatusColor(context.Status)" Size="Size.Small">@context.Status</MudChip>
+                </MudTd>
+                <MudTd>@context.DateCreated.ToString("MMM dd, yyyy")</MudTd>
+            </RowTemplate>
+        </MudTable>
+    </MudCardContent>
+</MudCard>
+
+@code {
+    private string _searchText = "";
+    private List<Account> _accounts = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadAccounts();
+    }
+
+    private bool MatchesSearch(Account account)
+    {
+        var search = _searchText?.Trim();
+        return string.IsNullOrEmpty(search) ||
+            account.AccountName.Contains(search, StringComparison.OrdinalIgnoreCase) ||
+            account.Username.Contains(search, StringComparison.OrdinalIgnoreCase) ||
+            account.OwnerFullName?.Contains(search, StringComparison.OrdinalIgnoreCase) == true;
+    }
+
+    private async Task LoadAccounts()
+    {
+        try
+        {
+            _accounts = await AdminService.GetAccountsAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Error loading accounts: {ex.Message}", Severity.Error);
+        }
+    }
+
+    private Color GetStatusColor(string? status)
+    {
+        return status?.ToUpper() switch
+        {
+            "ACTIVE" => Color.Success,
+            "OFFLINE" => Color.Default,
+            "LOCKED" => Color.Error,
+            _ => Color.Default
+        };
+    }
+}

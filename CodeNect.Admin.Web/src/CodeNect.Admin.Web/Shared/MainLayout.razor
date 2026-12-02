@@ -1,0 +1,31 @@
+@inherits LayoutComponentBase
+@inject NavigationManager Navigation
+
+<MudLayout Class="admin-shell">
+    <MudAppBar Elevation="0" Color="Color.Primary" Class="admin-topbar">
+        <MudIconButton Icon="@Icons.Material.Filled.Menu" Edge="Edge.Start" OnClick="@ToggleDrawer"
+                       Color="Color.Inherit" aria-label="Toggle navigation" aria-expanded="@_drawerOpen.ToString().ToLowerInvariant()" />
+        <MudText Typo="Typo.h6" Class="admin-brand">CodeNect Admin Portal</MudText>
+        <MudSpacer />
+        <MudButton Color="Color.Inherit" OnClick="@OpenSignOut">Sign out</MudButton>
+    </MudAppBar>
+
+    <MudDrawer @bind-Open="_drawerOpen" Variant="DrawerVariant.Responsive" Breakpoint="Breakpoint.Md"
+               ClipMode="DrawerClipMode.Always" Elevation="0" Class="admin-drawer" Width="236px">
+        <NavMenu />
+    </MudDrawer>
+
+    <MudMainContent>
+        <div class="admin-workspace">
+            @Body
+        </div>
+    </MudMainContent>
+</MudLayout>
+
+@code {
+    private bool _drawerOpen = true;
+
+    private void OpenSignOut() => Navigation.NavigateTo("/logout", forceLoad: true);
+
+    private void ToggleDrawer() => _drawerOpen = !_drawerOpen;
+}

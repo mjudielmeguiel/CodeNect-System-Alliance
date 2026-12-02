@@ -1,0 +1,16 @@
+@inject IJSRuntime JS
+
+<MudButton ButtonType="ButtonType.Button" Variant="Variant.Outlined" Color="Color.Primary"
+           StartIcon="@Icons.Material.Filled.Print" Class="d-print-none" Disabled="@Disabled" OnClick="PrintAsync">
+    @Label
+</MudButton>
+
+@code {
+    [Parameter] public string Label { get; set; } = "Print report";
+    [Parameter] public bool Disabled { get; set; }
+
+    private async Task PrintAsync()
+    {
+        await JS.InvokeVoidAsync("window.print");
+    }
+}

@@ -1,0 +1,90 @@
+@page "/vendor"
+@model CodeNect.Admin.Web.Pages.Vendor.IndexModel
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    Layout = "_VendorLayout";
+    ViewData["Title"] = Model.Tab switch { "products" => "Vendor Products", "orders" => "Vendor Purchase Orders", _ => "Vendor Dashboard" };
+}
+
+<h1 class="admin-page-title">@ViewData["Title"]</h1>
+@if (Model.Error is not null)
+{
+    <div class="alert alert-danger" role="alert">@Model.Error</div>
+}
+else if (Model.Tab == "products")
+{
+    <section class="vendor-panel">
+        <div class="vendor-panel-heading">
+            <h2 class="h5">Product Catalog</h2>
+            <a class="btn vendor-primary" href="/vendor/product">Add Product</a>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-striped align-middle">
+                <thead><tr><th>Barcode</th><th>Description</th><th>Brand</th><th>Category</th><th>Size</th>
+                    <th>Pieces / case</th><th>Cost / case</th><th>Quantity</th><th>Actions</th></tr></thead>
+                <tbody>
+                @foreach (var product in Model.Products)
+                {
+                    <tr><td>@product.Barcode</td><td>@product.Description</td><td>@product.Brand</td><td>@product.Category</td>
+                        <td>@product.Size</td><td>@product.PiecesPerCase</td><td>@CodeNect.Admin.Web.Pages.Vendor.IndexModel.Money(product.CaseCost)</td>
+                        <td>@product.Quantity</td><td><a href="/vendor/product/@product.Id">Edit</a></td></tr>
+                }
+                </tbody>
+            </table>
+        </div>
+        @if (Model.Products.Count == 0) { <p class="mb-0">Your catalog is empty.</p> }
+    </section>
+}
+else if (Model.Order is { } order)
+{
+    <section class="vendor-panel">
+        <div class="vendor-panel-heading">
+            <h2 class="h5">Purchase Order @order.Number</h2>
+            <a href="/vendor?tab=orders">Back to orders</a>
+        </div>
+        <p>@order.Branch · @order.Status · @order.Date?.ToString("MMM dd, yyyy")</p>
+        <div class="table-responsive">
+            <table class="table table-striped align-middle">
+                <thead><tr><th>Barcode</th><th>Product</th><th>Cases</th><th>Cost / case</th><th>Total</th></tr></thead>
+                <tbody>
+                @foreach (var item in Model.Lines)
+                {
+                    <tr><td>@item.Barcode</td><td>@item.Product</td><td>@item.Cases</td>
+                        <td>@CodeNect.Admin.Web.Pages.Vendor.IndexModel.Money(item.CaseCost)</td>
+                        <td>@CodeNect.Admin.Web.Pages.Vendor.IndexModel.Money(item.Total)</td></tr>
+                }
+                </tbody>
+            </table>
+        </div>
+        @if (Model.Lines.Count == 0) { <p>No order items found.</p> }
+        <p class="mb-0"><strong>Order total</strong> @CodeNect.Admin.Web.Pages.Vendor.IndexModel.Money(order.Total)</p>
+    </section>
+}
+else
+{
+    if (Model.Tab == "")
+    {
+        <div class="vendor-metrics">
+            <section class="vendor-panel"><h2 class="h5">@User.Identity?.Name</h2><p class="mb-0">Vendor ID @Model.VendorCode</p></section>
+            <section class="vendor-panel"><a href="/vendor?tab=products">Catalog products</a><strong>@Model.Products.Count</strong></section>
+            <section class="vendor-panel"><a href="/vendor?tab=orders">Purchase orders</a><strong>@Model.Orders.Count</strong></section>
+        </div>
+    }
+    <section class="vendor-panel">
+        <h2 class="h5">@(Model.Tab == "" ? "Recent Purchase Orders" : "Purchase Orders")</h2>
+        <div class="table-responsive">
+            <table class="table table-striped align-middle">
+                <thead><tr><th>Order</th><th>Branch</th><th>Requested</th><th>Status</th><th>Total</th></tr></thead>
+                <tbody>
+                @foreach (var row in Model.Tab == "" ? Model.Orders.Take(5) : Model.Orders)
+                {
+                    <tr><td><a href="/vendor?tab=orders&order=@row.Id">@row.Number</a></td><td>@row.Branch</td>
+                        <td>@row.Date?.ToString("MMM dd, yyyy")</td><td>@row.Status</td>
+                        <td>@CodeNect.Admin.Web.Pages.Vendor.IndexModel.Money(row.Total)</td></tr>
+                }
+                </tbody>
+            </table>
+        </div>
+        @if (Model.Orders.Count == 0) { <p class="mb-0">No purchase orders found.</p> }
+    </section>
+}

@@ -11,12 +11,12 @@
     <AssemblyName>CodeNect System Alliance</AssemblyName>
     <FileAlignment>512</FileAlignment>
     <MyType>WindowsForms</MyType>
-    <TargetFrameworkVersion>v4.8.1</TargetFrameworkVersion>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
     <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
     <Deterministic>true</Deterministic>
     <TargetFrameworkProfile />
     <IsWebBootstrapper>false</IsWebBootstrapper>
-    <PublishUrl>C:\Users\mjudi\Desktop\jm\</PublishUrl>
+    <PublishUrl>C:\Users\mjudi\Desktop\CNSA\</PublishUrl>
     <Install>true</Install>
     <InstallFrom>Disk</InstallFrom>
     <UpdateEnabled>false</UpdateEnabled>
@@ -26,11 +26,13 @@
     <UpdatePeriodically>false</UpdatePeriodically>
     <UpdateRequired>false</UpdateRequired>
     <MapFileExtensions>true</MapFileExtensions>
-    <ApplicationRevision>15</ApplicationRevision>
+    <ApplicationRevision>19</ApplicationRevision>
     <ApplicationVersion>1.0.0.%2a</ApplicationVersion>
     <UseApplicationTrust>false</UseApplicationTrust>
     <PublishWizardCompleted>true</PublishWizardCompleted>
     <BootstrapperEnabled>true</BootstrapperEnabled>
+    <NuGetPackageImportStamp>
+    </NuGetPackageImportStamp>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
     <PlatformTarget>AnyCPU</PlatformTarget>
@@ -86,7 +88,7 @@
     <Prefer32Bit>true</Prefer32Bit>
   </PropertyGroup>
   <PropertyGroup>
-    <ApplicationIcon>logocn_vYO_icon.ico</ApplicationIcon>
+    <ApplicationIcon>etolastna.ico</ApplicationIcon>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|ARM64'">
     <DebugSymbols>true</DebugSymbols>
@@ -155,6 +157,12 @@
     <SignManifests>true</SignManifests>
   </PropertyGroup>
   <ItemGroup>
+    <Reference Include="BCrypt-Net-Next, Version=4.2.0.0, Culture=neutral, PublicKeyToken=1e11be04b6288443, processorArchitecture=MSIL">
+      <HintPath>packages\BCrypt.Net-Next.4.2.0\lib\net48\BCrypt-Net-Next.dll</HintPath>
+    </Reference>
+    <Reference Include="BouncyCastle.Cryptography, Version=2.0.0.0, Culture=neutral, PublicKeyToken=072edcf4a5328938, processorArchitecture=MSIL">
+      <HintPath>packages\BouncyCastle.Cryptography.2.7.0\lib\net461\BouncyCastle.Cryptography.dll</HintPath>
+    </Reference>
     <Reference Include="ClosedXML, Version=0.105.0.0, Culture=neutral, PublicKeyToken=fd1eb21b62ae805b, processorArchitecture=MSIL">
       <HintPath>packages\ClosedXML.0.105.0\lib\netstandard2.0\ClosedXML.dll</HintPath>
     </Reference>
@@ -170,11 +178,29 @@
     <Reference Include="ExcelNumberFormat, Version=1.1.0.0, Culture=neutral, PublicKeyToken=23c6f5d73be07eca, processorArchitecture=MSIL">
       <HintPath>packages\ExcelNumberFormat.1.1.0\lib\net20\ExcelNumberFormat.dll</HintPath>
     </Reference>
+    <Reference Include="Google.Protobuf, Version=3.35.0.0, Culture=neutral, PublicKeyToken=a7d26565bac4d604, processorArchitecture=MSIL">
+      <HintPath>packages\Google.Protobuf.3.35.0\lib\net45\Google.Protobuf.dll</HintPath>
+    </Reference>
+    <Reference Include="iTextSharp.LGPLv2.Core, Version=3.8.4.0, Culture=neutral, PublicKeyToken=51d712e21b66ad36, processorArchitecture=MSIL">
+      <HintPath>packages\iTextSharp.LGPLv2.Core.3.8.4\lib\net462\iTextSharp.LGPLv2.Core.dll</HintPath>
+    </Reference>
+    <Reference Include="K4os.Compression.LZ4, Version=1.3.8.0, Culture=neutral, PublicKeyToken=2186fa9121ef231d, processorArchitecture=MSIL">
+      <HintPath>packages\K4os.Compression.LZ4.1.3.8\lib\net462\K4os.Compression.LZ4.dll</HintPath>
+    </Reference>
+    <Reference Include="K4os.Compression.LZ4.Streams, Version=1.3.8.0, Culture=neutral, PublicKeyToken=2186fa9121ef231d, processorArchitecture=MSIL">
+      <HintPath>packages\K4os.Compression.LZ4.Streams.1.3.8\lib\net462\K4os.Compression.LZ4.Streams.dll</HintPath>
+    </Reference>
+    <Reference Include="K4os.Hash.xxHash, Version=1.0.8.0, Culture=neutral, PublicKeyToken=32cd54395057cec3, processorArchitecture=MSIL">
+      <HintPath>packages\K4os.Hash.xxHash.1.0.8\lib\net462\K4os.Hash.xxHash.dll</HintPath>
+    </Reference>
     <Reference Include="MetadataReferenceService.Abstractions, Version=0.0.1.0, Culture=neutral, processorArchitecture=MSIL">
       <HintPath>packages\MetadataReferenceService.Abstractions.0.0.1\lib\netstandard2.0\MetadataReferenceService.Abstractions.dll</HintPath>
     </Reference>
     <Reference Include="MetadataReferenceService.Default, Version=0.0.1.0, Culture=neutral, processorArchitecture=MSIL">
       <HintPath>packages\MetadataReferenceService.Default.0.0.1\lib\net462\MetadataReferenceService.Default.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Bcl.AsyncInterfaces, Version=8.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>packages\Microsoft.Bcl.AsyncInterfaces.8.0.0\lib\net462\Microsoft.Bcl.AsyncInterfaces.dll</HintPath>
     </Reference>
     <Reference Include="Microsoft.Bcl.HashCode, Version=1.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>packages\Microsoft.Bcl.HashCode.1.1.1\lib\net461\Microsoft.Bcl.HashCode.dll</HintPath>
@@ -184,6 +210,12 @@
     </Reference>
     <Reference Include="Microsoft.CodeAnalysis.CSharp, Version=4.8.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
       <HintPath>packages\Microsoft.CodeAnalysis.CSharp.4.8.0\lib\netstandard2.0\Microsoft.CodeAnalysis.CSharp.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Extensions.DependencyInjection.Abstractions, Version=8.0.0.2, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>packages\Microsoft.Extensions.DependencyInjection.Abstractions.8.0.2\lib\net462\Microsoft.Extensions.DependencyInjection.Abstractions.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Extensions.Logging.Abstractions, Version=8.0.0.2, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>packages\Microsoft.Extensions.Logging.Abstractions.8.0.2\lib\net462\Microsoft.Extensions.Logging.Abstractions.dll</HintPath>
     </Reference>
     <Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
       <HintPath>packages\Newtonsoft.Json.13.0.3\lib\net45\Newtonsoft.Json.dll</HintPath>
@@ -203,48 +235,79 @@
     <Reference Include="SixLabors.Fonts, Version=1.0.0.0, Culture=neutral, PublicKeyToken=d998eea7b14cab13, processorArchitecture=MSIL">
       <HintPath>packages\SixLabors.Fonts.1.0.0\lib\netstandard2.0\SixLabors.Fonts.dll</HintPath>
     </Reference>
+    <Reference Include="SkiaSharp, Version=4.151.0.0, Culture=neutral, PublicKeyToken=0738eb9f132ed756, processorArchitecture=MSIL">
+      <HintPath>packages\SkiaSharp.4.151.0\lib\net48\SkiaSharp.dll</HintPath>
+    </Reference>
     <Reference Include="Stef.Validation, Version=0.1.1.0, Culture=neutral, PublicKeyToken=8f3400880c321038, processorArchitecture=MSIL">
       <HintPath>packages\Stef.Validation.0.1.1\lib\net40\Stef.Validation.dll</HintPath>
+    </Reference>
+    <Reference Include="Npgsql">
+      <HintPath>packages\Npgsql.8.0.9\lib\netstandard2.0\Npgsql.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Text.Json">
+      <HintPath>packages\System.Text.Json.8.0.5\lib\net462\System.Text.Json.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Text.Encodings.Web">
+      <HintPath>packages\System.Text.Encodings.Web.8.0.0\lib\net462\System.Text.Encodings.Web.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Threading.Channels">
+      <HintPath>packages\System.Threading.Channels.8.0.0\lib\net462\System.Threading.Channels.dll</HintPath>
     </Reference>
     <Reference Include="System">
       <HintPath>..\..\..\..\Program Files (x86)\Reference Assemblies\Microsoft\Framework\.NETFramework\v4.8.1\System.dll</HintPath>
     </Reference>
-    <Reference Include="System.Buffers, Version=4.0.3.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
-      <HintPath>packages\System.Buffers.4.5.1\lib\net461\System.Buffers.dll</HintPath>
+    <Reference Include="System.Buffers, Version=4.0.5.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>packages\System.Buffers.4.6.1\lib\net462\System.Buffers.dll</HintPath>
     </Reference>
-    <Reference Include="System.Collections.Immutable, Version=7.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
-      <HintPath>packages\System.Collections.Immutable.7.0.0\lib\net462\System.Collections.Immutable.dll</HintPath>
+    <Reference Include="System.Collections.Immutable">
+      <HintPath>packages\System.Collections.Immutable.8.0.0\lib\net462\System.Collections.Immutable.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Configuration" />
+    <Reference Include="System.Configuration.ConfigurationManager, Version=10.0.0.8, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>packages\System.Configuration.ConfigurationManager.10.0.8\lib\net462\System.Configuration.ConfigurationManager.dll</HintPath>
     </Reference>
     <Reference Include="System.Data" />
     <Reference Include="System.Deployment" />
+    <Reference Include="System.Diagnostics.DiagnosticSource, Version=8.0.0.1, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>packages\System.Diagnostics.DiagnosticSource.8.0.1\lib\net462\System.Diagnostics.DiagnosticSource.dll</HintPath>
+    </Reference>
     <Reference Include="System.Drawing" />
-    <Reference Include="System.Memory, Version=4.0.1.2, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
-      <HintPath>packages\System.Memory.4.5.5\lib\net461\System.Memory.dll</HintPath>
+    <Reference Include="System.IO.Pipelines, Version=5.0.0.2, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>packages\System.IO.Pipelines.5.0.2\lib\net461\System.IO.Pipelines.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Management" />
+    <Reference Include="System.Memory, Version=4.0.5.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>packages\System.Memory.4.6.3\lib\net462\System.Memory.dll</HintPath>
     </Reference>
     <Reference Include="System.Messaging" />
     <Reference Include="System.Numerics" />
-    <Reference Include="System.Numerics.Vectors, Version=4.1.4.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
-      <HintPath>packages\System.Numerics.Vectors.4.5.0\lib\net46\System.Numerics.Vectors.dll</HintPath>
+    <Reference Include="System.Numerics.Vectors, Version=4.1.6.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>packages\System.Numerics.Vectors.4.6.1\lib\net462\System.Numerics.Vectors.dll</HintPath>
     </Reference>
     <Reference Include="System.Reflection.Metadata, Version=7.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
       <HintPath>packages\System.Reflection.Metadata.7.0.0\lib\net462\System.Reflection.Metadata.dll</HintPath>
     </Reference>
-    <Reference Include="System.Runtime.CompilerServices.Unsafe, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
-      <HintPath>packages\System.Runtime.CompilerServices.Unsafe.6.0.0\lib\net461\System.Runtime.CompilerServices.Unsafe.dll</HintPath>
+    <Reference Include="System.Runtime.CompilerServices.Unsafe, Version=6.0.3.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>packages\System.Runtime.CompilerServices.Unsafe.6.1.2\lib\net462\System.Runtime.CompilerServices.Unsafe.dll</HintPath>
     </Reference>
     <Reference Include="System.Text.Encoding.CodePages, Version=7.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
       <HintPath>packages\System.Text.Encoding.CodePages.7.0.0\lib\net462\System.Text.Encoding.CodePages.dll</HintPath>
     </Reference>
-    <Reference Include="System.Threading.Tasks.Extensions, Version=4.2.0.1, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
-      <HintPath>packages\System.Threading.Tasks.Extensions.4.5.4\lib\net461\System.Threading.Tasks.Extensions.dll</HintPath>
+    <Reference Include="System.Threading.Tasks.Extensions, Version=4.2.4.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>packages\System.Threading.Tasks.Extensions.4.6.3\lib\net462\System.Threading.Tasks.Extensions.dll</HintPath>
     </Reference>
+    <Reference Include="System.Transactions" />
     <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Windows.Forms.DataVisualization" />
     <Reference Include="System.Xml" />
     <Reference Include="System.Core" />
     <Reference Include="System.Xml.Linq" />
     <Reference Include="System.Data.DataSetExtensions" />
     <Reference Include="System.Net.Http" />
     <Reference Include="WindowsBase" />
+    <Reference Include="ZstdSharp, Version=0.8.8.0, Culture=neutral, PublicKeyToken=8d151af33a4ad5cf, processorArchitecture=MSIL">
+      <HintPath>packages\ZstdSharp.Port.0.8.8\lib\net462\ZstdSharp.dll</HintPath>
+    </Reference>
   </ItemGroup>
   <ItemGroup>
     <Import Include="Microsoft.VisualBasic" />
@@ -260,197 +323,145 @@
     <Import Include="System.Threading.Tasks" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="Account\Account_Recovery.Designer.vb">
+    <Compile Include="STARTUP FORMS\Account_Recovery.Designer.vb">
       <DependentUpon>Account_Recovery.vb</DependentUpon>
     </Compile>
-    <Compile Include="Account\Account_Recovery.vb">
+    <Compile Include="STARTUP FORMS\Account_Recovery.vb">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="Branch\ADD Branch.Designer.vb">
-      <DependentUpon>ADD Branch.vb</DependentUpon>
+    <Compile Include="Modules\AuditLogger.vb" />
+    <Compile Include="Modules\DBConnection.vb" />
+    <Compile Include="Modules\PostgresParameters.vb" />
+    <Compile Include="Dashboard Forms\frmBranchHome.Designer.vb">
+      <DependentUpon>frmBranchHome.vb</DependentUpon>
     </Compile>
-    <Compile Include="Branch\ADD Branch.vb">
+    <Compile Include="Dashboard Forms\frmBranchHome.vb">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="Branch\frmBranch_Info.Designer.vb">
-      <DependentUpon>frmBranch_Info.vb</DependentUpon>
+    <Compile Include="Modules\DockedFormNavigation.vb" />
+    <Compile Include="Modules\ReturnToVendorReports.vb" />
+    <Compile Include="Modules\StockReceiveReturnLinks.vb" />
+    <Compile Include="RTV\frmReturnToVendor.Designer.vb">
+      <DependentUpon>frmReturnToVendor.vb</DependentUpon>
     </Compile>
-    <Compile Include="Branch\frmBranch_Info.vb">
+    <Compile Include="RTV\frmReturnToVendor.vb">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="DBConnection.vb" />
-    <Compile Include="frmConnectionSettings.Designer.vb">
-      <DependentUpon>frmConnectionSettings.vb</DependentUpon>
+    <Compile Include="RTV\frmRTVReports.Designer.vb">
+      <DependentUpon>frmRTVReports.vb</DependentUpon>
     </Compile>
-    <Compile Include="frmConnectionSettings.vb">
+    <Compile Include="RTV\frmRTVReports.vb">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="inventory\Inventory.Designer.vb">
-      <DependentUpon>Inventory.vb</DependentUpon>
+    <Compile Include="Modules\CodeNectDataGridView.vb">
+      <SubType>Component</SubType>
     </Compile>
-    <Compile Include="inventory\Inventory.vb">
+    <Compile Include="Dashboard Forms\frmDashboard.Designer.vb">
+      <DependentUpon>frmDashboard.vb</DependentUpon>
+    </Compile>
+    <Compile Include="Dashboard Forms\frmDashboard.vb">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="Ordering\Ordering_Reports.Designer.vb">
+    <Compile Include="Dashboard Forms\frmProductlistShelftag.Designer.vb">
+      <DependentUpon>frmProductlistShelftag.vb</DependentUpon>
+    </Compile>
+    <Compile Include="Dashboard Forms\frmProductlistShelftag.vb">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="INV\frmPcount.Designer.vb">
+      <DependentUpon>frmPcount.vb</DependentUpon>
+    </Compile>
+    <Compile Include="INV\frmPcount.vb">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="SOTEx\frmExpiryReports.Designer.vb">
+      <DependentUpon>frmExpiryReports.vb</DependentUpon>
+    </Compile>
+    <Compile Include="SOTEx\frmExpiryReports.vb">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="INV\frmOutOfStock.Designer.vb">
+      <DependentUpon>frmOutOfStock.vb</DependentUpon>
+    </Compile>
+    <Compile Include="INV\frmOutOfStock.vb">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="INV\frmPcount_Report.Designer.vb">
+      <DependentUpon>frmPcount_Report.vb</DependentUpon>
+    </Compile>
+    <Compile Include="INV\frmPcount_Report.vb">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="RTV\frmRetun_To_Vendor.Designer.vb">
+      <DependentUpon>frmRetun_To_Vendor.vb</DependentUpon>
+    </Compile>
+    <Compile Include="RTV\frmRetun_To_Vendor.vb">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Stock IN OUT\PO\frmStock_Items.Designer.vb">
+      <DependentUpon>frmStock_Items.vb</DependentUpon>
+    </Compile>
+    <Compile Include="Stock IN OUT\PO\frmStock_Items.vb">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Product Manager user\frmProductlist.Designer.vb">
+      <DependentUpon>frmProductlist.vb</DependentUpon>
+    </Compile>
+    <Compile Include="Product Manager user\frmProductlist.vb">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Product Manager user\frmProductScanAdd.Designer.vb">
+      <DependentUpon>frmProductScanAdd.vb</DependentUpon>
+    </Compile>
+    <Compile Include="Product Manager user\frmProductScanAdd.vb">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Stock IN OUT\PO\Ordering_Reports.Designer.vb">
       <DependentUpon>Ordering_Reports.vb</DependentUpon>
     </Compile>
-    <Compile Include="Ordering\Ordering_Reports.vb">
+    <Compile Include="Stock IN OUT\PO\Ordering_Reports.vb">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="Ordering\frmSTO_Information.Designer.vb">
-      <DependentUpon>frmSTO_Information.vb</DependentUpon>
+    <Compile Include="Stock IN OUT\PO\PO Logs\frmTransaction_Items.Designer.vb">
+      <DependentUpon>frmTransaction_Items.vb</DependentUpon>
     </Compile>
-    <Compile Include="Ordering\frmSTO_Information.vb">
+    <Compile Include="Stock IN OUT\PO\PO Logs\frmTransaction_Items.vb">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="Ordering\Stock_Ordering.Designer.vb">
+    <Compile Include="Stock IN OUT\PO\PO Logs\Order_History.Designer.vb">
+      <DependentUpon>Order_History.vb</DependentUpon>
+    </Compile>
+    <Compile Include="Stock IN OUT\PO\PO Logs\Order_History.vb">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Stock IN OUT\PO\Stock_Ordering.Designer.vb">
       <DependentUpon>Stock_Ordering.vb</DependentUpon>
     </Compile>
-    <Compile Include="Ordering\Stock_Ordering.vb">
+    <Compile Include="Stock IN OUT\PO\Stock_Ordering.vb">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="Ordering\Transaction_Details.Designer.vb">
-      <DependentUpon>Transaction_Details.vb</DependentUpon>
-    </Compile>
-    <Compile Include="Ordering\Transaction_Details.vb">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Pos System\frmCash_Declaration.Designer.vb">
-      <DependentUpon>frmCash_Declaration.vb</DependentUpon>
-    </Compile>
-    <Compile Include="Pos System\frmCash_Declaration.vb">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Pos System\frmOnlinePayment.Designer.vb">
-      <DependentUpon>frmOnlinePayment.vb</DependentUpon>
-    </Compile>
-    <Compile Include="Pos System\frmOnlinePayment.vb">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Pos System\frmPOS_System.Designer.vb">
-      <DependentUpon>frmPOS_System.vb</DependentUpon>
-    </Compile>
-    <Compile Include="Pos System\frmPOS_System.vb">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Pos System\frmProductQTY.Designer.vb">
-      <DependentUpon>frmProductQTY.vb</DependentUpon>
-    </Compile>
-    <Compile Include="Pos System\frmProductQTY.vb">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Pos System\frmPWDDiscount.Designer.vb">
-      <DependentUpon>frmPWDDiscount.vb</DependentUpon>
-    </Compile>
-    <Compile Include="Pos System\frmPWDDiscount.vb">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Pos System\frmTransactionComplete.Designer.vb">
-      <DependentUpon>frmTransactionComplete.vb</DependentUpon>
-    </Compile>
-    <Compile Include="Pos System\frmTransactionComplete.vb">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Price\Price_Adjustment.Designer.vb">
-      <DependentUpon>Price_Adjustment.vb</DependentUpon>
-    </Compile>
-    <Compile Include="Price\Price_Adjustment.vb">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Products\frmADDProduct_Manual.Designer.vb">
-      <DependentUpon>frmADDProduct_Manual.vb</DependentUpon>
-    </Compile>
-    <Compile Include="Products\frmADDProduct_Manual.vb">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Products\frmADDProduct_Scan.Designer.vb">
-      <DependentUpon>frmADDProduct_Scan.vb</DependentUpon>
-    </Compile>
-    <Compile Include="Products\frmADDProduct_Scan.vb">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="RTV\frmReturntoVendor_Reports.Designer.vb">
-      <DependentUpon>frmReturntoVendor_Reports.vb</DependentUpon>
-    </Compile>
-    <Compile Include="RTV\frmReturntoVendor_Reports.vb">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="RTV\Return_To_Vendor.Designer.vb">
-      <DependentUpon>Return_To_Vendor.vb</DependentUpon>
-    </Compile>
-    <Compile Include="RTV\Return_To_Vendor.vb">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Sales\Branch_Performance.Designer.vb">
-      <DependentUpon>Branch_Performance.vb</DependentUpon>
-    </Compile>
-    <Compile Include="Sales\Branch_Performance.vb">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="ShelfTag_Printer.Designer.vb">
+    <Compile Include="Dashboard Forms\ShelfTag_Printer.Designer.vb">
       <DependentUpon>ShelfTag_Printer.vb</DependentUpon>
     </Compile>
-    <Compile Include="ShelfTag_Printer.vb">
+    <Compile Include="Dashboard Forms\ShelfTag_Printer.vb">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="STR\frmSTR_Information.Designer.vb">
-      <DependentUpon>frmSTR_Information.vb</DependentUpon>
+    <Compile Include="Stock IN OUT\STR\frmStock_Transfer.Designer.vb">
+      <DependentUpon>frmStock_Transfer.vb</DependentUpon>
     </Compile>
-    <Compile Include="STR\frmSTR_Information.vb">
+    <Compile Include="Stock IN OUT\STR\frmStock_Transfer.vb">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="STR\Stock_Transfer.Designer.vb">
-      <DependentUpon>Stock_Transfer.vb</DependentUpon>
-    </Compile>
-    <Compile Include="STR\Stock_Transfer.vb">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="STR\Transfer_Reports.Designer.vb">
+    <Compile Include="Stock IN OUT\STR\Transfer_Reports.Designer.vb">
       <DependentUpon>Transfer_Reports.vb</DependentUpon>
     </Compile>
-    <Compile Include="STR\Transfer_Reports.vb">
+    <Compile Include="Stock IN OUT\STR\Transfer_Reports.vb">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="Users\ADD User.Designer.vb">
-      <DependentUpon>ADD User.vb</DependentUpon>
-    </Compile>
-    <Compile Include="Users\ADD User.vb">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Users\Edit_User.Designer.vb">
-      <DependentUpon>Edit_User.vb</DependentUpon>
-    </Compile>
-    <Compile Include="Users\Edit_User.vb">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Vendor\ADD_Vendor.Designer.vb">
-      <DependentUpon>ADD_Vendor.vb</DependentUpon>
-    </Compile>
-    <Compile Include="Vendor\ADD_Vendor.vb">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Branch\Branch Manage.Designer.vb">
-      <DependentUpon>Branch Manage.vb</DependentUpon>
-    </Compile>
-    <Compile Include="Branch\Branch Manage.vb">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="DashBoard.Designer.vb">
-      <DependentUpon>DashBoard.vb</DependentUpon>
-    </Compile>
-    <Compile Include="DashBoard.vb">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Products\Description_Manager.Designer.vb">
-      <DependentUpon>Description_Manager.vb</DependentUpon>
-    </Compile>
-    <Compile Include="Products\Description_Manager.vb">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Login.Designer.vb">
+    <Compile Include="STARTUP FORMS\Login.Designer.vb">
       <DependentUpon>Login.vb</DependentUpon>
     </Compile>
-    <Compile Include="Login.vb">
+    <Compile Include="STARTUP FORMS\Login.vb">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="My Project\AssemblyInfo.vb" />
@@ -469,138 +480,66 @@
       <DependentUpon>Settings.settings</DependentUpon>
       <DesignTimeSharedInput>True</DesignTimeSharedInput>
     </Compile>
-    <Compile Include="Products\frmProduct_Information.Designer.vb">
-      <DependentUpon>frmProduct_Information.vb</DependentUpon>
-    </Compile>
-    <Compile Include="Products\frmProduct_Information.vb">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Account\Register account.Designer.vb">
-      <DependentUpon>Register account.vb</DependentUpon>
-    </Compile>
-    <Compile Include="Account\Register account.vb">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Users\User Account Manage.Designer.vb">
-      <DependentUpon>User Account Manage.vb</DependentUpon>
-    </Compile>
-    <Compile Include="Users\User Account Manage.vb">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Vendor\ADD_Vendor_Product.Designer.vb">
-      <DependentUpon>ADD_Vendor_Product.vb</DependentUpon>
-    </Compile>
-    <Compile Include="Vendor\ADD_Vendor_Product.vb">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Vendor\Vendor Manage.Designer.vb">
-      <DependentUpon>Vendor Manage.vb</DependentUpon>
-    </Compile>
-    <Compile Include="Vendor\Vendor Manage.vb">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Vendor\Vendor_Info.Designer.vb">
-      <DependentUpon>Vendor_Info.vb</DependentUpon>
-    </Compile>
-    <Compile Include="Vendor\Vendor_Info.vb">
-      <SubType>Form</SubType>
-    </Compile>
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="Account\Account_Recovery.resx">
+    <EmbeddedResource Include="Dashboard Forms\frmBranchHome.resx">
+      <DependentUpon>frmBranchHome.vb</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="SOTEx\frmExpiryReports.resx">
+      <DependentUpon>frmExpiryReports.vb</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="RTV\frmReturnToVendor.resx">
+      <DependentUpon>frmReturnToVendor.vb</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="STARTUP FORMS\Account_Recovery.resx">
       <DependentUpon>Account_Recovery.vb</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="Branch\ADD Branch.resx">
-      <DependentUpon>ADD Branch.vb</DependentUpon>
+    <EmbeddedResource Include="Dashboard Forms\frmDashboard.resx">
+      <DependentUpon>frmDashboard.vb</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="Branch\frmBranch_Info.resx">
-      <DependentUpon>frmBranch_Info.vb</DependentUpon>
+    <EmbeddedResource Include="Dashboard Forms\frmProductlistShelftag.resx">
+      <DependentUpon>frmProductlistShelftag.vb</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="frmConnectionSettings.resx">
-      <DependentUpon>frmConnectionSettings.vb</DependentUpon>
+    <EmbeddedResource Include="INV\frmPcount.resx">
+      <DependentUpon>frmPcount.vb</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="inventory\Inventory.resx">
-      <DependentUpon>Inventory.vb</DependentUpon>
+    <EmbeddedResource Include="INV\frmPcount_Report.resx">
+      <DependentUpon>frmPcount_Report.vb</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="Ordering\frmSTO_Information.resx">
-      <DependentUpon>frmSTO_Information.vb</DependentUpon>
+    <EmbeddedResource Include="RTV\frmRetun_To_Vendor.resx">
+      <DependentUpon>frmRetun_To_Vendor.vb</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="Ordering\Ordering_Reports.resx">
+    <EmbeddedResource Include="Stock IN OUT\PO\frmStock_Items.resx">
+      <DependentUpon>frmStock_Items.vb</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Product Manager user\frmProductlist.resx">
+      <DependentUpon>frmProductlist.vb</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Product Manager user\frmProductScanAdd.resx">
+      <DependentUpon>frmProductScanAdd.vb</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Stock IN OUT\PO\Ordering_Reports.resx">
       <DependentUpon>Ordering_Reports.vb</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="Ordering\Stock_Ordering.resx">
+    <EmbeddedResource Include="Stock IN OUT\PO\PO Logs\frmTransaction_Items.resx">
+      <DependentUpon>frmTransaction_Items.vb</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Stock IN OUT\PO\PO Logs\Order_History.resx">
+      <DependentUpon>Order_History.vb</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Stock IN OUT\PO\Stock_Ordering.resx">
       <DependentUpon>Stock_Ordering.vb</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="Ordering\Transaction_Details.resx">
-      <DependentUpon>Transaction_Details.vb</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Pos System\frmCash_Declaration.resx">
-      <DependentUpon>frmCash_Declaration.vb</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Pos System\frmOnlinePayment.resx">
-      <DependentUpon>frmOnlinePayment.vb</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Pos System\frmPOS_System.resx">
-      <DependentUpon>frmPOS_System.vb</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Pos System\frmProductQTY.resx">
-      <DependentUpon>frmProductQTY.vb</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Pos System\frmPWDDiscount.resx">
-      <DependentUpon>frmPWDDiscount.vb</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Pos System\frmTransactionComplete.resx">
-      <DependentUpon>frmTransactionComplete.vb</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Price\Price_Adjustment.resx">
-      <DependentUpon>Price_Adjustment.vb</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Products\frmADDProduct_Manual.resx">
-      <DependentUpon>frmADDProduct_Manual.vb</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Products\frmADDProduct_Scan.resx">
-      <DependentUpon>frmADDProduct_Scan.vb</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="RTV\frmReturntoVendor_Reports.resx">
-      <DependentUpon>frmReturntoVendor_Reports.vb</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="RTV\Return_To_Vendor.resx">
-      <DependentUpon>Return_To_Vendor.vb</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Sales\Branch_Performance.resx">
-      <DependentUpon>Branch_Performance.vb</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="ShelfTag_Printer.resx">
+    <EmbeddedResource Include="Dashboard Forms\ShelfTag_Printer.resx">
       <DependentUpon>ShelfTag_Printer.vb</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="STR\frmSTR_Information.resx">
-      <DependentUpon>frmSTR_Information.vb</DependentUpon>
+    <EmbeddedResource Include="Stock IN OUT\STR\frmStock_Transfer.resx">
+      <DependentUpon>frmStock_Transfer.vb</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="STR\Stock_Transfer.resx">
-      <DependentUpon>Stock_Transfer.vb</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="STR\Transfer_Reports.resx">
+    <EmbeddedResource Include="Stock IN OUT\STR\Transfer_Reports.resx">
       <DependentUpon>Transfer_Reports.vb</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="Users\ADD User.resx">
-      <DependentUpon>ADD User.vb</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Users\Edit_User.resx">
-      <DependentUpon>Edit_User.vb</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Vendor\ADD_Vendor.resx">
-      <DependentUpon>ADD_Vendor.vb</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Branch\Branch Manage.resx">
-      <DependentUpon>Branch Manage.vb</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="DashBoard.resx">
-      <DependentUpon>DashBoard.vb</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Products\Description_Manager.resx">
-      <DependentUpon>Description_Manager.vb</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Login.resx">
+    <EmbeddedResource Include="STARTUP FORMS\Login.resx">
       <DependentUpon>Login.vb</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="My Project\Resources.resx">
@@ -608,24 +547,6 @@
       <LastGenOutput>Resources.Designer.vb</LastGenOutput>
       <CustomToolNamespace>My.Resources</CustomToolNamespace>
       <SubType>Designer</SubType>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Products\frmProduct_Information.resx">
-      <DependentUpon>frmProduct_Information.vb</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Account\Register account.resx">
-      <DependentUpon>Register account.vb</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Users\User Account Manage.resx">
-      <DependentUpon>User Account Manage.vb</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Vendor\ADD_Vendor_Product.resx">
-      <DependentUpon>ADD_Vendor_Product.vb</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Vendor\Vendor Manage.resx">
-      <DependentUpon>Vendor Manage.vb</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Vendor\Vendor_Info.resx">
-      <DependentUpon>Vendor_Info.vb</DependentUpon>
     </EmbeddedResource>
   </ItemGroup>
   <ItemGroup>
@@ -642,6 +563,7 @@
     <None Include="packages.config" />
   </ItemGroup>
   <ItemGroup>
+    <Content Include="etolastna.ico" />
     <Content Include="logocn_vYO_icon.ico" />
   </ItemGroup>
   <ItemGroup>
@@ -689,8 +611,35 @@
       <EmbedInteropTypes>True</EmbedInteropTypes>
     </COMReference>
   </ItemGroup>
+  <ItemGroup />
   <ItemGroup>
-    <Folder Include="Badorder\" />
+    <Compile Include="CASHIER\frmPOS_System.vb"><SubType>Form</SubType></Compile>
+    <Compile Include="CASHIER\frmPOS_System.Designer.vb"><DependentUpon>frmPOS_System.vb</DependentUpon></Compile>
+    <EmbeddedResource Include="CASHIER\frmPOS_System.resx"><DependentUpon>frmPOS_System.vb</DependentUpon></EmbeddedResource>
+    <Compile Include="CASHIER\frmCash_Declaration.vb"><SubType>Form</SubType></Compile>
+    <Compile Include="CASHIER\frmCash_Declaration.Designer.vb"><DependentUpon>frmCash_Declaration.vb</DependentUpon></Compile>
+    <EmbeddedResource Include="CASHIER\frmCash_Declaration.resx"><DependentUpon>frmCash_Declaration.vb</DependentUpon></EmbeddedResource>
+    <Compile Include="CASHIER\frmHold_Transaction.vb"><SubType>Form</SubType></Compile>
+    <Compile Include="CASHIER\frmHold_Transaction.Designer.vb"><DependentUpon>frmHold_Transaction.vb</DependentUpon></Compile>
+    <EmbeddedResource Include="CASHIER\frmHold_Transaction.resx"><DependentUpon>frmHold_Transaction.vb</DependentUpon></EmbeddedResource>
+    <Compile Include="CASHIER\frmProductQTY.vb"><SubType>Form</SubType></Compile>
+    <Compile Include="CASHIER\frmProductQTY.Designer.vb"><DependentUpon>frmProductQTY.vb</DependentUpon></Compile>
+    <EmbeddedResource Include="CASHIER\frmProductQTY.resx"><DependentUpon>frmProductQTY.vb</DependentUpon></EmbeddedResource>
+    <Compile Include="CASHIER\frmOnlinePayment.vb"><SubType>Form</SubType></Compile>
+    <Compile Include="CASHIER\frmOnlinePayment.Designer.vb"><DependentUpon>frmOnlinePayment.vb</DependentUpon></Compile>
+    <EmbeddedResource Include="CASHIER\frmOnlinePayment.resx"><DependentUpon>frmOnlinePayment.vb</DependentUpon></EmbeddedResource>
+    <Compile Include="CASHIER\frmPWDDiscount.vb"><SubType>Form</SubType></Compile>
+    <Compile Include="CASHIER\frmPWDDiscount.Designer.vb"><DependentUpon>frmPWDDiscount.vb</DependentUpon></Compile>
+    <EmbeddedResource Include="CASHIER\frmPWDDiscount.resx"><DependentUpon>frmPWDDiscount.vb</DependentUpon></EmbeddedResource>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.VisualBasic.targets" />
+  <Import Project="packages\SkiaSharp.NativeAssets.macOS.4.151.0\build\net48\SkiaSharp.NativeAssets.macOS.targets" Condition="Exists('packages\SkiaSharp.NativeAssets.macOS.4.151.0\build\net48\SkiaSharp.NativeAssets.macOS.targets')" />
+  <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
+    <PropertyGroup>
+      <ErrorText>This project references NuGet package(s) that are missing on this computer. Use NuGet Package Restore to download them.  For more information, see http://go.microsoft.com/fwlink/?LinkID=322105. The missing file is {0}.</ErrorText>
+    </PropertyGroup>
+    <Error Condition="!Exists('packages\SkiaSharp.NativeAssets.macOS.4.151.0\build\net48\SkiaSharp.NativeAssets.macOS.targets')" Text="$([System.String]::Format('$(ErrorText)', 'packages\SkiaSharp.NativeAssets.macOS.4.151.0\build\net48\SkiaSharp.NativeAssets.macOS.targets'))" />
+    <Error Condition="!Exists('packages\SkiaSharp.NativeAssets.Win32.4.151.0\build\net48\SkiaSharp.NativeAssets.Win32.targets')" Text="$([System.String]::Format('$(ErrorText)', 'packages\SkiaSharp.NativeAssets.Win32.4.151.0\build\net48\SkiaSharp.NativeAssets.Win32.targets'))" />
+  </Target>
+  <Import Project="packages\SkiaSharp.NativeAssets.Win32.4.151.0\build\net48\SkiaSharp.NativeAssets.Win32.targets" Condition="Exists('packages\SkiaSharp.NativeAssets.Win32.4.151.0\build\net48\SkiaSharp.NativeAssets.Win32.targets')" />
 </Project>

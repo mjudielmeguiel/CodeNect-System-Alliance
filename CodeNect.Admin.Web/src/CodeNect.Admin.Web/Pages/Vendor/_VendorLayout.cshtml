@@ -1,0 +1,19 @@
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    Layout = "../_Layout";
+}
+
+<div class="vendor-shell">
+    <header class="vendor-topbar">
+        <a href="/vendor" class="vendor-brand">CodeNect Vendor Portal</a>
+        <form method="post" asp-page="/Vendor/Index" asp-page-handler="SignOut">
+            <button type="submit" class="btn btn-sm btn-outline-light">Sign out</button>
+        </form>
+    </header>
+    <nav class="vendor-nav" aria-label="Vendor navigation">
+        <a href="/vendor">Dashboard</a>
+        <a href="/vendor?tab=products">Products</a>
+        <a href="/vendor?tab=orders">Purchase Orders</a>
+    </nav>
+    <main class="vendor-content">@RenderBody()</main>
+</div>

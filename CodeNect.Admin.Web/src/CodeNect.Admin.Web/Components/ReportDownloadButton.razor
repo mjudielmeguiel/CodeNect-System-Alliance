@@ -1,0 +1,33 @@
+@using System.Globalization
+@using Microsoft.AspNetCore.WebUtilities
+
+<MudButton Href="@DownloadUrl" Variant="Variant.Filled" Color="Color.Primary" Disabled="@Disabled"
+           StartIcon="@Icons.Material.Filled.Download" Class="d-print-none" download="">
+    Download report
+</MudButton>
+
+@code {
+    [Parameter, EditorRequired] public string Kind { get; set; } = "";
+    [Parameter] public string? ReportType { get; set; }
+    [Parameter] public string? ReportId { get; set; }
+    [Parameter] public string? BranchId { get; set; }
+    [Parameter] public DateOnly? From { get; set; }
+    [Parameter] public DateOnly? Through { get; set; }
+    [Parameter] public string? Search { get; set; }
+    [Parameter] public bool CompletedOnly { get; set; }
+    [Parameter] public bool OutOfStock { get; set; }
+    [Parameter] public bool Disabled { get; set; }
+
+    private string DownloadUrl => QueryHelpers.AddQueryString("/reports/download", new Dictionary<string, string?>
+    {
+        ["kind"] = Kind,
+        ["type"] = ReportType,
+        ["id"] = ReportId,
+        ["branch"] = BranchId,
+        ["from"] = From?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+        ["through"] = Through?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+        ["search"] = Search,
+        ["completed"] = CompletedOnly ? "true" : null,
+        ["outOfStock"] = OutOfStock ? "true" : null
+    });
+}
