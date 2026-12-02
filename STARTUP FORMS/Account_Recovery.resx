@@ -133,7 +133,7 @@
     <value>False</value>
   </metadata>
   <assembly alias="System.Drawing" name="System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a" />
-  <data name="adminpic.Image" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+  <data name="recoveryLogo.Image" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
         iVBORw0KGgoAAAANSUhEUgAAAmkAAAGVCAYAAAClyWYtAAAABGdBTUEAALGPC/xhBQAAeSBJREFUeF7t
         3QeYLGWVP/79/3bXQBJBFMSEiBExgQEx51XXrKx5XcOaFXUNa14jIphAXcUcQAxrVkQBFRMSBEQQAeHC

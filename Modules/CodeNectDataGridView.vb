@@ -11,7 +11,7 @@ Public Class CodeNectDataGridView
     Private Shared ReadOnly AlternateRow As Color = Color.FromArgb(248, 244, 245)
     Private Shared ReadOnly SelectedRow As Color = Color.FromArgb(242, 224, 230)
     Private Shared ReadOnly HeaderFont As New Font("Segoe UI", 9.0F, FontStyle.Bold)
-    Private Shared ReadOnly BodyFont As New Font("Segoe UI", 9.0F)
+    Private Shared ReadOnly BodyFont As New Font("Segoe UI", 10.0F)
 
     Protected Overrides Sub OnHandleCreated(e As EventArgs)
         MyBase.OnHandleCreated(e)

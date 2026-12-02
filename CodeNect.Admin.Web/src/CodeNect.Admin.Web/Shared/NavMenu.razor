@@ -1,0 +1,26 @@
+<MudNavMenu Class="admin-navigation" aria-label="Admin navigation">
+    <MudNavLink Href="/" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.Home">Dashboard</MudNavLink>
+
+    <MudNavGroup Title="User Management" Icon="@Icons.Material.Filled.People" Expanded="true">
+        <MudNavLink Href="/users" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.List">User List</MudNavLink>
+        <MudNavLink Href="/users/create" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.PersonAdd">Add User</MudNavLink>
+    </MudNavGroup>
+
+    <MudNavGroup Title="Branch Management" Icon="@Icons.Material.Filled.Business" Expanded="true">
+        <MudNavLink Href="/branches" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.List">Branch List</MudNavLink>
+        <MudNavLink Href="/branches/map" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.Place">Branch Map</MudNavLink>
+        <MudNavLink Href="/branches/create" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.AddBusiness">Add Branch</MudNavLink>
+    </MudNavGroup>
+
+    <MudNavLink Href="/products" Icon="@Icons.Material.Filled.Inventory">Products</MudNavLink>
+
+    <MudNavLink Href="/branch-stock" Icon="@Icons.Material.Filled.Warehouse">Branch Stock</MudNavLink>
+    <MudNavLink Href="/sales" Icon="@Icons.Material.Filled.PointOfSale">Sales Dashboard</MudNavLink>
+    <MudNavLink Href="/reports" Icon="@Icons.Material.Filled.Assessment">Branch Reports</MudNavLink>
+
+    <MudNavGroup Title="System" Icon="@Icons.Material.Filled.Settings" Expanded="true">
+        <MudNavLink Href="/vendors" Icon="@Icons.Material.Filled.LocalShipping">Vendors</MudNavLink>
+        <MudNavLink Href="/clients" Icon="@Icons.Material.Filled.AccountTree">Client Accounts</MudNavLink>
+        <MudNavLink Href="/audit-logs" Icon="@Icons.Material.Filled.History">Audit Logs</MudNavLink>
+    </MudNavGroup>
+</MudNavMenu>

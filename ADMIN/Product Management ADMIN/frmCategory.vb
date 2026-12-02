@@ -39,7 +39,7 @@ Public Class frmCategory
         Dim categoryName As String = txtCategoryName.Text.Trim()
 
         If String.IsNullOrWhiteSpace(categoryName) Then
-            MessageBox.Show("Ilagay ang pangalan ng Category.", "Required", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+            MessageBox.Show("Please enter the Category name.", "Required", MessageBoxButtons.OK, MessageBoxIcon.Warning)
             txtCategoryName.Focus()
             AuditLogger.LogAction("CREATE_FAIL", "CategoryMgr", "Create cancelled - empty name")
             Return
@@ -54,7 +54,7 @@ Public Class frmCategory
                     cmdCheck.Parameters.AddValue("@Acc", CurrentAccountID)
                     cmdCheck.Parameters.AddValue("@Name", categoryName)
                     If CInt(cmdCheck.ExecuteScalar()) > 0 Then
-                        MessageBox.Show("May ganito nang Category.", "Duplicate", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                        MessageBox.Show("This Category already exists.", "Duplicate", MessageBoxButtons.OK, MessageBoxIcon.Warning)
                         AuditLogger.LogAction("CREATE_DUPLICATE", "CategoryMgr", $"Duplicate category | Name: {categoryName}")
                         Return
                     End If
@@ -69,7 +69,7 @@ Public Class frmCategory
                     cmdInsert.ExecuteNonQuery()
                 End Using
 
-                MessageBox.Show("Naidagdag na ang Category.", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                MessageBox.Show("Category added.", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information)
                 AuditLogger.LogAction("CAT_CREATED", "CategoryMgr", $"New category added | Name: {categoryName}")
                 txtCategoryName.Clear()
                 LoadCategoryList()
@@ -82,14 +82,14 @@ Public Class frmCategory
 
     Private Sub btnRemove_Click(sender As Object, e As EventArgs) Handles btnRemove.Click
         If lstCategories.SelectedIndex = -1 Then
-            MessageBox.Show("Pumili muna ng buburahin sa listahan.", "Notice", MessageBoxButtons.OK, MessageBoxIcon.Information)
+            MessageBox.Show("Please select an item to delete from the list first.", "Notice", MessageBoxButtons.OK, MessageBoxIcon.Information)
             AuditLogger.LogAction("REMOVE_FAIL", "CategoryMgr", "Remove cancelled - no selection")
             Return
         End If
 
         Dim selectedCat As String = lstCategories.SelectedItem.ToString()
 
-        If MessageBox.Show("Burahin ba ang: " & selectedCat & "?", "Confirm Remove", MessageBoxButtons.YesNo, MessageBoxIcon.Question) <> DialogResult.Yes Then
+        If MessageBox.Show("Delete: " & selectedCat & "?", "Confirm Remove", MessageBoxButtons.YesNo, MessageBoxIcon.Question) <> DialogResult.Yes Then
             AuditLogger.LogAction("REMOVE_CANCEL", "CategoryMgr", $"Remove cancelled by user | Name: {selectedCat}")
             Return
         End If
@@ -104,7 +104,7 @@ Public Class frmCategory
                     cmdDel.ExecuteNonQuery()
                 End Using
 
-                MessageBox.Show("Nabura na ang Category.", "Done", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                MessageBox.Show("Category deleted.", "Done", MessageBoxButtons.OK, MessageBoxIcon.Information)
                 AuditLogger.LogAction("CAT_REMOVED", "CategoryMgr", $"Category deleted | Name: {selectedCat}")
                 LoadCategoryList()
             End Using

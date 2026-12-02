@@ -50,7 +50,7 @@ Partial Class frmProductlistShelftag
         Me.txtSearch.Anchor = CType(((System.Windows.Forms.AnchorStyles.Bottom Or System.Windows.Forms.AnchorStyles.Left) _
             Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
         Me.txtSearch.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle
-        Me.txtSearch.Font = New System.Drawing.Font("Microsoft YaHei UI", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.txtSearch.Font = New System.Drawing.Font("Segoe UI", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.txtSearch.Location = New System.Drawing.Point(12, 685)
         Me.txtSearch.Margin = New System.Windows.Forms.Padding(2)
         Me.txtSearch.Name = "txtSearch"
@@ -63,7 +63,7 @@ Partial Class frmProductlistShelftag
         Me.btnClose.BackColor = System.Drawing.SystemColors.ControlLight
         Me.btnClose.BackgroundImageLayout = System.Windows.Forms.ImageLayout.None
         Me.btnClose.FlatStyle = System.Windows.Forms.FlatStyle.Flat
-        Me.btnClose.Font = New System.Drawing.Font("Microsoft Sans Serif", 8.25!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.btnClose.Font = New System.Drawing.Font("Segoe UI", 8.25!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.btnClose.ForeColor = System.Drawing.Color.Maroon
         Me.btnClose.Image = CType(resources.GetObject("btnClose.Image"), System.Drawing.Image)
         Me.btnClose.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft
@@ -83,7 +83,7 @@ Partial Class frmProductlistShelftag
         Me.btnrefresh.BackgroundImageLayout = System.Windows.Forms.ImageLayout.None
         Me.btnrefresh.FlatAppearance.BorderSize = 0
         Me.btnrefresh.FlatStyle = System.Windows.Forms.FlatStyle.Flat
-        Me.btnrefresh.Font = New System.Drawing.Font("Microsoft YaHei UI", 9.75!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.btnrefresh.Font = New System.Drawing.Font("Segoe UI", 9.75!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.btnrefresh.ForeColor = System.Drawing.SystemColors.ButtonHighlight
         Me.btnrefresh.ImageAlign = System.Drawing.ContentAlignment.MiddleRight
         Me.btnrefresh.Location = New System.Drawing.Point(1064, 680)
@@ -96,6 +96,7 @@ Partial Class frmProductlistShelftag
         '
         'frmProductlistShelftag
         '
+        Me.Font = New System.Drawing.Font("Segoe UI", 9.0!)
         Me.AutoScaleDimensions = New System.Drawing.SizeF(6.0!, 13.0!)
         Me.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font
         Me.ClientSize = New System.Drawing.Size(1350, 729)

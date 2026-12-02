@@ -1,0 +1,300 @@
+@using System.Globalization
+@using CodeNect.Admin.Web.Components
+@page "/reports"
+@inject IAdminService AdminService
+@inject ILogger<OperationsReports> Logger
+
+<PageTitle>Branch Reports</PageTitle>
+<h1 class="admin-page-title d-print-none">Branch Reports</h1>
+
+<section class="mb-4 d-print-none" aria-labelledby="report-directory-heading">
+    <h2 id="report-directory-heading" class="h5 mb-3">@ReportScopeLabel</h2>
+    <ReportDirectory BranchId="@_appliedBranch" SelectedReport="@_appliedType" Disabled="@_busy" From="@_appliedFrom" Through="@_appliedThrough" />
+</section>
+
+<MudCard Class="admin-panel admin-print-report" Elevation="0">
+    <MudCardContent>
+        <form @onsubmit="ApplyAsync" @onsubmit:preventDefault class="d-flex flex-wrap align-items-end gap-3 mb-3 d-print-none">
+            <label>Report
+                <select class="form-select" @bind="_type">
+                    @foreach (var type in AdminService.ReportTypes)
+                    {
+                        <option value="@type.Name">@type.Label</option>
+                    }
+                </select>
+            </label>
+            <label>Branch
+                <select class="form-select" @bind="_branch">
+                    <option value="">All branches</option>
+                    @foreach (var branch in _branches)
+                    {
+                        <option value="@branch.BranchId">@branch.BranchName</option>
+                    }
+                </select>
+            </label>
+            <label>From <input class="form-control" type="date" @bind="_from" /></label>
+            <label>Through <input class="form-control" type="date" @bind="_through" /></label>
+            @if (_type == "transactions")
+            {
+                <label class="pb-2"><input type="checkbox" @bind="_completedOnly" /> Completed only</label>
+            }
+            <button class="btn btn-outline-secondary" disabled="@_busy">Load reports</button>
+            @if (_detail is null)
+            {
+                <ReportDownloadButton Kind="operations" ReportType="@_appliedType" BranchId="@_appliedBranch"
+                                      From="@_appliedFrom" Through="@_appliedThrough" CompletedOnly="@_appliedCompletedOnly"
+                                      Disabled="@(_busy || _error is not null)" />
+                <ReportPrintButton Label="Print page" Disabled="@(_busy || _error is not null)" />
+            }
+        </form>
+        @if (_error is not null)
+        {
+            <MudAlert Severity="Severity.Error" Class="mb-3 d-print-none">@_error</MudAlert>
+        }
+        @if (_notice is not null)
+        {
+            <MudAlert Severity="Severity.Success" Class="mb-3 d-print-none">@_notice</MudAlert>
+        }
+
+        @if (_detail is ReportDetail detail)
+        {
+            <ReportPrintHeader Title="@ReportTitle" />
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <h2 class="h5 mb-0">@detail.Header.Reference · @detail.Header.Branch</h2>
+                <div class="d-flex flex-wrap gap-2 d-print-none">
+                    <ReportDownloadButton Kind="operations" ReportType="@_appliedType" ReportId="@detail.Header.Id" Disabled="@_busy" />
+                    <ReportPrintButton Disabled="@_busy" />
+                    <MudButton Disabled="_busy" OnClick="@CloseDetail">Back to reports</MudButton>
+                </div>
+            </div>
+            <p>@detail.Header.Status · @detail.Header.PreparedBy · @FormatDate(detail.Header.Date)</p>
+            @if (detail.Header.Total is decimal reportTotal)
+            {
+                <p class="d-none d-print-block">Total: @($"₱{reportTotal:N2}")</p>
+            }
+            @if (detail.Edit is ReportEdit edit)
+            {
+                @if (!edit.IsDate && !string.IsNullOrWhiteSpace(edit.Value))
+                {
+                    <p class="d-none d-print-block">@edit.Label: @edit.Value</p>
+                }
+                <form @onsubmit="SaveAsync" @onsubmit:preventDefault class="d-flex flex-wrap align-items-end gap-3 mb-3 d-print-none">
+                    <label>@edit.Label
+                        <input class="form-control" type="@(edit.IsDate ? "date" : "text")" value="@_editValue"
+                               @onchange="@(e => _editValue = Convert.ToString(e.Value) ?? string.Empty)" maxlength="@edit.MaxLength" required="@edit.IsDate" />
+                    </label>
+                    <button class="btn btn-outline-secondary" disabled="@_busy">Save report</button>
+                </form>
+            }
+            @if (detail.Lines.Count == 0)
+            {
+                <p>No line items found.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm table-striped">
+                        <thead><tr>
+                            @foreach (var column in detail.Lines[0].Keys)
+                            {
+                                <th scope="col">@column</th>
+                            }
+                        </tr></thead>
+                        <tbody>
+                            @foreach (var line in detail.Lines)
+                            {
+                                <tr>
+                                    @foreach (var value in line.Values)
+                                    {
+                                        <td>@value</td>
+                                    }
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        }
+        else
+        {
+            <ReportPrintHeader Title="@ReportTitle" BranchId="@_appliedBranch" Branches="@_branches"
+                               ShowDateRange="true" From="@_appliedFrom" Through="@_appliedThrough" PageNumber="@(_page + 1)">
+                @if (_appliedType == "transactions" && _appliedCompletedOnly)
+                {
+                    <p class="mb-1">Completed transactions only</p>
+                }
+            </ReportPrintHeader>
+            <MudTable Items="_rows" Loading="_busy" Dense="true" Hover="true" Striped="true">
+                <HeaderContent>
+                    <MudTh>Reference</MudTh><MudTh>Branch</MudTh><MudTh>Date</MudTh><MudTh>Prepared by</MudTh>
+                    <MudTh>Status</MudTh><MudTh>Total</MudTh><MudTh Class="d-print-none">Actions</MudTh>
+                </HeaderContent>
+                <RowTemplate>
+                    <MudTd DataLabel="Reference">@context.Reference</MudTd>
+                    <MudTd DataLabel="Branch">@context.Branch</MudTd>
+                    <MudTd DataLabel="Date">@FormatDate(context.Date)</MudTd>
+                    <MudTd DataLabel="Prepared by">@context.PreparedBy</MudTd>
+                    <MudTd DataLabel="Status">@context.Status</MudTd>
+                    <MudTd DataLabel="Total">@(context.Total is decimal total ? $"₱{total:N2}" : "—")</MudTd>
+                    <MudTd DataLabel="Actions" Class="d-print-none">
+                        <MudButton Disabled="_busy" Color="Color.Primary" Size="Size.Small" OnClick="@(() => OpenAsync(context.Id))">View report</MudButton>
+                    </MudTd>
+                </RowTemplate>
+                <NoRecordsContent>No reports found for this branch.</NoRecordsContent>
+            </MudTable>
+            <div class="d-flex align-items-center gap-2 mt-3 d-print-none">
+                <MudButton Disabled="@(_busy || _page == 0)" OnClick="@(() => LoadAsync(_page - 1))">Previous</MudButton>
+                <span>Page @(_page + 1)</span>
+                <MudButton Disabled="@(_busy || !_hasMore)" OnClick="@(() => LoadAsync(_page + 1))">Next</MudButton>
+            </div>
+        }
+    </MudCardContent>
+</MudCard>
+
+@code {
+    [Parameter, SupplyParameterFromQuery(Name = "type")] public string? TypeFilter { get; set; }
+    [Parameter, SupplyParameterFromQuery(Name = "branch")] public string? BranchFilter { get; set; }
+    [Parameter, SupplyParameterFromQuery(Name = "from")] public string? FromFilter { get; set; }
+    [Parameter, SupplyParameterFromQuery(Name = "through")] public string? ThroughFilter { get; set; }
+    [Parameter, SupplyParameterFromQuery(Name = "completed")] public bool? CompletedFilter { get; set; }
+
+    private const int PageSize = 25;
+    private DateTime? _from;
+    private DateTime? _through;
+    private DateOnly? _appliedFrom;
+    private DateOnly? _appliedThrough;
+    private bool _completedOnly;
+    private bool _appliedCompletedOnly;
+    private List<Branch> _branches = new();
+    private List<OperationRow> _rows = new();
+    private string _type = "purchase";
+    private string _appliedType = "purchase";
+    private string _branch = "";
+    private string _appliedBranch = "";
+    private string _editValue = "";
+    private ReportDetail? _detail;
+    private int _page;
+    private bool _hasMore;
+    private bool _busy;
+    private string? _error;
+    private string? _notice;
+
+    private string ReportTitle => AdminService.ReportTypes.First(type => type.Name == _appliedType).Label;
+
+    private string ReportScopeLabel =>
+        _branches.FirstOrDefault(branch => branch.BranchId == _appliedBranch) is { } branch
+            ? $"Reports for {branch.BranchName}"
+            : "Report types";
+
+    protected override async Task OnInitializedAsync()
+    {
+        try { _branches = await AdminService.GetBranchesAsync(); }
+        catch (Exception exception) { Logger.LogError(exception, "Could not load the report branch filter."); }
+    }
+
+    protected override Task OnParametersSetAsync()
+    {
+        _type = AdminService.ReportTypes.Any(type => type.Name == TypeFilter) ? TypeFilter! : "purchase";
+        _branch = BranchFilter ?? "";
+        _from = ParseFilterDate(FromFilter);
+        _through = ParseFilterDate(ThroughFilter);
+        _completedOnly = CompletedFilter == true;
+        return ApplyAsync();
+    }
+
+    private static DateTime? ParseFilterDate(string? value) =>
+        DateTime.TryParseExact(value, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date) ? date : null;
+
+    private Task ApplyAsync()
+    {
+        if (_from > _through)
+        {
+            _error = "The end date must be on or after the start date.";
+            return Task.CompletedTask;
+        }
+        _appliedFrom = _from.HasValue ? DateOnly.FromDateTime(_from.Value) : null;
+        _appliedThrough = _through.HasValue ? DateOnly.FromDateTime(_through.Value) : null;
+        _appliedCompletedOnly = _completedOnly;
+        _detail = null;
+        _notice = null;
+        _appliedType = _type;
+        _appliedBranch = _branch;
+        return LoadAsync(0);
+    }
+
+    private async Task LoadAsync(int page)
+    {
+        _busy = true;
+        _error = null;
+        try
+        {
+            var rows = await AdminService.GetOperationReportsAsync(_appliedType, _appliedBranch, page * PageSize, PageSize + 1,
+                _appliedFrom, _appliedThrough, _appliedCompletedOnly);
+            _rows = rows.Take(PageSize).ToList();
+            _hasMore = rows.Count > PageSize;
+            _page = page;
+        }
+        catch (Exception exception)
+        {
+            _rows.Clear();
+            _hasMore = false;
+            Logger.LogError(exception, "Could not load branch reports.");
+            _error = "The reports couldn’t be loaded.";
+        }
+        finally { _busy = false; }
+    }
+
+    private async Task OpenAsync(string id)
+    {
+        _busy = true;
+        _error = null;
+        _notice = null;
+        try
+        {
+            _detail = await AdminService.GetOperationReportAsync(_appliedType, id);
+            _editValue = _detail?.Edit?.Value ?? "";
+            if (_detail is null) _error = "Report not found.";
+        }
+        catch (Exception exception)
+        {
+            Logger.LogError(exception, "Could not open branch report.");
+            _error = "The report couldn’t be opened.";
+        }
+        finally { _busy = false; }
+    }
+
+    private async Task SaveAsync()
+    {
+        if (_busy || _detail is not { Edit: not null } detail) return;
+        _busy = true;
+        _error = null;
+        _notice = null;
+        try
+        {
+            if (!await AdminService.UpdateOperationReportAsync(_appliedType, detail.Header.Id, _editValue, detail.Header.EditValue))
+            {
+                _error = "The report changed. Reopen it before editing again.";
+                return;
+            }
+
+            _detail = null;
+            await LoadAsync(_page);
+            _notice = "Report updated.";
+        }
+        catch (ArgumentException exception) { _error = exception.Message; }
+        catch (Exception exception)
+        {
+            Logger.LogError(exception, "Could not update the branch report.");
+            _error = "The report couldn’t be saved.";
+        }
+        finally { _busy = false; }
+    }
+
+    private Task CloseDetail()
+    {
+        _detail = null;
+        return LoadAsync(_page);
+    }
+
+    private static string FormatDate(DateTime? date) => date?.ToString("MMM dd, yyyy") ?? "—";
+}

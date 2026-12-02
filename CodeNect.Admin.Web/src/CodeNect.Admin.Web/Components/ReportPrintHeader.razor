@@ -1,0 +1,45 @@
+@using System.Globalization
+
+<header class="admin-print-heading d-none d-print-block">
+    <p class="mb-1">CodeNect Admin Portal</p>
+    <h1 class="h3 mb-2">@Title</h1>
+    @if (BranchId is not null)
+    {
+        <p class="mb-1">Branch: @BranchLabel</p>
+    }
+    @if (ShowDateRange)
+    {
+        <p class="mb-1">@DateRange</p>
+    }
+    @if (PageNumber is int pageNumber)
+    {
+        <p class="mb-1">Report page @pageNumber</p>
+    }
+    @ChildContent
+</header>
+
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter] public IReadOnlyList<Branch>? Branches { get; set; }
+    [Parameter] public string? BranchId { get; set; }
+    [Parameter] public bool ShowDateRange { get; set; }
+    [Parameter] public DateOnly? From { get; set; }
+    [Parameter] public DateOnly? Through { get; set; }
+    [Parameter] public int? PageNumber { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private string BranchLabel => string.IsNullOrEmpty(BranchId)
+        ? "All branches"
+        : Branches?.FirstOrDefault(branch => branch.BranchId == BranchId)?.BranchName ?? BranchId;
+
+    private string DateRange => (From, Through) switch
+    {
+        (DateOnly from, DateOnly through) when from == through => FormatDate(from),
+        (DateOnly from, DateOnly through) => $"{FormatDate(from)} to {FormatDate(through)}",
+        (DateOnly from, null) => $"From {FormatDate(from)}",
+        (null, DateOnly through) => $"Through {FormatDate(through)}",
+        _ => "All dates"
+    };
+
+    private static string FormatDate(DateOnly date) => date.ToString("MMM d, yyyy", CultureInfo.InvariantCulture);
+}

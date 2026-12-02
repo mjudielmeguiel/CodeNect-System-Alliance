@@ -1,0 +1,256 @@
+@page "/vendors"
+@inject IAdminService AdminService
+@inject ILogger<Vendors> Logger
+
+<PageTitle>Vendors</PageTitle>
+<h1 class="admin-page-title">Vendors</h1>
+
+<MudCard Class="admin-panel" Elevation="0">
+    <MudCardHeader>
+        <CardHeaderContent>Vendor Directory</CardHeaderContent>
+        <CardHeaderActions>
+            <MudButton Color="Color.Primary" Variant="Variant.Filled" Disabled="_busy" OnClick="@ToggleLink">Add Vendor</MudButton>
+        </CardHeaderActions>
+    </MudCardHeader>
+    <MudCardContent>
+        @if (_message is not null)
+        {
+            <MudAlert Severity="@(_messageIsError ? Severity.Error : Severity.Success)" Class="mb-3">@_message</MudAlert>
+        }
+        @if (_showLink)
+        {
+            <form @onsubmit="LinkAsync" @onsubmit:preventDefault class="d-flex flex-wrap align-items-end gap-3 mb-4">
+                <label>Vendor ID
+                    <input class="form-control" @bind="_vendorCode" maxlength="10" required />
+                </label>
+                <label>Branch
+                    <select class="form-select" @bind="_branchId" required>
+                        <option value="">Select a branch</option>
+                        @foreach (var branch in _branches)
+                        {
+                            <option value="@branch.BranchId">@branch.BranchName</option>
+                        }
+                    </select>
+                </label>
+                <button class="btn btn-outline-secondary" disabled="@_busy">Link Vendor</button>
+                <MudButton OnClick="@ToggleLink" Disabled="_busy">Cancel</MudButton>
+            </form>
+        }
+        @if (_error)
+        {
+            <MudAlert Severity="Severity.Error">Vendors couldn’t be loaded.</MudAlert>
+        }
+        <MudTextField @bind-Value="_search" Label="Search vendors by name or code" Immediate="true"
+                      Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" />
+        <MudTable Items="_vendors" Filter="MatchesSearch" Loading="_loading" Dense="true" Hover="true" Striped="true">
+            <HeaderContent>
+                <MudTh>Vendor</MudTh><MudTh>Code</MudTh><MudTh>Branch</MudTh><MudTh>Contact</MudTh>
+                <MudTh>Email</MudTh><MudTh>Payment method</MudTh><MudTh>Payment terms</MudTh><MudTh>Status</MudTh><MudTh>Actions</MudTh>
+            </HeaderContent>
+            <RowTemplate>
+                <MudTd DataLabel="Vendor">@context.Name</MudTd>
+                <MudTd DataLabel="Code">@context.Code</MudTd>
+                <MudTd DataLabel="Branch">@(string.IsNullOrEmpty(context.Branch) ? "Account-wide" : context.Branch)</MudTd>
+                <MudTd DataLabel="Contact">@context.Contact</MudTd>
+                <MudTd DataLabel="Email">@context.Email</MudTd>
+                <MudTd DataLabel="Payment method">@context.PaymentMethod</MudTd>
+                <MudTd DataLabel="Payment terms">@context.PaymentTerms</MudTd>
+                <MudTd DataLabel="Status">@context.Status</MudTd>
+                <MudTd DataLabel="Actions">
+                    <MudButton Color="Color.Primary" Size="Size.Small" Disabled="_busy" OnClick="@(() => OpenVendorAsync(context))">View</MudButton>
+                </MudTd>
+            </RowTemplate>
+            <NoRecordsContent>No matching vendors.</NoRecordsContent>
+            <PagerContent><MudTablePager PageSizeOptions="new[] { 10, 25, 50 }" /></PagerContent>
+        </MudTable>
+    </MudCardContent>
+</MudCard>
+
+@if (_selected is VendorEntry vendor)
+{
+    <MudCard Class="admin-panel mt-3" Elevation="0">
+        <MudCardHeader>
+            <CardHeaderContent><h2 class="h5 mb-0">@vendor.Name · @vendor.Code</h2></CardHeaderContent>
+            <CardHeaderActions><MudButton Disabled="_busy" OnClick="@CloseDetails">Close</MudButton></CardHeaderActions>
+        </MudCardHeader>
+        <MudCardContent>
+            @if (_detailMessage is not null)
+            {
+                <MudAlert Severity="@(_detailError ? Severity.Error : Severity.Success)" Class="mb-3">@_detailMessage</MudAlert>
+            }
+            <p>@(string.IsNullOrEmpty(vendor.Branch) ? "Account-wide" : vendor.Branch) · @vendor.Status</p>
+            <form @onsubmit="SaveAsync" @onsubmit:preventDefault>
+                <fieldset disabled="@(_busy || vendor.Id is null)">
+                    <div class="row g-3 mb-3">
+                        <label class="col-sm-6">Contact<input class="form-control" @bind="_contact" maxlength="100" /></label>
+                        <label class="col-sm-6">Email<input class="form-control" type="email" @bind="_email" maxlength="150" /></label>
+                        <label class="col-sm-6">Sales contact<input class="form-control" @bind="_salesPerson" maxlength="100" /></label>
+                        <label class="col-sm-6">Address<input class="form-control" @bind="_address" maxlength="500" /></label>
+                        <label class="col-sm-6">Payment method<input class="form-control" @bind="_method" maxlength="50" /></label>
+                        <label class="col-sm-6">Payment terms<input class="form-control" @bind="_terms" maxlength="100" /></label>
+                    </div>
+                    @if (vendor.Id is not null)
+                    {
+                        <button class="btn btn-outline-secondary mb-3">Save Vendor Information</button>
+                    }
+                </fieldset>
+            </form>
+            @if (vendor.Id is null)
+            {
+                <p>Link this vendor to a branch to set its payment method and terms.</p>
+            }
+            <h3 class="h6">Vendor Products</h3>
+            <MudTable Items="_products" Loading="_busy" Dense="true" Hover="true" Striped="true">
+                <HeaderContent>
+                    <MudTh>Barcode</MudTh><MudTh>Product</MudTh><MudTh>Brand</MudTh><MudTh>Category</MudTh>
+                    <MudTh>Size</MudTh><MudTh>Pieces / case</MudTh><MudTh>Vendor stock</MudTh>
+                    <MudTh>Availability</MudTh><MudTh>Vendor cost / case</MudTh>
+                </HeaderContent>
+                <RowTemplate>
+                    <MudTd DataLabel="Barcode">@context.Barcode</MudTd>
+                    <MudTd DataLabel="Product">@context.Description</MudTd>
+                    <MudTd DataLabel="Brand">@context.Brand</MudTd>
+                    <MudTd DataLabel="Category">@context.Category</MudTd>
+                    <MudTd DataLabel="Size">@context.Size</MudTd>
+                    <MudTd DataLabel="Pieces / case">@context.Unit</MudTd>
+                    <MudTd DataLabel="Vendor stock">@context.Available</MudTd>
+                    <MudTd DataLabel="Availability">@context.Availability</MudTd>
+                    <MudTd DataLabel="Vendor cost / case">@(context.CaseCost is decimal cost ? $"₱{cost:N2}" : "—")</MudTd>
+                </RowTemplate>
+                <NoRecordsContent>No catalog products found for this vendor.</NoRecordsContent>
+                <PagerContent><MudTablePager PageSizeOptions="new[] { 10, 25, 50 }" /></PagerContent>
+            </MudTable>
+        </MudCardContent>
+    </MudCard>
+}
+@code {
+    private List<VendorEntry> _vendors = new();
+    private List<Branch> _branches = new();
+    private List<VendorProduct> _products = new();
+    private VendorEntry? _selected;
+    private string _vendorCode = "";
+    private string _branchId = "";
+    private string _contact = "";
+    private string _email = "";
+    private string _address = "";
+    private string _salesPerson = "";
+    private string _method = "";
+    private string _terms = "";
+    private string? _message;
+    private string? _detailMessage;
+    private bool _messageIsError;
+    private bool _detailError;
+    private bool _showLink;
+    private bool _busy;
+    private string _search = "";
+    private bool _loading = true;
+    private bool _error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _vendors = await AdminService.GetVendorsAsync();
+            _branches = await AdminService.GetBranchesAsync();
+        }
+        catch (Exception exception)
+        {
+            Logger.LogError(exception, "Could not load the vendor directory.");
+            _error = true;
+        }
+        finally { _loading = false; }
+    }
+
+    private void ToggleLink()
+    {
+        _showLink = !_showLink;
+        _message = null;
+        if (_showLink && _selected is not null)
+            _vendorCode = _selected.Code;
+    }
+
+    private void CloseDetails()
+    {
+        _selected = null;
+        _detailMessage = null;
+    }
+
+    private async Task LinkAsync()
+    {
+        if (_busy) return;
+        _busy = true;
+        try
+        {
+            var error = await AdminService.LinkVendorAsync(_vendorCode, _branchId);
+            _messageIsError = error is not null;
+            _message = error ?? "Vendor linked to the branch.";
+            if (error is null)
+            {
+                _showLink = false;
+                _vendorCode = "";
+                _vendors = await AdminService.GetVendorsAsync();
+            }
+        }
+        catch (Exception exception)
+        {
+            Logger.LogError(exception, "Could not link the vendor.");
+            _message = "The vendor could not be linked. Reload the directory before trying again.";
+            _messageIsError = true;
+        }
+        finally { _busy = false; }
+    }
+
+    private async Task OpenVendorAsync(VendorEntry entry)
+    {
+        if (_busy) return;
+        _busy = true;
+        _selected = entry;
+        _detailMessage = null;
+        _products = new();
+        (_contact, _email, _address, _salesPerson, _method, _terms) =
+            (entry.Contact, entry.Email, entry.Address, entry.SalesPerson, entry.PaymentMethod, entry.PaymentTerms);
+        try { _products = await AdminService.GetVendorProductsAsync(entry.Code); }
+        catch (Exception exception)
+        {
+            Logger.LogError(exception, "Could not load the vendor products.");
+            _detailMessage = "The vendor products couldn’t be loaded.";
+            _detailError = true;
+        }
+        finally { _busy = false; }
+    }
+
+    private async Task SaveAsync()
+    {
+        if (_busy || _selected is not { Id: not null } vendor) return;
+        _busy = true;
+        try
+        {
+            var error = await AdminService.UpdateVendorAsync(vendor with
+            {
+                Contact = _contact, Email = _email, Address = _address, SalesPerson = _salesPerson,
+                PaymentMethod = _method, PaymentTerms = _terms
+            });
+            _detailError = error is not null;
+            _detailMessage = error ?? "Vendor information saved.";
+            if (error is null)
+            {
+                _vendors = await AdminService.GetVendorsAsync();
+                _selected = _vendors.SingleOrDefault(entry => entry.Id == vendor.Id);
+            }
+        }
+        catch (Exception exception)
+        {
+            Logger.LogError(exception, "Could not save vendor information.");
+            _detailMessage = "Vendor information could not be saved. Reload the directory before trying again.";
+            _detailError = true;
+        }
+        finally { _busy = false; }
+    }
+    private bool MatchesSearch(VendorEntry item)
+    {
+        var search = _search?.Trim();
+        return string.IsNullOrEmpty(search) ||
+               item.Name.Contains(search, StringComparison.OrdinalIgnoreCase) ||
+               item.Code.Contains(search, StringComparison.OrdinalIgnoreCase);
+    }
+}

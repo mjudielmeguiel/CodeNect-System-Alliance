@@ -1,0 +1,207 @@
+@page "/products/create"
+@page "/products/edit/{Id:int}"
+@inject IAdminService AdminService
+@inject NavigationManager Navigation
+@inject ISnackbar Snackbar
+@inject ILogger<ProductForm> Logger
+
+<PageTitle>@Title</PageTitle>
+
+<h1 class="admin-page-title">@Title</h1>
+
+@if (_loading)
+{
+    <MudProgressLinear Indeterminate="true" />
+}
+else if (_product is Product product)
+{
+    <MudCard Class="admin-panel" Elevation="0">
+        <MudCardContent>
+            <EditForm Model="product" OnValidSubmit="SaveAsync" @key="product">
+                <DataAnnotationsValidator />
+                <ValidationSummary />
+                @if (_error is not null)
+                {
+                    <MudAlert Severity="Severity.Error" Class="mb-4">@_error</MudAlert>
+                }
+                <MudGrid Spacing="3">
+                    <MudItem xs="12" sm="8"><MudTextField @bind-Value="product.Description" For="@(() => product.Description)" Label="Description" MaxLength="255" /></MudItem>
+                    <MudItem xs="12" sm="4"><label for="product-price" class="form-label">Price (₱)</label>
+                        <InputNumber id="product-price" class="form-control" @bind-Value="product.Price" step="0.01" min="0" max="99999999.99" aria-describedby="product-price-help" />
+                        <div id="product-price-help" class="form-text">Saving updates the product details in your branches.</div></MudItem>
+                    <MudItem xs="12" sm="6"><MudTextField @bind-Value="product.Barcode" For="@(() => product.Barcode)" Label="Barcode" MaxLength="30" /></MudItem>
+                    <MudItem xs="12" sm="6"><MudTextField @bind-Value="product.Sku" Label="SKU" MaxLength="30" /></MudItem>
+                    <MudItem xs="12" sm="6"><MudTextField @bind-Value="product.Brand" Label="Brand" MaxLength="100" /></MudItem>
+                    <MudItem xs="12" sm="6">
+                        <label for="product-category" class="form-label">Category</label>
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                            <select id="product-category" class="form-select flex-grow-1 w-auto" @bind="product.Category">
+                                <option value="">No category</option>
+                                @if (!string.IsNullOrWhiteSpace(product.Category) && !_categories.Contains(product.Category))
+                                {
+                                    <option value="@product.Category">@product.Category (current)</option>
+                                }
+                                @foreach (var category in _categories)
+                                {
+                                    <option value="@category">@category</option>
+                                }
+                            </select>
+                            <MudButton ButtonType="ButtonType.Button" Color="Color.Primary" Disabled="@(_addingCategory || _saving)"
+                                       OnClick="@ToggleCategoryEditor">
+                                @(_showCategoryEditor ? "Cancel new category" : "Add Category")
+                            </MudButton>
+                        </div>
+                        @if (_showCategoryEditor)
+                        {
+                            <div class="mt-2">
+                                <label for="new-product-category" class="form-label">New category name</label>
+                                <input id="new-product-category" class="form-control" maxlength="100"
+                                       @bind="_categoryName" @bind:event="oninput" />
+                                <MudButton ButtonType="ButtonType.Button" Color="Color.Primary" Disabled="@(_addingCategory || _saving)"
+                                           OnClick="@AddCategoryAsync">
+                                    @(_addingCategory ? "Adding…" : "Save Category")
+                                </MudButton>
+                            </div>
+                        }
+                        @if (_categoryError is not null)
+                        {
+                            <MudAlert Severity="Severity.Error" Class="mt-2">@_categoryError</MudAlert>
+                        }
+                    </MudItem>
+                    <MudItem xs="12" sm="6"><MudTextField @bind-Value="product.Size" Label="Size" MaxLength="50" /></MudItem>
+                    <MudItem xs="12" sm="6"><MudTextField @bind-Value="product.Unit" Label="Unit" MaxLength="20" /></MudItem>
+                    <MudItem xs="12" sm="6"><MudTextField @bind-Value="product.VendorCode" Label="Vendor Code" MaxLength="20" /></MudItem>
+                    <MudItem xs="12" sm="6"><MudTextField @bind-Value="product.Vendor" Label="Vendor" MaxLength="100" /></MudItem>
+                </MudGrid>
+                <div class="mt-4">
+                    <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Disabled="@(_saving || _addingCategory || _showCategoryEditor)">
+                        @(_saving ? "Saving…" : "Save Product")
+                    </MudButton>
+                    <MudButton Href="/products">Cancel</MudButton>
+                </div>
+            </EditForm>
+        </MudCardContent>
+    </MudCard>
+}
+else
+{
+    <MudAlert Severity="Severity.Error">@_error</MudAlert>
+    <MudButton Href="/products">Back to Products</MudButton>
+}
+
+@code {
+    [Parameter] public int? Id { get; set; }
+
+    private string Title => Id.HasValue ? "Edit Product" : "Add Product";
+    private Product? _product;
+    private string? _error;
+    private bool _loading;
+    private bool _saving;
+    private bool _showCategoryEditor;
+    private bool _addingCategory;
+    private List<string> _categories = new();
+    private string _categoryName = "";
+    private string? _categoryError;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        _loading = true;
+        _product = null;
+        _showCategoryEditor = false;
+        _categoryName = "";
+        _categoryError = null;
+        _categories.Clear();
+        _error = null;
+        try
+        {
+            _product = Id is int id ? await AdminService.GetProductAsync(id) : new Product();
+            if (_product is null)
+                _error = "Product not found.";
+            else
+                await LoadCategoriesAsync();
+        }
+        catch (Exception exception)
+        {
+            Logger.LogError(exception, "Could not open the admin product form.");
+            _error = "The product couldn’t be loaded.";
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private async Task LoadCategoriesAsync()
+    {
+        try
+        {
+            _categories = await AdminService.GetProductCategoriesAsync();
+        }
+        catch (Exception exception)
+        {
+            Logger.LogError(exception, "Could not load product categories.");
+            _categoryError = "Categories couldn’t be loaded.";
+        }
+    }
+
+    private void ToggleCategoryEditor()
+    {
+        _showCategoryEditor = !_showCategoryEditor;
+        _categoryName = "";
+        _categoryError = null;
+    }
+
+    private async Task AddCategoryAsync()
+    {
+        if (_addingCategory || _product is not Product product) return;
+
+        _addingCategory = true;
+        _categoryError = null;
+        var name = _categoryName.Trim();
+        try
+        {
+            _categoryError = await AdminService.AddProductCategoryAsync(name);
+            if (_categoryError is null)
+            {
+                product.Category = name;
+                _showCategoryEditor = false;
+                _categoryName = "";
+                await LoadCategoriesAsync();
+                Snackbar.Add("Category added.", Severity.Success);
+            }
+        }
+        catch (Exception exception)
+        {
+            Logger.LogError(exception, "Could not add a product category.");
+            _categoryError = "The category couldn’t be saved.";
+        }
+        finally { _addingCategory = false; }
+    }
+
+    private async Task SaveAsync()
+    {
+        if (_saving || _addingCategory || _showCategoryEditor || _product is null)
+            return;
+
+        _saving = true;
+        _error = null;
+        try
+        {
+            _error = await AdminService.SaveProductAsync(_product);
+            if (_error is null)
+            {
+                Snackbar.Add(Id.HasValue ? "Product updated." : "Product added.", Severity.Success);
+                Navigation.NavigateTo("/products");
+            }
+        }
+        catch (Exception exception)
+        {
+            Logger.LogError(exception, "Could not save an admin product.");
+            _error = "The product couldn’t be saved. Please try again.";
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+}

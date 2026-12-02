@@ -35,7 +35,7 @@ Partial Class frmProductScanAdd
         '
         Me.txtBarcode.BackColor = System.Drawing.SystemColors.Control
         Me.txtBarcode.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle
-        Me.txtBarcode.Font = New System.Drawing.Font("Microsoft YaHei UI", 14.25!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.txtBarcode.Font = New System.Drawing.Font("Segoe UI", 14.25!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.txtBarcode.Location = New System.Drawing.Point(12, 118)
         Me.txtBarcode.Name = "txtBarcode"
         Me.txtBarcode.Size = New System.Drawing.Size(341, 32)
@@ -44,7 +44,7 @@ Partial Class frmProductScanAdd
         'lblMessage
         '
         Me.lblMessage.AutoSize = True
-        Me.lblMessage.Font = New System.Drawing.Font("Microsoft YaHei UI Light", 9.0!)
+        Me.lblMessage.Font = New System.Drawing.Font("Segoe UI", 9.0!)
         Me.lblMessage.Location = New System.Drawing.Point(9, 153)
         Me.lblMessage.Name = "lblMessage"
         Me.lblMessage.Size = New System.Drawing.Size(13, 17)
@@ -54,7 +54,7 @@ Partial Class frmProductScanAdd
         'Label4
         '
         Me.Label4.AutoSize = True
-        Me.Label4.Font = New System.Drawing.Font("Microsoft YaHei UI", 12.0!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.Label4.Font = New System.Drawing.Font("Segoe UI", 12.0!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.Label4.Location = New System.Drawing.Point(8, 30)
         Me.Label4.Name = "Label4"
         Me.Label4.Size = New System.Drawing.Size(87, 22)
@@ -68,7 +68,7 @@ Partial Class frmProductScanAdd
         Me.btnadd.BackgroundImageLayout = System.Windows.Forms.ImageLayout.None
         Me.btnadd.FlatAppearance.BorderSize = 0
         Me.btnadd.FlatStyle = System.Windows.Forms.FlatStyle.Flat
-        Me.btnadd.Font = New System.Drawing.Font("Microsoft YaHei UI", 9.75!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.btnadd.Font = New System.Drawing.Font("Segoe UI", 9.75!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.btnadd.ForeColor = System.Drawing.SystemColors.ButtonHighlight
         Me.btnadd.ImageAlign = System.Drawing.ContentAlignment.MiddleRight
         Me.btnadd.Location = New System.Drawing.Point(222, 179)
@@ -82,7 +82,7 @@ Partial Class frmProductScanAdd
         'rdoScan
         '
         Me.rdoScan.AutoSize = True
-        Me.rdoScan.Font = New System.Drawing.Font("Microsoft YaHei UI", 9.75!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.rdoScan.Font = New System.Drawing.Font("Segoe UI", 9.75!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.rdoScan.Location = New System.Drawing.Point(15, 79)
         Me.rdoScan.Name = "rdoScan"
         Me.rdoScan.Size = New System.Drawing.Size(57, 23)
@@ -94,7 +94,7 @@ Partial Class frmProductScanAdd
         'rdoManual
         '
         Me.rdoManual.AutoSize = True
-        Me.rdoManual.Font = New System.Drawing.Font("Microsoft YaHei UI", 9.75!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.rdoManual.Font = New System.Drawing.Font("Segoe UI", 9.75!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.rdoManual.Location = New System.Drawing.Point(90, 79)
         Me.rdoManual.Name = "rdoManual"
         Me.rdoManual.Size = New System.Drawing.Size(73, 23)
@@ -105,6 +105,7 @@ Partial Class frmProductScanAdd
         '
         'frmProductScanAdd
         '
+        Me.Font = New System.Drawing.Font("Segoe UI", 9.0!)
         Me.AutoScaleDimensions = New System.Drawing.SizeF(6.0!, 13.0!)
         Me.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font
         Me.ClientSize = New System.Drawing.Size(368, 228)

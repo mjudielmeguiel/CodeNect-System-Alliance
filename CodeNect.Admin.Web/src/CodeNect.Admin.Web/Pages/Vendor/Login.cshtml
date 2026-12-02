@@ -1,0 +1,22 @@
+@page "/vendor/login"
+@model CodeNect.Admin.Web.Pages.Vendor.LoginModel
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    Layout = "../_Layout";
+    ViewData["Title"] = "Vendor sign in";
+}
+
+<main class="admin-login">
+    <section class="admin-login-card" aria-labelledby="vendor-login-title">
+        <img class="admin-login-logo" src="~/images/codenect-login.png" alt="CodeNect System Alliance" />
+        <h1 id="vendor-login-title">Vendor Portal</h1>
+        <form method="post">
+            <div asp-validation-summary="ModelOnly" class="admin-login-error" role="alert"></div>
+            <label asp-for="Username"></label>
+            <input asp-for="Username" autocomplete="username" maxlength="50" required />
+            <label asp-for="Password"></label>
+            <input asp-for="Password" type="password" autocomplete="current-password" maxlength="100" required />
+            <button type="submit">Sign in</button>
+        </form>
+    </section>
+</main>

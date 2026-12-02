@@ -1,0 +1,83 @@
+@page "/branches/map"
+@using CodeNect.Admin.Web.Components
+@inject IAdminService AdminService
+@inject ILogger<BranchMap> Logger
+
+<PageTitle>Branch Map</PageTitle>
+<div class="d-flex flex-wrap align-items-baseline justify-content-between">
+    <h1 class="admin-page-title">Branch Map</h1>
+    <MudButton Href="/branches" Color="Color.Primary">Branch List</MudButton>
+</div>
+
+@if (_loading)
+{
+    <MudProgressLinear Indeterminate="true" />
+}
+else if (_loadFailed)
+{
+    <MudAlert Severity="Severity.Error">The branch locations couldn’t be loaded.</MudAlert>
+}
+else
+{
+    <MudCard Class="admin-panel mb-3" Elevation="0">
+        <MudCardContent>
+            <BranchLocationMap Pins="_pins" FocusId="SelectedBranch" />
+            <div class="mt-2">@_pins.Count of @_branches.Count branches pinned</div>
+        </MudCardContent>
+    </MudCard>
+
+    <MudCard Class="admin-panel" Elevation="0">
+        <MudCardContent>
+            <MudTable Items="_branches" Dense="true" Hover="true" Striped="true">
+                <HeaderContent>
+                    <MudTh>Branch</MudTh><MudTh>Address</MudTh><MudTh>Pin coordinates</MudTh><MudTh>Actions</MudTh>
+                </HeaderContent>
+                <RowTemplate>
+                    <MudTd DataLabel="Branch">@context.BranchName</MudTd>
+                    <MudTd DataLabel="Address">@context.Address</MudTd>
+                    <MudTd DataLabel="Pin coordinates">
+                        @if (context.Latitude is double latitude && context.Longitude is double longitude)
+                        {
+                            <a href="@($"/branches/map?branch={context.Id}")">@latitude.ToString("F6"), @longitude.ToString("F6")</a>
+                        }
+                        else
+                        {
+                            <span>Location not set</span>
+                        }
+                    </MudTd>
+                    <MudTd DataLabel="Actions">
+                        <MudButton Color="Color.Primary" Href="@($"/branches/edit/{context.Id}")">Edit Location</MudButton>
+                    </MudTd>
+                </RowTemplate>
+                <NoRecordsContent>No branches found.</NoRecordsContent>
+            </MudTable>
+        </MudCardContent>
+    </MudCard>
+}
+
+@code {
+    [Parameter, SupplyParameterFromQuery(Name = "branch")] public int? SelectedBranch { get; set; }
+
+    private List<Branch> _branches = new();
+    private List<BranchLocationMap.Pin> _pins = new();
+    private bool _loading = true;
+    private bool _loadFailed;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _branches = await AdminService.GetBranchesAsync();
+            _pins = _branches.Where(branch => branch.Latitude.HasValue && branch.Longitude.HasValue)
+                .Select(branch => new BranchLocationMap.Pin(branch.Id, branch.BranchName, branch.Address,
+                    branch.Latitude!.Value, branch.Longitude!.Value))
+                .ToList();
+        }
+        catch (Exception exception)
+        {
+            Logger.LogError(exception, "Could not load branch locations.");
+            _loadFailed = true;
+        }
+        finally { _loading = false; }
+    }
+}

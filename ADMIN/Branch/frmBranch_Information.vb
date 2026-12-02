@@ -205,7 +205,7 @@ Public Class frmBranch_Information
             End Using
 
             ' ✅ MATAGUMPAY — Buksan ang PDF
-            MessageBox.Show($"✅ PDF Naigawa na!" & vbCrLf & vbCrLf & $"Lokasyon: {savePath}", "Print Success", MessageBoxButtons.OK, MessageBoxIcon.Information)
+            MessageBox.Show($"✅ PDF Generated!" & vbCrLf & vbCrLf & $"Lokasyon: {savePath}", "Print Success", MessageBoxButtons.OK, MessageBoxIcon.Information)
             System.Diagnostics.Process.Start(New System.Diagnostics.ProcessStartInfo(savePath) With {.UseShellExecute = True})
 
         Catch ex As Exception

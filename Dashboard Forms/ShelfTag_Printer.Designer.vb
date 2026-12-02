@@ -56,7 +56,7 @@ Partial Class ShelfTag_Printer
         Me.btnPrint.BackgroundImageLayout = System.Windows.Forms.ImageLayout.None
         Me.btnPrint.FlatAppearance.BorderSize = 0
         Me.btnPrint.FlatStyle = System.Windows.Forms.FlatStyle.Flat
-        Me.btnPrint.Font = New System.Drawing.Font("Microsoft YaHei UI", 9.75!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.btnPrint.Font = New System.Drawing.Font("Segoe UI", 9.75!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.btnPrint.ForeColor = System.Drawing.Color.White
         Me.btnPrint.Image = CType(resources.GetObject("btnPrint.Image"), System.Drawing.Image)
         Me.btnPrint.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft
@@ -76,7 +76,7 @@ Partial Class ShelfTag_Printer
         Me.btnRefresh.BackgroundImageLayout = System.Windows.Forms.ImageLayout.None
         Me.btnRefresh.FlatAppearance.BorderSize = 0
         Me.btnRefresh.FlatStyle = System.Windows.Forms.FlatStyle.Flat
-        Me.btnRefresh.Font = New System.Drawing.Font("Microsoft YaHei UI", 9.75!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.btnRefresh.Font = New System.Drawing.Font("Segoe UI", 9.75!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.btnRefresh.ForeColor = System.Drawing.SystemColors.Control
         Me.btnRefresh.Image = CType(resources.GetObject("btnRefresh.Image"), System.Drawing.Image)
         Me.btnRefresh.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft
@@ -93,7 +93,7 @@ Partial Class ShelfTag_Printer
         '
         Me.txtQuantity.Anchor = CType((System.Windows.Forms.AnchorStyles.Left Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
         Me.txtQuantity.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle
-        Me.txtQuantity.Font = New System.Drawing.Font("Microsoft YaHei UI Light", 12.0!)
+        Me.txtQuantity.Font = New System.Drawing.Font("Segoe UI", 12.0!)
         Me.txtQuantity.Location = New System.Drawing.Point(12, 146)
         Me.txtQuantity.Margin = New System.Windows.Forms.Padding(2)
         Me.txtQuantity.Name = "txtQuantity"
@@ -103,7 +103,7 @@ Partial Class ShelfTag_Printer
         'txtBarcode
         '
         Me.txtBarcode.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle
-        Me.txtBarcode.Font = New System.Drawing.Font("Microsoft YaHei UI Light", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.txtBarcode.Font = New System.Drawing.Font("Segoe UI", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.txtBarcode.Location = New System.Drawing.Point(12, 53)
         Me.txtBarcode.Margin = New System.Windows.Forms.Padding(2)
         Me.txtBarcode.Name = "txtBarcode"
@@ -116,7 +116,7 @@ Partial Class ShelfTag_Printer
         Me.dgvItems.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.AllCells
         DataGridViewCellStyle1.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft
         DataGridViewCellStyle1.BackColor = System.Drawing.SystemColors.Control
-        DataGridViewCellStyle1.Font = New System.Drawing.Font("Microsoft YaHei UI", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        DataGridViewCellStyle1.Font = New System.Drawing.Font("Segoe UI", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         DataGridViewCellStyle1.ForeColor = System.Drawing.SystemColors.WindowText
         DataGridViewCellStyle1.SelectionBackColor = System.Drawing.SystemColors.Highlight
         DataGridViewCellStyle1.SelectionForeColor = System.Drawing.SystemColors.HighlightText
@@ -125,7 +125,7 @@ Partial Class ShelfTag_Printer
         Me.dgvItems.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize
         DataGridViewCellStyle2.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft
         DataGridViewCellStyle2.BackColor = System.Drawing.SystemColors.Window
-        DataGridViewCellStyle2.Font = New System.Drawing.Font("Microsoft YaHei UI Light", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        DataGridViewCellStyle2.Font = New System.Drawing.Font("Segoe UI", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         DataGridViewCellStyle2.ForeColor = System.Drawing.SystemColors.ControlText
         DataGridViewCellStyle2.SelectionBackColor = System.Drawing.SystemColors.Highlight
         DataGridViewCellStyle2.SelectionForeColor = System.Drawing.SystemColors.HighlightText
@@ -141,7 +141,7 @@ Partial Class ShelfTag_Printer
         'Label2
         '
         Me.Label2.AutoSize = True
-        Me.Label2.Font = New System.Drawing.Font("Microsoft YaHei UI", 9.75!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.Label2.Font = New System.Drawing.Font("Segoe UI", 9.75!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.Label2.Location = New System.Drawing.Point(8, 32)
         Me.Label2.Name = "Label2"
         Me.Label2.Size = New System.Drawing.Size(74, 19)
@@ -151,7 +151,7 @@ Partial Class ShelfTag_Printer
         'rdo50
         '
         Me.rdo50.AutoSize = True
-        Me.rdo50.Font = New System.Drawing.Font("Microsoft YaHei UI Light", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.rdo50.Font = New System.Drawing.Font("Segoe UI", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.rdo50.Location = New System.Drawing.Point(167, 77)
         Me.rdo50.Name = "rdo50"
         Me.rdo50.Size = New System.Drawing.Size(94, 25)
@@ -163,7 +163,7 @@ Partial Class ShelfTag_Printer
         'rdo20
         '
         Me.rdo20.AutoSize = True
-        Me.rdo20.Font = New System.Drawing.Font("Microsoft YaHei UI Light", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.rdo20.Font = New System.Drawing.Font("Segoe UI", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.rdo20.Location = New System.Drawing.Point(167, 46)
         Me.rdo20.Name = "rdo20"
         Me.rdo20.Size = New System.Drawing.Size(94, 25)
@@ -175,7 +175,7 @@ Partial Class ShelfTag_Printer
         'rdo10
         '
         Me.rdo10.AutoSize = True
-        Me.rdo10.Font = New System.Drawing.Font("Microsoft YaHei UI Light", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.rdo10.Font = New System.Drawing.Font("Segoe UI", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.rdo10.Location = New System.Drawing.Point(165, 15)
         Me.rdo10.Name = "rdo10"
         Me.rdo10.Size = New System.Drawing.Size(91, 25)
@@ -187,7 +187,7 @@ Partial Class ShelfTag_Printer
         'rdoPriceUpdate
         '
         Me.rdoPriceUpdate.AutoSize = True
-        Me.rdoPriceUpdate.Font = New System.Drawing.Font("Microsoft YaHei UI Light", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.rdoPriceUpdate.Font = New System.Drawing.Font("Segoe UI", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.rdoPriceUpdate.Location = New System.Drawing.Point(18, 77)
         Me.rdoPriceUpdate.Name = "rdoPriceUpdate"
         Me.rdoPriceUpdate.Size = New System.Drawing.Size(121, 25)
@@ -199,7 +199,7 @@ Partial Class ShelfTag_Printer
         'rdoBuy1Take1
         '
         Me.rdoBuy1Take1.AutoSize = True
-        Me.rdoBuy1Take1.Font = New System.Drawing.Font("Microsoft YaHei UI Light", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.rdoBuy1Take1.Font = New System.Drawing.Font("Segoe UI", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.rdoBuy1Take1.Location = New System.Drawing.Point(18, 46)
         Me.rdoBuy1Take1.Name = "rdoBuy1Take1"
         Me.rdoBuy1Take1.Size = New System.Drawing.Size(116, 25)
@@ -211,7 +211,7 @@ Partial Class ShelfTag_Printer
         'rdoShelfTag
         '
         Me.rdoShelfTag.AutoSize = True
-        Me.rdoShelfTag.Font = New System.Drawing.Font("Microsoft YaHei UI Light", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.rdoShelfTag.Font = New System.Drawing.Font("Segoe UI", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.rdoShelfTag.Location = New System.Drawing.Point(18, 15)
         Me.rdoShelfTag.Name = "rdoShelfTag"
         Me.rdoShelfTag.Size = New System.Drawing.Size(126, 25)
@@ -226,7 +226,7 @@ Partial Class ShelfTag_Printer
         Me.btnRemove.BackgroundImageLayout = System.Windows.Forms.ImageLayout.None
         Me.btnRemove.FlatAppearance.BorderSize = 0
         Me.btnRemove.FlatStyle = System.Windows.Forms.FlatStyle.Flat
-        Me.btnRemove.Font = New System.Drawing.Font("Microsoft YaHei UI", 9.75!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.btnRemove.Font = New System.Drawing.Font("Segoe UI", 9.75!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.btnRemove.ForeColor = System.Drawing.SystemColors.Control
         Me.btnRemove.Image = CType(resources.GetObject("btnRemove.Image"), System.Drawing.Image)
         Me.btnRemove.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft
@@ -256,7 +256,7 @@ Partial Class ShelfTag_Printer
         'rdoManual
         '
         Me.rdoManual.AutoSize = True
-        Me.rdoManual.Font = New System.Drawing.Font("Microsoft YaHei UI", 9.75!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.rdoManual.Font = New System.Drawing.Font("Segoe UI", 9.75!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.rdoManual.Location = New System.Drawing.Point(99, 86)
         Me.rdoManual.Name = "rdoManual"
         Me.rdoManual.Size = New System.Drawing.Size(73, 23)
@@ -268,7 +268,7 @@ Partial Class ShelfTag_Printer
         'rdoScan
         '
         Me.rdoScan.AutoSize = True
-        Me.rdoScan.Font = New System.Drawing.Font("Microsoft YaHei UI", 9.75!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.rdoScan.Font = New System.Drawing.Font("Segoe UI", 9.75!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.rdoScan.Location = New System.Drawing.Point(12, 86)
         Me.rdoScan.Name = "rdoScan"
         Me.rdoScan.Size = New System.Drawing.Size(57, 23)
@@ -284,7 +284,7 @@ Partial Class ShelfTag_Printer
         Me.btnAdd.BackgroundImageLayout = System.Windows.Forms.ImageLayout.None
         Me.btnAdd.FlatAppearance.BorderSize = 0
         Me.btnAdd.FlatStyle = System.Windows.Forms.FlatStyle.Flat
-        Me.btnAdd.Font = New System.Drawing.Font("Microsoft YaHei UI", 9.75!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.btnAdd.Font = New System.Drawing.Font("Segoe UI", 9.75!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.btnAdd.ForeColor = System.Drawing.SystemColors.ButtonHighlight
         Me.btnAdd.ImageAlign = System.Drawing.ContentAlignment.MiddleRight
         Me.btnAdd.Location = New System.Drawing.Point(447, 559)
@@ -300,7 +300,7 @@ Partial Class ShelfTag_Printer
         Me.btnClose.BackColor = System.Drawing.SystemColors.ControlLight
         Me.btnClose.BackgroundImageLayout = System.Windows.Forms.ImageLayout.None
         Me.btnClose.FlatStyle = System.Windows.Forms.FlatStyle.Flat
-        Me.btnClose.Font = New System.Drawing.Font("Microsoft Sans Serif", 8.25!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.btnClose.Font = New System.Drawing.Font("Segoe UI", 8.25!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.btnClose.ForeColor = System.Drawing.Color.Maroon
         Me.btnClose.Image = CType(resources.GetObject("btnClose.Image"), System.Drawing.Image)
         Me.btnClose.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft
@@ -316,7 +316,7 @@ Partial Class ShelfTag_Printer
         'Label1
         '
         Me.Label1.AutoSize = True
-        Me.Label1.Font = New System.Drawing.Font("Microsoft YaHei UI", 9.75!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.Label1.Font = New System.Drawing.Font("Segoe UI", 9.75!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.Label1.Location = New System.Drawing.Point(8, 125)
         Me.Label1.Name = "Label1"
         Me.Label1.Size = New System.Drawing.Size(38, 19)
@@ -328,7 +328,7 @@ Partial Class ShelfTag_Printer
         Me.Button1.BackColor = System.Drawing.SystemColors.ControlLight
         Me.Button1.BackgroundImageLayout = System.Windows.Forms.ImageLayout.None
         Me.Button1.FlatStyle = System.Windows.Forms.FlatStyle.Flat
-        Me.Button1.Font = New System.Drawing.Font("Microsoft YaHei UI", 9.75!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.Button1.Font = New System.Drawing.Font("Segoe UI", 9.75!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.Button1.ForeColor = System.Drawing.SystemColors.ActiveCaptionText
         Me.Button1.ImageAlign = System.Drawing.ContentAlignment.MiddleRight
         Me.Button1.Location = New System.Drawing.Point(431, 52)
@@ -341,6 +341,7 @@ Partial Class ShelfTag_Printer
         '
         'ShelfTag_Printer
         '
+        Me.Font = New System.Drawing.Font("Segoe UI", 9.0!)
         Me.AutoScaleDimensions = New System.Drawing.SizeF(6.0!, 13.0!)
         Me.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font
         Me.ClientSize = New System.Drawing.Size(1013, 608)

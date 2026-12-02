@@ -160,7 +160,7 @@ Public Class History
     Private Sub btnSaveExcel_Click(sender As Object, e As EventArgs) Handles btnSaveExcel.Click
         Try
             If dgvHistory.Rows.Count = 0 Then
-                MessageBox.Show("Walang datos na ma-i-save.")
+                MessageBox.Show("No data to save.")
                 Exit Sub
             End If
 

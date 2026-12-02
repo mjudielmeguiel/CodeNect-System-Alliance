@@ -1,0 +1,24 @@
+@page "/vendor/product/{id:int?}"
+@model CodeNect.Admin.Web.Pages.Vendor.ProductModel
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    Layout = "_VendorLayout";
+    ViewData["Title"] = Model.ProductId.HasValue ? "Edit Vendor Product" : "Add Vendor Product";
+}
+
+<h1 class="admin-page-title">@ViewData["Title"]</h1>
+<form method="post" class="vendor-panel">
+    <div asp-validation-summary="All" class="admin-login-error" role="alert"></div>
+    <div class="row g-3 mb-3">
+        <label class="col-sm-4">Barcode<input asp-for="Item.Barcode" class="form-control" maxlength="15" required /></label>
+        <label class="col-sm-8">Description<input asp-for="Item.Description" class="form-control" maxlength="255" required /></label>
+        <label class="col-sm-6">Brand<input asp-for="Item.Brand" class="form-control" maxlength="255" /></label>
+        <label class="col-sm-6">Category<input asp-for="Item.Category" class="form-control" maxlength="255" /></label>
+        <label class="col-sm-6">Size<input asp-for="Item.Size" class="form-control" maxlength="20" /></label>
+        <label class="col-sm-6">Pieces per case<input asp-for="Item.PiecesPerCase" class="form-control" min="1" required /></label>
+        <label class="col-sm-6">Vendor cost per case (₱)<input asp-for="Item.CaseCost" type="number" class="form-control" min="0" max="99999999.99" step="0.01" required /></label>
+        <label class="col-sm-6">Available quantity<input asp-for="Item.Quantity" class="form-control" min="0" required /></label>
+    </div>
+    <button type="submit" class="btn vendor-primary">Save Product</button>
+    <a class="btn btn-link" href="/vendor?tab=products">Cancel</a>
+</form>

@@ -165,7 +165,6 @@ Partial Class Add_User
         Me.cboBranch.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList
         Me.cboBranch.Font = New System.Drawing.Font("Microsoft Sans Serif", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.cboBranch.FormattingEnabled = True
-        Me.cboBranch.Items.AddRange(New Object() {"IT", "ADMIN", "MANAGER", "SUPERVISOR", "RDU", "CASHIER"})
         Me.cboBranch.Location = New System.Drawing.Point(12, 244)
         Me.cboBranch.Name = "cboBranch"
         Me.cboBranch.Size = New System.Drawing.Size(602, 28)
@@ -204,7 +203,6 @@ Partial Class Add_User
         Me.cboUserType.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList
         Me.cboUserType.Font = New System.Drawing.Font("Microsoft Sans Serif", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.cboUserType.FormattingEnabled = True
-        Me.cboUserType.Items.AddRange(New Object() {"IT", "ADMIN", "MANAGER", "SUPERVISOR", "RDU", "CASHIER"})
         Me.cboUserType.Location = New System.Drawing.Point(326, 315)
         Me.cboUserType.Name = "cboUserType"
         Me.cboUserType.Size = New System.Drawing.Size(288, 28)

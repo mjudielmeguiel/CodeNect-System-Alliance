@@ -103,7 +103,7 @@ Public Class frmPWDDiscount
 
     Private Sub btnApplyDiscount_Click(sender As Object, e As EventArgs) Handles btnApplyDiscount.Click
         If cboDiscountType.SelectedIndex = -1 Then
-            MessageBox.Show("Pumili muna ng Discount Type.", "Required", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+            MessageBox.Show("Please select a Discount Type first.", "Required", MessageBoxButtons.OK, MessageBoxIcon.Warning)
             Return
         End If
         If String.IsNullOrWhiteSpace(cboDiscountType.Text) Then

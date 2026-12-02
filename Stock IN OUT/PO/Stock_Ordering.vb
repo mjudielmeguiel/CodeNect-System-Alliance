@@ -1,4 +1,4 @@
-﻿Imports Npgsql
+Imports Npgsql
 Imports System.Text.RegularExpressions
 
 Public Class Stock_Ordering
@@ -255,6 +255,8 @@ Public Class Stock_Ordering
     End Sub
 
     Private Sub btnSubmit_Click(sender As Object, e As EventArgs) Handles btnSubmit.Click
+        If Not dgvOrderList.EndEdit() OrElse Not Validate() Then Return
+
         If dgvOrderList.Rows.Count = 0 Then
             MessageBox.Show("No items added to order!", "Empty Order", MessageBoxButtons.OK, MessageBoxIcon.Warning)
             Return
@@ -265,10 +267,30 @@ Public Class Stock_Ordering
             Return
         End If
 
+        If MessageBox.Show(Me, "Submit this purchase order?",
+                           "Confirm Purchase Order", MessageBoxButtons.YesNo, MessageBoxIcon.Question,
+                           MessageBoxDefaultButton.Button2) <> DialogResult.Yes Then
+            Return
+        End If
+
         Using conn As NpgsqlConnection = DBConnection.CreateConnection()
             conn.Open()
             Using tran = conn.BeginTransaction()
                 Try
+                    Dim branchName As String
+                    Using cmdBranch As New NpgsqlCommand("
+                        SELECT branch FROM branches
+                        WHERE account_id = @ACCID AND branch_id = @BRANCHID
+                        FOR SHARE", conn, tran)
+                        cmdBranch.Parameters.AddValue("@ACCID", userAccountID)
+                        cmdBranch.Parameters.AddValue("@BRANCHID", userBranchID)
+                        branchName = Convert.ToString(cmdBranch.ExecuteScalar()).Trim()
+                    End Using
+
+                    If String.IsNullOrWhiteSpace(branchName) Then
+                        Throw New InvalidOperationException("Your assigned branch has no registered name. Contact support before submitting this order.")
+                    End If
+
                     For Each row As DataGridViewRow In dgvOrderList.Rows
                         Dim barcodeVal = If(row.Cells("colBarcode").Value IsNot Nothing, row.Cells("colBarcode").Value.ToString(), "")
                         Dim brandVal = If(row.Cells("colBrand").Value IsNot Nothing, row.Cells("colBrand").Value.ToString(), "")
@@ -301,12 +323,13 @@ Public Class Stock_Ordering
 
                     Dim cmdSummary As New NpgsqlCommand("
                         INSERT INTO sto_data 
-                        (PO_NUMBER, ACCOUNT_ID, BRANCH_ID, PREPARED_BY, REQUEST_DATE, STATUS, TRANSACTION_TYPE, TOTAL, VENDOR_CODE, VENDOR_NAME)
-                        VALUES (@PO, @ACCID, @BRANCHID, @PREPARED, NOW(), 'Pending', 'Purchase Order', @GRAND_TOTAL, @VENDOR_CODE, @VENDOR_NAME)", conn, tran)
+                        (PO_NUMBER, ACCOUNT_ID, BRANCH_ID, BRANCH, PREPARED_BY, REQUEST_DATE, STATUS, TRANSACTION_TYPE, TOTAL, VENDOR_CODE, VENDOR_NAME)
+                        VALUES (@PO, @ACCID, @BRANCHID, @BRANCH, @PREPARED, NOW(), 'Pending', 'Purchase Order', @GRAND_TOTAL, @VENDOR_CODE, @VENDOR_NAME)", conn, tran)
 
                     cmdSummary.Parameters.AddValue("@PO", lblPONumber.Text)
                     cmdSummary.Parameters.AddValue("@ACCID", userAccountID)
                     cmdSummary.Parameters.AddValue("@BRANCHID", userBranchID)
+                    cmdSummary.Parameters.AddValue("@BRANCH", branchName)
                     cmdSummary.Parameters.AddValue("@PREPARED", userName)
                     cmdSummary.Parameters.AddValue("@GRAND_TOTAL", totalAmount)
                     cmdSummary.Parameters.AddValue("@VENDOR_CODE", If(String.IsNullOrWhiteSpace(orderVendorCode), DBNull.Value, orderVendorCode))

@@ -95,12 +95,13 @@ Public Class Account_Recovery
                     FROM user_accounts
                     WHERE lower(trim(username)) = lower(@username)
                       AND lower(trim(email)) = lower(@email)
-                      AND upper(trim(user_type)) NOT IN ('ADMIN', 'BUSINESS ADMIN', 'VENDOR', 'VENDOR ACCOUNT', 'CASHIER', 'POS')
+                      AND upper(trim(user_type)) = ANY(@roles)
                     LIMIT 2"
 
                 Using lookup As New NpgsqlCommand(lookupSql, conn)
                     lookup.Parameters.AddWithValue("username", username)
                     lookup.Parameters.AddWithValue("email", email)
+                    lookup.Parameters.AddWithValue("roles", frmDashboard.SupportedBranchRoles())
                     Using reader = lookup.ExecuteReader()
                         If Not reader.Read() Then
                             lblRecoveryError.Text = "No account matches this username and email."
@@ -113,7 +114,7 @@ Public Class Account_Recovery
                         branchID = reader.GetValue(3)
 
                         If reader.Read() Then
-                            lblRecoveryError.Text = "More than one account matches. Contact your administrator."
+                            lblRecoveryError.Text = "More than one account matches. Contact support."
                             Return
                         End If
                     End Using
@@ -160,7 +161,7 @@ Public Class Account_Recovery
         End Try
 
         AuditLogger.LogAction("RECOVERY_SUBMIT", "Account Recovery", $"ID:{currentRecoveryID} | User:{matchedUsername}")
-        MessageBox.Show("Request submitted successfully!" & vbCrLf & "Waiting for admin approval.", "Sent", MessageBoxButtons.OK, MessageBoxIcon.Information)
+        MessageBox.Show("Request submitted successfully!" & vbCrLf & "Your request is pending review.", "Sent", MessageBoxButtons.OK, MessageBoxIcon.Information)
         Me.Close()
     End Sub
 

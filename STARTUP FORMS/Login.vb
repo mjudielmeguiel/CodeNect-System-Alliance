@@ -1,4 +1,4 @@
-Imports System.IO
+﻿Imports System.IO
 Imports System.Net.Sockets
 Imports System.Xml
 Imports Npgsql
@@ -8,23 +8,23 @@ Public Class Login
     Public Shared LoggedInBranchID As String = ""
     Public Shared LoggedInAccountID As String = ""
     Public Shared LoggedInUserID As String = ""
+    Private Shared Function VerifyBranchPassword(entered As String, stored As String) As Boolean
+        If stored Is Nothing OrElse Not stored.StartsWith("$2", StringComparison.Ordinal) Then Return stored = entered
+        Try
+            Return BCrypt.Net.BCrypt.Verify(entered, stored)
+        Catch ex As ArgumentException
+            Return False
+        Catch ex As BCrypt.Net.SaltParseException
+            Return False
+        End Try
+    End Function
+
     Public Shared LoggedInUsername As String = ""
     Public Shared LoggedInUserType As String = ""
 
     Const maxAttempts As Integer = 3
     Private Const PLACEHOLDER_USER As String = "Enter Username"
     Private Const PLACEHOLDER_PASS As String = "Enter Password"
-
-    Private Sub SetUserOfflineByUsername_User(targetUsername As String, conn As NpgsqlConnection)
-        Try
-            Using cmd1 As New NpgsqlCommand("UPDATE user_accounts SET status='OFFLINE' WHERE TRIM(username)=TRIM(@U) AND upper(trim(user_type)) NOT IN ('ADMIN', 'BUSINESS ADMIN', 'VENDOR', 'VENDOR ACCOUNT', 'CASHIER', 'POS')", conn)
-                cmd1.Parameters.AddValue("@U", targetUsername)
-                cmd1.ExecuteNonQuery()
-            End Using
-        Catch ex As Exception
-            AuditLogger.LogAction("STATUS_UPDATE", "Authentication", $"Auto-offline failed (User): {ex.Message}")
-        End Try
-    End Sub
 
     Private Sub txt_GotFocus(sender As Object, e As EventArgs) Handles txtUsername.GotFocus, txtPassword.GotFocus
         Dim txt As TextBox = CType(sender, TextBox)
@@ -88,16 +88,15 @@ Public Class Login
                 ' =====================================================
                 ' 🎯 BRANCH USER (user_accounts table)
                 ' =====================================================
-                SetUserOfflineByUsername_User(username, conn)
-
                 Dim qUser As String = "SELECT id, account_id, branch_id, user_type, status, username, password, login_attempts
                                       FROM user_accounts
                                       WHERE lower(trim(username)) = lower(trim(@u))
-                                        AND upper(trim(user_type)) NOT IN ('ADMIN', 'BUSINESS ADMIN', 'VENDOR', 'VENDOR ACCOUNT', 'CASHIER', 'POS')
+                                        AND upper(trim(user_type)) = ANY(@roles)
                                       LIMIT 1"
 
                 Using cmdUser As New NpgsqlCommand(qUser, conn)
                     cmdUser.Parameters.AddValue("@u", username)
+                    cmdUser.Parameters.AddWithValue("roles", frmDashboard.SupportedBranchRoles())
                     Using drUser = cmdUser.ExecuteReader()
                         If drUser.Read() Then
                             userFound = True
@@ -126,8 +125,12 @@ Public Class Login
                         Return
                     End If
 
-                    If pass = password Then
+                    If VerifyBranchPassword(password, pass) Then
 
+                        If frmDashboard.ResolveRole(roleOrType) = "Cashier" AndAlso (String.IsNullOrWhiteSpace(bid) OrElse String.IsNullOrWhiteSpace(aid)) Then
+                            lblError.Text = "A cashier account needs an assigned branch and account."
+                            Return
+                        End If
                         ' Update status & reset attempts
                         Using upd = New NpgsqlCommand("UPDATE user_accounts SET status='ONLINE', login_attempts=0 WHERE id=@id", conn)
                             upd.Parameters.AddValue("@id", uid)
@@ -149,8 +152,14 @@ Public Class Login
                         AuditLogger.LogAction("LOGIN_SUCCESS", "Authentication",
                             $"User [{uname}] | AccountID: [{aid}] | BranchID: [{bid}]")
 
-                        AddHandler frmDashboard.FormClosed, AddressOf BranchMenuClosed
-                        frmDashboard.Show()
+                        Dim landing As Form
+                        If frmDashboard.ResolveRole(roleOrType) = "Cashier" Then
+                            landing = frmPOS_System
+                        Else
+                            landing = frmDashboard
+                        End If
+                        AddHandler landing.FormClosed, AddressOf BranchMenuClosed
+                        landing.Show()
                         Me.Hide()
                         Return
                     Else

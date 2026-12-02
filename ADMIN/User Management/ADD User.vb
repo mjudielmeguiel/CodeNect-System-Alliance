@@ -7,7 +7,7 @@ Public Class Add_User
 
     Private Sub Add_User_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         cboUserType.Items.AddRange({
-            "Branch Administrator", "IT Support", "Branch Manager", "Supervisor",
+            "IT Support", "Branch Manager", "Supervisor",
             "Cashier", "Receiving Department Unit", "Inventory Clerk", "Sales Staff"
         })
         LoadBranches()

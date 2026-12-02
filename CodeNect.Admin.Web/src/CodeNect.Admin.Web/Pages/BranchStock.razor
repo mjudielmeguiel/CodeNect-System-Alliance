@@ -1,0 +1,133 @@
+@page "/branch-stock"
+@page "/branch-stock/out-of-stock"
+@using CodeNect.Admin.Web.Components
+@inject IAdminService AdminService
+@inject NavigationManager Navigation
+@inject ILogger<BranchStock> Logger
+
+<PageTitle>Branch Stock</PageTitle>
+<h1 class="admin-page-title d-print-none">@(_outOfStock ? "Out of Stock" : "Branch Stock")</h1>
+
+<MudCard Class="admin-panel admin-print-report" Elevation="0">
+    <MudCardContent>
+        <form @onsubmit="ApplyAsync" @onsubmit:preventDefault class="d-flex flex-wrap align-items-end gap-3 mb-3 d-print-none">
+            <label>Branch
+                <select class="form-select" @bind="_branch">
+                    <option value="">All branches</option>
+                    @foreach (var branch in _branches)
+                    {
+                        <option value="@branch.BranchId">@branch.BranchName</option>
+                    }
+                </select>
+            </label>
+            <label>Product
+                <input class="form-control" @bind="_search" placeholder="Product, barcode, or SKU" />
+            </label>
+            <label class="pb-2"><input type="checkbox" @bind="_outOfStock" /> Out of stock only</label>
+            <button class="btn btn-outline-secondary" disabled="@_busy">Apply filters</button>
+            <ReportDownloadButton Kind="stock" BranchId="@_appliedBranch" Search="@_appliedSearch"
+                                  OutOfStock="@_appliedOutOfStock" Disabled="@(_busy || _error is not null)" />
+            <ReportPrintButton Label="Print page" Disabled="@(_busy || _error is not null)" />
+        </form>
+
+        @if (_error is not null)
+        {
+            <MudAlert Severity="Severity.Error" Class="d-print-none">@_error</MudAlert>
+        }
+        <ReportPrintHeader Title="@(_appliedOutOfStock ? "Out of Stock" : "Branch Stock")" BranchId="@_appliedBranch"
+                           Branches="@_branches" PageNumber="@(_page + 1)">
+            @if (_appliedSearch.Length != 0)
+            {
+                <p class="mb-1">Product search: @_appliedSearch</p>
+            }
+        </ReportPrintHeader>
+        <MudTable Items="_rows" Loading="_busy" Dense="true" Hover="true" Striped="true">
+            <HeaderContent>
+                <MudTh>Branch</MudTh><MudTh>Product</MudTh><MudTh>Barcode</MudTh><MudTh>Category</MudTh>
+                <MudTh>Quantity</MudTh><MudTh>Availability</MudTh><MudTh>Price</MudTh>
+            </HeaderContent>
+            <RowTemplate>
+                <MudTd DataLabel="Branch">@context.Branch</MudTd>
+                <MudTd DataLabel="Product">@context.Description</MudTd>
+                <MudTd DataLabel="Barcode">@context.Barcode</MudTd>
+                <MudTd DataLabel="Category">@context.Category</MudTd>
+                <MudTd DataLabel="Quantity">@context.Quantity</MudTd>
+                <MudTd DataLabel="Availability">
+                    <MudChip Size="Size.Small" Color="@(context.Quantity > 0 ? Color.Success : Color.Error)">
+                        @(context.Quantity > 0 ? "Available" : "Out of stock")
+                    </MudChip>
+                </MudTd>
+                <MudTd DataLabel="Price">@(context.Price is decimal price ? $"₱{price:N2}" : "—")</MudTd>
+            </RowTemplate>
+            <NoRecordsContent>No matching branch stock records.</NoRecordsContent>
+        </MudTable>
+
+        <div class="d-flex align-items-center gap-2 mt-3 d-print-none">
+            <MudButton Disabled="@(_busy || _page == 0)" OnClick="@(() => LoadAsync(_page - 1))">Previous</MudButton>
+            <span>Page @(_page + 1)</span>
+            <MudButton Disabled="@(_busy || !_hasMore)" OnClick="@(() => LoadAsync(_page + 1))">Next</MudButton>
+        </div>
+    </MudCardContent>
+</MudCard>
+
+@code {
+    [Parameter, SupplyParameterFromQuery(Name = "branch")] public string? BranchFilter { get; set; }
+
+    private const int PageSize = 25;
+    private List<Branch> _branches = new();
+    private List<StockRow> _rows = new();
+    private string _branch = "";
+    private string _search = "";
+    private string _appliedBranch = "";
+    private string _appliedSearch = "";
+    private bool _outOfStock;
+    private bool _appliedOutOfStock;
+    private bool _busy;
+    private bool _hasMore;
+    private int _page;
+    private string? _error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try { _branches = await AdminService.GetBranchesAsync(); }
+        catch (Exception exception)
+        {
+            Logger.LogError(exception, "Could not load the branch filter.");
+            _error = "Branches couldn’t be loaded.";
+        }
+    }
+
+    protected override Task OnParametersSetAsync()
+    {
+        _branch = BranchFilter ?? "";
+        _outOfStock = Navigation.ToBaseRelativePath(Navigation.Uri).StartsWith("branch-stock/out-of-stock", StringComparison.Ordinal);
+        return ApplyAsync();
+    }
+
+    private Task ApplyAsync()
+    {
+        _appliedBranch = _branch;
+        _appliedSearch = _search.Trim();
+        _appliedOutOfStock = _outOfStock;
+        return LoadAsync(0);
+    }
+
+    private async Task LoadAsync(int page)
+    {
+        _busy = true;
+        _error = null;
+        try
+        {
+            var rows = await AdminService.GetBranchStockAsync(_appliedBranch, _appliedSearch, _appliedOutOfStock, page * PageSize, PageSize + 1);
+            _rows = rows.Take(PageSize).ToList();
+            _hasMore = rows.Count > PageSize;
+            _page = page;
+        }
+        catch (Exception exception)
+        {
+            Logger.LogError(exception, "Could not load branch stock.");
+            _error = "Branch stock couldn’t be loaded.";
+        }
+        finally { _busy = false; }
+    }
+}

@@ -68,7 +68,7 @@ Partial Class frmDashboard
         Me.Button10.Dock = System.Windows.Forms.DockStyle.Left
         Me.Button10.FlatAppearance.BorderSize = 0
         Me.Button10.FlatStyle = System.Windows.Forms.FlatStyle.Flat
-        Me.Button10.Font = New System.Drawing.Font("Microsoft Sans Serif", 8.25!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.Button10.Font = New System.Drawing.Font("Segoe UI", 8.25!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.Button10.ForeColor = System.Drawing.Color.DarkBlue
         Me.Button10.Image = CType(resources.GetObject("Button10.Image"), System.Drawing.Image)
         Me.Button10.Location = New System.Drawing.Point(0, 0)
@@ -82,7 +82,7 @@ Partial Class frmDashboard
         'lblrole
         '
         Me.lblrole.AutoSize = True
-        Me.lblrole.Font = New System.Drawing.Font("Microsoft YaHei UI", 20.25!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.lblrole.Font = New System.Drawing.Font("Segoe UI", 20.25!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.lblrole.ForeColor = System.Drawing.SystemColors.Control
         Me.lblrole.Location = New System.Drawing.Point(60, 6)
         Me.lblrole.Name = "lblrole"
@@ -132,7 +132,7 @@ Partial Class frmDashboard
         Me.Button9.Dock = System.Windows.Forms.DockStyle.Top
         Me.Button9.FlatAppearance.BorderSize = 0
         Me.Button9.FlatStyle = System.Windows.Forms.FlatStyle.Flat
-        Me.Button9.Font = New System.Drawing.Font("Microsoft YaHei UI Light", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.Button9.Font = New System.Drawing.Font("Segoe UI", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.Button9.ForeColor = System.Drawing.SystemColors.ControlText
         Me.Button9.Image = CType(resources.GetObject("Button9.Image"), System.Drawing.Image)
         Me.Button9.ImageAlign = System.Drawing.ContentAlignment.MiddleRight
@@ -150,7 +150,7 @@ Partial Class frmDashboard
         Me.btnRTV.Dock = System.Windows.Forms.DockStyle.Top
         Me.btnRTV.FlatAppearance.BorderSize = 0
         Me.btnRTV.FlatStyle = System.Windows.Forms.FlatStyle.Flat
-        Me.btnRTV.Font = New System.Drawing.Font("Microsoft YaHei UI Light", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.btnRTV.Font = New System.Drawing.Font("Segoe UI", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.btnRTV.ForeColor = System.Drawing.SystemColors.ControlText
         Me.btnRTV.Image = CType(resources.GetObject("btnRTV.Image"), System.Drawing.Image)
         Me.btnRTV.ImageAlign = System.Drawing.ContentAlignment.MiddleRight
@@ -169,7 +169,7 @@ Partial Class frmDashboard
         Me.Button2.Dock = System.Windows.Forms.DockStyle.Top
         Me.Button2.FlatAppearance.BorderSize = 0
         Me.Button2.FlatStyle = System.Windows.Forms.FlatStyle.Flat
-        Me.Button2.Font = New System.Drawing.Font("Microsoft YaHei UI Light", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.Button2.Font = New System.Drawing.Font("Segoe UI", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.Button2.ForeColor = System.Drawing.SystemColors.ControlText
         Me.Button2.Image = CType(resources.GetObject("Button2.Image"), System.Drawing.Image)
         Me.Button2.ImageAlign = System.Drawing.ContentAlignment.MiddleRight
@@ -188,7 +188,7 @@ Partial Class frmDashboard
         Me.btnPO.Dock = System.Windows.Forms.DockStyle.Top
         Me.btnPO.FlatAppearance.BorderSize = 0
         Me.btnPO.FlatStyle = System.Windows.Forms.FlatStyle.Flat
-        Me.btnPO.Font = New System.Drawing.Font("Microsoft YaHei UI Light", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.btnPO.Font = New System.Drawing.Font("Segoe UI", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.btnPO.ForeColor = System.Drawing.SystemColors.ControlText
         Me.btnPO.Image = CType(resources.GetObject("btnPO.Image"), System.Drawing.Image)
         Me.btnPO.ImageAlign = System.Drawing.ContentAlignment.MiddleRight
@@ -208,7 +208,7 @@ Partial Class frmDashboard
         Me.btnSTR.Dock = System.Windows.Forms.DockStyle.Top
         Me.btnSTR.FlatAppearance.BorderSize = 0
         Me.btnSTR.FlatStyle = System.Windows.Forms.FlatStyle.Flat
-        Me.btnSTR.Font = New System.Drawing.Font("Microsoft YaHei UI Light", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.btnSTR.Font = New System.Drawing.Font("Segoe UI", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.btnSTR.ForeColor = System.Drawing.SystemColors.ControlText
         Me.btnSTR.Image = CType(resources.GetObject("btnSTR.Image"), System.Drawing.Image)
         Me.btnSTR.ImageAlign = System.Drawing.ContentAlignment.MiddleRight
@@ -227,7 +227,7 @@ Partial Class frmDashboard
         Me.btnSOTEX_Expiry.Dock = System.Windows.Forms.DockStyle.Top
         Me.btnSOTEX_Expiry.FlatAppearance.BorderSize = 0
         Me.btnSOTEX_Expiry.FlatStyle = System.Windows.Forms.FlatStyle.Flat
-        Me.btnSOTEX_Expiry.Font = New System.Drawing.Font("Microsoft YaHei UI Light", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.btnSOTEX_Expiry.Font = New System.Drawing.Font("Segoe UI", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.btnSOTEX_Expiry.ForeColor = System.Drawing.SystemColors.ControlText
         Me.btnSOTEX_Expiry.Image = CType(resources.GetObject("btnSOTEX_Expiry.Image"), System.Drawing.Image)
         Me.btnSOTEX_Expiry.ImageAlign = System.Drawing.ContentAlignment.MiddleRight
@@ -235,7 +235,7 @@ Partial Class frmDashboard
         Me.btnSOTEX_Expiry.Name = "btnSOTEX_Expiry"
         Me.btnSOTEX_Expiry.Size = New System.Drawing.Size(332, 47)
         Me.btnSOTEX_Expiry.TabIndex = 326
-        Me.btnSOTEX_Expiry.Text = "Soon to Expiry"
+        Me.btnSOTEX_Expiry.Text = "Near Expiry"
         Me.btnSOTEX_Expiry.TextAlign = System.Drawing.ContentAlignment.MiddleLeft
         Me.btnSOTEX_Expiry.UseVisualStyleBackColor = False
         '
@@ -246,7 +246,7 @@ Partial Class frmDashboard
         Me.Button5.Dock = System.Windows.Forms.DockStyle.Top
         Me.Button5.FlatAppearance.BorderSize = 0
         Me.Button5.FlatStyle = System.Windows.Forms.FlatStyle.Flat
-        Me.Button5.Font = New System.Drawing.Font("Microsoft YaHei UI Light", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.Button5.Font = New System.Drawing.Font("Segoe UI", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.Button5.ForeColor = System.Drawing.SystemColors.ControlText
         Me.Button5.Image = CType(resources.GetObject("Button5.Image"), System.Drawing.Image)
         Me.Button5.ImageAlign = System.Drawing.ContentAlignment.MiddleRight
@@ -265,7 +265,7 @@ Partial Class frmDashboard
         Me.btnRTV_Reports.Dock = System.Windows.Forms.DockStyle.Top
         Me.btnRTV_Reports.FlatAppearance.BorderSize = 0
         Me.btnRTV_Reports.FlatStyle = System.Windows.Forms.FlatStyle.Flat
-        Me.btnRTV_Reports.Font = New System.Drawing.Font("Microsoft YaHei UI Light", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.btnRTV_Reports.Font = New System.Drawing.Font("Segoe UI", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.btnRTV_Reports.ForeColor = System.Drawing.SystemColors.ControlText
         Me.btnRTV_Reports.Image = CType(resources.GetObject("btnRTV_Reports.Image"), System.Drawing.Image)
         Me.btnRTV_Reports.ImageAlign = System.Drawing.ContentAlignment.MiddleRight
@@ -284,7 +284,7 @@ Partial Class frmDashboard
         Me.Button7.Dock = System.Windows.Forms.DockStyle.Top
         Me.Button7.FlatAppearance.BorderSize = 0
         Me.Button7.FlatStyle = System.Windows.Forms.FlatStyle.Flat
-        Me.Button7.Font = New System.Drawing.Font("Microsoft YaHei UI Light", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.Button7.Font = New System.Drawing.Font("Segoe UI", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.Button7.ForeColor = System.Drawing.SystemColors.ControlText
         Me.Button7.Image = CType(resources.GetObject("Button7.Image"), System.Drawing.Image)
         Me.Button7.ImageAlign = System.Drawing.ContentAlignment.MiddleRight
@@ -303,7 +303,7 @@ Partial Class frmDashboard
         Me.btnSTR_Reports.Dock = System.Windows.Forms.DockStyle.Top
         Me.btnSTR_Reports.FlatAppearance.BorderSize = 0
         Me.btnSTR_Reports.FlatStyle = System.Windows.Forms.FlatStyle.Flat
-        Me.btnSTR_Reports.Font = New System.Drawing.Font("Microsoft YaHei UI Light", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.btnSTR_Reports.Font = New System.Drawing.Font("Segoe UI", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.btnSTR_Reports.ForeColor = System.Drawing.SystemColors.ControlText
         Me.btnSTR_Reports.Image = CType(resources.GetObject("btnSTR_Reports.Image"), System.Drawing.Image)
         Me.btnSTR_Reports.ImageAlign = System.Drawing.ContentAlignment.MiddleRight
@@ -322,7 +322,7 @@ Partial Class frmDashboard
         Me.btnSOTEX_Reports.Dock = System.Windows.Forms.DockStyle.Top
         Me.btnSOTEX_Reports.FlatAppearance.BorderSize = 0
         Me.btnSOTEX_Reports.FlatStyle = System.Windows.Forms.FlatStyle.Flat
-        Me.btnSOTEX_Reports.Font = New System.Drawing.Font("Microsoft YaHei UI Light", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.btnSOTEX_Reports.Font = New System.Drawing.Font("Segoe UI", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.btnSOTEX_Reports.ForeColor = System.Drawing.SystemColors.ControlText
         Me.btnSOTEX_Reports.Image = CType(resources.GetObject("btnSOTEX_Reports.Image"), System.Drawing.Image)
         Me.btnSOTEX_Reports.ImageAlign = System.Drawing.ContentAlignment.MiddleRight
@@ -330,7 +330,7 @@ Partial Class frmDashboard
         Me.btnSOTEX_Reports.Name = "btnSOTEX_Reports"
         Me.btnSOTEX_Reports.Size = New System.Drawing.Size(332, 47)
         Me.btnSOTEX_Reports.TabIndex = 327
-        Me.btnSOTEX_Reports.Text = "Soon to Expiry Reports"
+        Me.btnSOTEX_Reports.Text = "Expired Products"
         Me.btnSOTEX_Reports.TextAlign = System.Drawing.ContentAlignment.MiddleLeft
         Me.btnSOTEX_Reports.UseVisualStyleBackColor = False
         '
@@ -341,7 +341,7 @@ Partial Class frmDashboard
         Me.Button3.Dock = System.Windows.Forms.DockStyle.Top
         Me.Button3.FlatAppearance.BorderSize = 0
         Me.Button3.FlatStyle = System.Windows.Forms.FlatStyle.Flat
-        Me.Button3.Font = New System.Drawing.Font("Microsoft YaHei UI Light", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.Button3.Font = New System.Drawing.Font("Segoe UI", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.Button3.ForeColor = System.Drawing.SystemColors.ControlText
         Me.Button3.Image = CType(resources.GetObject("Button3.Image"), System.Drawing.Image)
         Me.Button3.ImageAlign = System.Drawing.ContentAlignment.MiddleRight
@@ -360,7 +360,7 @@ Partial Class frmDashboard
         Me.Button4.Dock = System.Windows.Forms.DockStyle.Top
         Me.Button4.FlatAppearance.BorderSize = 0
         Me.Button4.FlatStyle = System.Windows.Forms.FlatStyle.Flat
-        Me.Button4.Font = New System.Drawing.Font("Microsoft YaHei UI Light", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.Button4.Font = New System.Drawing.Font("Segoe UI", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.Button4.ForeColor = System.Drawing.SystemColors.ControlText
         Me.Button4.Image = CType(resources.GetObject("Button4.Image"), System.Drawing.Image)
         Me.Button4.ImageAlign = System.Drawing.ContentAlignment.MiddleRight
@@ -379,7 +379,7 @@ Partial Class frmDashboard
         Me.btnPO_Reports.Dock = System.Windows.Forms.DockStyle.Top
         Me.btnPO_Reports.FlatAppearance.BorderSize = 0
         Me.btnPO_Reports.FlatStyle = System.Windows.Forms.FlatStyle.Flat
-        Me.btnPO_Reports.Font = New System.Drawing.Font("Microsoft YaHei UI Light", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.btnPO_Reports.Font = New System.Drawing.Font("Segoe UI", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.btnPO_Reports.ForeColor = System.Drawing.SystemColors.ControlText
         Me.btnPO_Reports.Image = CType(resources.GetObject("btnPO_Reports.Image"), System.Drawing.Image)
         Me.btnPO_Reports.ImageAlign = System.Drawing.ContentAlignment.MiddleRight
@@ -398,7 +398,7 @@ Partial Class frmDashboard
         Me.btnINV_Reports.Dock = System.Windows.Forms.DockStyle.Top
         Me.btnINV_Reports.FlatAppearance.BorderSize = 0
         Me.btnINV_Reports.FlatStyle = System.Windows.Forms.FlatStyle.Flat
-        Me.btnINV_Reports.Font = New System.Drawing.Font("Microsoft YaHei UI Light", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.btnINV_Reports.Font = New System.Drawing.Font("Segoe UI", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.btnINV_Reports.ForeColor = System.Drawing.SystemColors.ControlText
         Me.btnINV_Reports.Image = CType(resources.GetObject("btnINV_Reports.Image"), System.Drawing.Image)
         Me.btnINV_Reports.ImageAlign = System.Drawing.ContentAlignment.MiddleRight
@@ -431,6 +431,7 @@ Partial Class frmDashboard
         '
         'frmDashboard
         '
+        Me.Font = New System.Drawing.Font("Segoe UI", 9.0!)
         Me.AutoScaleDimensions = New System.Drawing.SizeF(6.0!, 13.0!)
         Me.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font
         Me.ClientSize = New System.Drawing.Size(1366, 768)

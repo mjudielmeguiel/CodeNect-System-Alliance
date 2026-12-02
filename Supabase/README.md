@@ -29,3 +29,9 @@ The database role is for trusted workstations. Its permissions allow the desktop
 - Legacy SQL Server and Access source files that are excluded from the Visual Studio project retain their original database code. They reference legacy objects absent from the dump.
 
 [Supabase connection guide](https://supabase.com/docs/guides/database/connecting-to-postgres) · [Supabase database TLS](https://supabase.com/docs/guides/platform/ssl-enforcement)
+
+## Saved Stock Out selections
+
+`stock_receive_rtv_links` keeps selected RTV quantities on the source PO after **Save Quantities**. Products already saved to a PO are hidden only in the Stock Receive RTV picker; the regular RTV report history stays visible. Linking a completed return does not deduct inventory again.
+
+The migration in `Supabase/migrations/*_persist_stock_receive_rtv_links.sql` adds this private table and grants the existing `codenect_winforms` desktop role access. It has already been applied to the connected project. The table is included in `schema.sql` for new installations.

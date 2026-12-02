@@ -169,7 +169,7 @@ Public Class Branch_Manage
 
             LoadBranches()
 
-            MessageBox.Show("✅ Naidagdag at NAI-SAVE na!" & vbCrLf & "Branch ID: " & newBranchID,
+            MessageBox.Show("✅ Added and SAVED!" & vbCrLf & "Branch ID: " & newBranchID,
                             "Success", MessageBoxButtons.OK, MessageBoxIcon.Information)
 
         Catch ex As Exception

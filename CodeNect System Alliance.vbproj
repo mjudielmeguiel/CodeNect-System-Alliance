@@ -332,6 +332,27 @@
     <Compile Include="Modules\AuditLogger.vb" />
     <Compile Include="Modules\DBConnection.vb" />
     <Compile Include="Modules\PostgresParameters.vb" />
+    <Compile Include="Dashboard Forms\frmBranchHome.Designer.vb">
+      <DependentUpon>frmBranchHome.vb</DependentUpon>
+    </Compile>
+    <Compile Include="Dashboard Forms\frmBranchHome.vb">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Modules\DockedFormNavigation.vb" />
+    <Compile Include="Modules\ReturnToVendorReports.vb" />
+    <Compile Include="Modules\StockReceiveReturnLinks.vb" />
+    <Compile Include="RTV\frmReturnToVendor.Designer.vb">
+      <DependentUpon>frmReturnToVendor.vb</DependentUpon>
+    </Compile>
+    <Compile Include="RTV\frmReturnToVendor.vb">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="RTV\frmRTVReports.Designer.vb">
+      <DependentUpon>frmRTVReports.vb</DependentUpon>
+    </Compile>
+    <Compile Include="RTV\frmRTVReports.vb">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Modules\CodeNectDataGridView.vb">
       <SubType>Component</SubType>
     </Compile>
@@ -351,6 +372,18 @@
       <DependentUpon>frmPcount.vb</DependentUpon>
     </Compile>
     <Compile Include="INV\frmPcount.vb">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="SOTEx\frmExpiryReports.Designer.vb">
+      <DependentUpon>frmExpiryReports.vb</DependentUpon>
+    </Compile>
+    <Compile Include="SOTEx\frmExpiryReports.vb">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="INV\frmOutOfStock.Designer.vb">
+      <DependentUpon>frmOutOfStock.vb</DependentUpon>
+    </Compile>
+    <Compile Include="INV\frmOutOfStock.vb">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="INV\frmPcount_Report.Designer.vb">
@@ -449,6 +482,15 @@
     </Compile>
   </ItemGroup>
   <ItemGroup>
+    <EmbeddedResource Include="Dashboard Forms\frmBranchHome.resx">
+      <DependentUpon>frmBranchHome.vb</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="SOTEx\frmExpiryReports.resx">
+      <DependentUpon>frmExpiryReports.vb</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="RTV\frmReturnToVendor.resx">
+      <DependentUpon>frmReturnToVendor.vb</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="STARTUP FORMS\Account_Recovery.resx">
       <DependentUpon>Account_Recovery.vb</DependentUpon>
     </EmbeddedResource>
@@ -570,6 +612,26 @@
     </COMReference>
   </ItemGroup>
   <ItemGroup />
+  <ItemGroup>
+    <Compile Include="CASHIER\frmPOS_System.vb"><SubType>Form</SubType></Compile>
+    <Compile Include="CASHIER\frmPOS_System.Designer.vb"><DependentUpon>frmPOS_System.vb</DependentUpon></Compile>
+    <EmbeddedResource Include="CASHIER\frmPOS_System.resx"><DependentUpon>frmPOS_System.vb</DependentUpon></EmbeddedResource>
+    <Compile Include="CASHIER\frmCash_Declaration.vb"><SubType>Form</SubType></Compile>
+    <Compile Include="CASHIER\frmCash_Declaration.Designer.vb"><DependentUpon>frmCash_Declaration.vb</DependentUpon></Compile>
+    <EmbeddedResource Include="CASHIER\frmCash_Declaration.resx"><DependentUpon>frmCash_Declaration.vb</DependentUpon></EmbeddedResource>
+    <Compile Include="CASHIER\frmHold_Transaction.vb"><SubType>Form</SubType></Compile>
+    <Compile Include="CASHIER\frmHold_Transaction.Designer.vb"><DependentUpon>frmHold_Transaction.vb</DependentUpon></Compile>
+    <EmbeddedResource Include="CASHIER\frmHold_Transaction.resx"><DependentUpon>frmHold_Transaction.vb</DependentUpon></EmbeddedResource>
+    <Compile Include="CASHIER\frmProductQTY.vb"><SubType>Form</SubType></Compile>
+    <Compile Include="CASHIER\frmProductQTY.Designer.vb"><DependentUpon>frmProductQTY.vb</DependentUpon></Compile>
+    <EmbeddedResource Include="CASHIER\frmProductQTY.resx"><DependentUpon>frmProductQTY.vb</DependentUpon></EmbeddedResource>
+    <Compile Include="CASHIER\frmOnlinePayment.vb"><SubType>Form</SubType></Compile>
+    <Compile Include="CASHIER\frmOnlinePayment.Designer.vb"><DependentUpon>frmOnlinePayment.vb</DependentUpon></Compile>
+    <EmbeddedResource Include="CASHIER\frmOnlinePayment.resx"><DependentUpon>frmOnlinePayment.vb</DependentUpon></EmbeddedResource>
+    <Compile Include="CASHIER\frmPWDDiscount.vb"><SubType>Form</SubType></Compile>
+    <Compile Include="CASHIER\frmPWDDiscount.Designer.vb"><DependentUpon>frmPWDDiscount.vb</DependentUpon></Compile>
+    <EmbeddedResource Include="CASHIER\frmPWDDiscount.resx"><DependentUpon>frmPWDDiscount.vb</DependentUpon></EmbeddedResource>
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.VisualBasic.targets" />
   <Import Project="packages\SkiaSharp.NativeAssets.macOS.4.151.0\build\net48\SkiaSharp.NativeAssets.macOS.targets" Condition="Exists('packages\SkiaSharp.NativeAssets.macOS.4.151.0\build\net48\SkiaSharp.NativeAssets.macOS.targets')" />
   <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">

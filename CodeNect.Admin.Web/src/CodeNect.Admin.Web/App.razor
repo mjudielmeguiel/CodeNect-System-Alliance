@@ -1,0 +1,39 @@
+@using MudBlazor
+
+<MudThemeProvider Theme="@PortalTheme" />
+<MudDialogProvider />
+<MudSnackbarProvider />
+
+<Router AppAssembly="@typeof(App).Assembly">
+    <Found Context="routeData">
+        <RouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)" />
+        <FocusOnNavigate RouteData="@routeData" Selector="h1" />
+    </Found>
+    <NotFound>
+        <PageTitle>Not found</PageTitle>
+        <LayoutView Layout="@typeof(MainLayout)">
+            <p role="alert">Sorry, there's nothing at this address.</p>
+        </LayoutView>
+    </NotFound>
+</Router>
+@code {
+    private static readonly MudTheme PortalTheme = new()
+    {
+        Palette = new Palette
+        {
+            Primary = "#8B0000",
+            Secondary = "#6F2525",
+            Background = "#F1F1F1",
+            AppbarBackground = "#8B0000",
+            AppbarText = "#FFFFFF",
+            DrawerBackground = "#EDEDED",
+            DrawerText = "#282828",
+            DrawerIcon = "#565050",
+            TextPrimary = "#242424"
+        },
+        Typography = new Typography
+        {
+            Default = new Default { FontFamily = new[] { "Segoe UI", "Roboto", "sans-serif" } }
+        }
+    };
+}

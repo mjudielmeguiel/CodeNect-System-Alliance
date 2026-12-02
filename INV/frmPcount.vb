@@ -20,6 +20,8 @@ Public Class frmPcount
     End Sub
 
     Private Sub SetupGridView()
+        dgvInventory.ReadOnly = False
+        dgvInventory.EditMode = DataGridViewEditMode.EditOnKeystrokeOrF2
         dgvInventory.AutoGenerateColumns = False
         dgvInventory.Columns.Clear()
 
@@ -32,6 +34,24 @@ Public Class frmPcount
         dgvInventory.Columns.Add(New DataGridViewTextBoxColumn() With {.Name = "Price", .HeaderText = "Unit Price", .Width = 90, .DefaultCellStyle = New DataGridViewCellStyle() With {.Format = "N2", .Alignment = DataGridViewContentAlignment.MiddleRight}})
         dgvInventory.Columns.Add(New DataGridViewTextBoxColumn() With {.Name = "Count", .HeaderText = "Counted Qty", .Width = 80, .DefaultCellStyle = New DataGridViewCellStyle() With {.Alignment = DataGridViewContentAlignment.MiddleCenter}})
         dgvInventory.Columns.Add(New DataGridViewTextBoxColumn() With {.Name = "SubTotal", .HeaderText = "Sub Total", .Width = 100, .DefaultCellStyle = New DataGridViewCellStyle() With {.Format = "N2", .Alignment = DataGridViewContentAlignment.MiddleRight}})
+        For Each column As DataGridViewColumn In dgvInventory.Columns
+            column.ReadOnly = column.Name <> "Count"
+        Next
+    End Sub
+
+    Private Sub ValidateCount(sender As Object, e As DataGridViewCellValidatingEventArgs) Handles dgvInventory.CellValidating
+        If e.RowIndex < 0 OrElse dgvInventory.Columns(e.ColumnIndex).Name <> "Count" OrElse Not dgvInventory.IsCurrentCellInEditMode Then Return
+        Dim quantity As Integer
+        e.Cancel = Not Integer.TryParse(Convert.ToString(e.FormattedValue), quantity) OrElse quantity < 0
+        dgvInventory.Rows(e.RowIndex).Cells(e.ColumnIndex).ErrorText = If(e.Cancel, "Enter a whole number of zero or more.", "")
+    End Sub
+
+    Private Sub UpdateCountTotals(sender As Object, e As DataGridViewCellEventArgs) Handles dgvInventory.CellEndEdit
+        If e.RowIndex < 0 OrElse dgvInventory.Columns(e.ColumnIndex).Name <> "Count" Then Return
+        Dim row = dgvInventory.Rows(e.RowIndex)
+        row.Cells("Count").ErrorText = ""
+        row.Cells("SubTotal").Value = Convert.ToInt32(row.Cells("Count").Value) * Convert.ToDecimal(row.Cells("Price").Value)
+        RecalculateTotals()
     End Sub
 
     Private Sub txtBarcode_KeyPress(sender As Object, e As KeyPressEventArgs) Handles txtBarcode.KeyPress
@@ -62,11 +82,11 @@ Public Class frmPcount
                 Using dr = cmd.ExecuteReader()
                     If dr.Read() Then
                         Dim barcode As String = dr("BARCODE").ToString().Trim()
-                        Dim price As Decimal = Convert.ToDecimal(dr("PRICE"))
+                        Dim price As Decimal = If(IsDBNull(dr("PRICE")), 0D, Convert.ToDecimal(dr("PRICE")))
                         Dim desc As String = dr("DESCRIPTIONS").ToString()
                         Dim sku As String = dr("SKU").ToString().Trim()
                         Dim unit As String = dr("UNIT").ToString()
-                        Dim currentStock As Integer = Convert.ToInt32(dr("AVAILABLE")) ' ✅ KASAMA NA ANG KASALUKUYANG STOCK
+                        Dim currentStock As Integer = If(IsDBNull(dr("AVAILABLE")), 0, Convert.ToInt32(dr("AVAILABLE"))) ' ✅ KASAMA NA ANG KASALUKUYANG STOCK
                         Dim found As Boolean = False
 
                         For Each row As DataGridViewRow In dgvInventory.Rows
@@ -88,8 +108,8 @@ Public Class frmPcount
                         RecalculateTotals()
                         AuditLogger.LogAction("SCAN", "Inventory Count", $"Added: {barcode} | {desc}")
                     Else
-                        MessageBox.Show($"Produkto HINDI nakita!{vbCrLf}{vbCrLf}Hinanap: [{searchValue}]{vbCrLf}ACCOUNT_ID: {userAccountID}{vbCrLf}BRANCH_ID: {userBranchID}",
-                                        "Hindi Nakita", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                        MessageBox.Show($"Product NOT found!{vbCrLf}{vbCrLf}Searched: [{searchValue}]{vbCrLf}ACCOUNT_ID: {userAccountID}{vbCrLf}BRANCH_ID: {userBranchID}",
+                                        "Not Found", MessageBoxButtons.OK, MessageBoxIcon.Warning)
                     End If
                 End Using
             End Using
@@ -110,8 +130,16 @@ Public Class frmPcount
     End Sub
 
     Private Sub btnSubmit_Click(sender As Object, e As EventArgs) Handles btnSubmit.Click
+        If Not dgvInventory.EndEdit() OrElse Not Validate() Then Return
+
         If dgvInventory.Rows.Count = 0 Then
-            MessageBox.Show("Wala pang produkto na inilagay.", "Walang Laman", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+            MessageBox.Show("No products entered yet.", "Empty", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+            Return
+        End If
+
+        If MessageBox.Show(Me, "Submit this inventory report and update the branch stock quantities?",
+                           "Confirm Inventory Report", MessageBoxButtons.YesNo, MessageBoxIcon.Question,
+                           MessageBoxDefaultButton.Button2) <> DialogResult.Yes Then
             Return
         End If
 
@@ -143,38 +171,50 @@ Public Class frmPcount
                             ' ITO ANG AWTOMATIKONG MAGBABAGO NG QUANTITY SA DATABASE
                             Dim cmdUpdStock As New NpgsqlCommand("
                                 UPDATE inventory_information
-                                SET available = @newqty
+                                SET available = @newqty, total = @newqty * coalesce(price, 0),
+                                    availability = CASE WHEN @newqty > 0 THEN 'Available' ELSE 'Out of Stock' END
                                 WHERE barcode = @barcode
                                 AND account_id = @accid
-                                AND branch_id = @brid", conn, trans)
+                                AND branch_id = @brid AND coalesce(available, 0) = @previous", conn, trans)
 
-                            cmdUpdStock.Parameters.AddValue("@newqty", row.Cells("Count").Value)
+                            Dim quantity = Convert.ToInt32(row.Cells("Count").Value)
+                            Dim previous = Convert.ToInt32(row.Cells("CurrentStock").Value)
+                            cmdUpdStock.Parameters.AddValue("@newqty", quantity)
+                            cmdUpdStock.Parameters.AddValue("@previous", previous)
                             cmdUpdStock.Parameters.AddValue("@barcode", row.Cells("Barcode").Value)
                             cmdUpdStock.Parameters.AddValue("@accid", userAccountID)
                             cmdUpdStock.Parameters.AddValue("@brid", userBranchID)
-                            cmdUpdStock.ExecuteNonQuery()
+                            If cmdUpdStock.ExecuteNonQuery() <> 1 Then
+                                Throw New InvalidOperationException($"Stock for {row.Cells("Barcode").Value} changed or is ambiguous. Reload the count before submitting.")
+                            End If
 
                             ' ✅ May UPDATED_DATE na, WALANG UPDATED_BY
                             Dim cmdLog As New NpgsqlCommand("
                                 INSERT INTO inv_information (
                                     transaction_id, account_id, branch_id,
-                                    barcode, quantity, previous_qty,
+                                    barcode, quantity, previous_qty, variance, sku, descriptions, unit, price, total,
                                     updated_date
                                 ) VALUES (
-                                    @tid, @accid, @brid, @barcode, @qty, @prevqty, NOW()
+                                    @tid, @accid, @brid, @barcode, @qty, @prevqty, @variance, @sku, @description, @unit, @price, @total, NOW()
                                 )", conn, trans)
 
                             cmdLog.Parameters.AddValue("@tid", currentTransID)
                             cmdLog.Parameters.AddValue("@accid", userAccountID)
                             cmdLog.Parameters.AddValue("@brid", userBranchID)
                             cmdLog.Parameters.AddValue("@barcode", row.Cells("Barcode").Value)
-                            cmdLog.Parameters.AddValue("@qty", row.Cells("Count").Value)
-                            cmdLog.Parameters.AddValue("@prevqty", DBNull.Value)
+                            cmdLog.Parameters.AddValue("@qty", quantity)
+                            cmdLog.Parameters.AddValue("@prevqty", previous)
+                            cmdLog.Parameters.AddValue("@variance", quantity - previous)
+                            cmdLog.Parameters.AddValue("@sku", row.Cells("SKU").Value)
+                            cmdLog.Parameters.AddValue("@description", row.Cells("Description").Value)
+                            cmdLog.Parameters.AddValue("@unit", row.Cells("Unit").Value)
+                            cmdLog.Parameters.AddValue("@price", row.Cells("Price").Value)
+                            cmdLog.Parameters.AddValue("@total", row.Cells("SubTotal").Value)
                             cmdLog.ExecuteNonQuery()
                         Next
 
                         trans.Commit()
-                        MessageBox.Show($"Nai-save na!{vbCrLf}Transaction ID: {currentTransID}{vbCrLf}{vbCrLf}✅ Awtomatikong na-update na ang Stock Quantity!", "Nai-save", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                        MessageBox.Show($"Saved!{vbCrLf}Transaction ID: {currentTransID}{vbCrLf}{vbCrLf}✅ Stock Quantity automatically updated!", "Saved", MessageBoxButtons.OK, MessageBoxIcon.Information)
                         AuditLogger.LogAction("SAVE", "Inventory Count", $"Saved batch {currentTransID} | Items: {totalItemCount} | Total: {totalAmount:N2}")
 
                         dgvInventory.Rows.Clear()
@@ -196,7 +236,25 @@ Public Class frmPcount
     End Sub
 
     Private Sub btnReports_Click(sender As Object, e As EventArgs) Handles btnReports.Click
-        MessageBox.Show("Reports module will open here.", "Reports", MessageBoxButtons.OK, MessageBoxIcon.Information)
+        Dim report As New frmPcount_Report With {.TopLevel = False, .FormBorderStyle = FormBorderStyle.None, .Dock = DockStyle.Fill}
+        Dim back As New Button With {
+            .Text = "Back to Count", .Size = New Size(134, 36),
+            .BackColor = Color.DarkRed, .ForeColor = Color.White, .FlatStyle = FlatStyle.Flat,
+            .UseVisualStyleBackColor = False
+        }
+        With report.Panel2
+            back.Location = New Point(.ClientSize.Width - back.Width - 12, (.ClientSize.Height - back.Height) \ 2)
+            back.Anchor = AnchorStyles.Top Or AnchorStyles.Right
+            .Controls.Add(back)
+        End With
+        AddHandler back.Click,
+            Sub()
+                report.Dispose()
+                dgvInventory.Focus()
+            End Sub
+        Controls.Add(report)
+        report.BringToFront()
+        report.Show()
     End Sub
 
 End Class

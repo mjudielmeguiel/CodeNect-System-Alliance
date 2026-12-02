@@ -28,7 +28,7 @@ Public Class Transfer_Reports
         dgvReports.Columns.Add("STR_NUMBER", "STR Number")
         dgvReports.Columns.Add("TOTAL_ITEMS", "Total Items")
         dgvReports.Columns.Add("TOTAL_AMOUNT", "Total Amount")
-        dgvReports.Columns.Add("PREPARED_BY", "Prepared By")
+        dgvReports.Columns.Add("PREPARED_BY", "Created By")
         dgvReports.Columns.Add("RECEIVED_BY", "Received By")
         dgvReports.Columns.Add("STATUS", "Status")
         dgvReports.Columns.Add("REMARKS", "Remarks")
@@ -42,147 +42,149 @@ Public Class Transfer_Reports
             col.ReadOnly = True
         Next
 
+        dgvReports.Columns("TRANSFER_DATE").DefaultCellStyle.Format = "yyyy-MM-dd HH:mm"
+        dgvReports.Columns("TOTAL_AMOUNT").DefaultCellStyle.Format = "N2"
+        fulfillButton.Location = New Point(btnHistory.Left - fulfillButton.Width - 8, btnHistory.Top)
+        Controls.Add(fulfillButton)
+        AddHandler fulfillButton.Click, AddressOf FulfillRequest
+        btnHistory.Text = "View Products"
         LoadReportData()
     End Sub
 
+    Private ReadOnly fulfillButton As New Button With {
+        .Text = "Fulfill Request", .BackColor = Color.DarkRed, .ForeColor = Color.White,
+        .FlatStyle = FlatStyle.Flat, .Size = New Size(134, 37),
+        .Anchor = AnchorStyles.Top Or AnchorStyles.Right
+    }
+
     Private Sub LoadReportData()
-        If dgvReports.Columns.Count = 0 Then Exit Sub
         dgvReports.Rows.Clear()
-
-        Using conn As NpgsqlConnection = DBConnection.CreateConnection()
-            conn.Open()
-
-            ' ✅ KUNG MAY BRANCH ID — KUNIN LANG YUNG IPINADALA SA IYO
-            Dim sql As String
-            If String.IsNullOrWhiteSpace(myBranchID) Then
-                sql = "
-                SELECT ACCOUNT_ID, APPROVED_BY, DR_NUMBER, FROM_BRANCH, FROM_BRANCH_ID, 
-                       TO_BRANCH, TO_BRANCH_ID, TRANSFER_DATE, STR_NUMBER, 
-                       TOTAL_ITEMS, TOTAL_AMOUNT, PREPARED_BY, RECEIVED_BY, 
-                       STATUS, REMARKS, ID
-                FROM transfer_data
-                ORDER BY TRANSFER_DATE DESC"
-            Else
-                sql = "
-                SELECT ACCOUNT_ID, APPROVED_BY, DR_NUMBER, FROM_BRANCH, FROM_BRANCH_ID, 
-                       TO_BRANCH, TO_BRANCH_ID, TRANSFER_DATE, STR_NUMBER, 
-                       TOTAL_ITEMS, TOTAL_AMOUNT, PREPARED_BY, RECEIVED_BY, 
-                       STATUS, REMARKS, ID
-                FROM transfer_data
-                WHERE TO_BRANCH_ID = @MyBranchID
-                ORDER BY TRANSFER_DATE DESC"
-            End If
-
-            Dim cmd As New NpgsqlCommand(sql, conn)
-
-            If Not String.IsNullOrWhiteSpace(myBranchID) Then
-                cmd.Parameters.AddValue("@MyBranchID", myBranchID.Trim())
-            End If
-
-            Using dr = cmd.ExecuteReader()
-                While dr.Read()
-                    ' ✅ GAMITIN ANG dr.Item("") — WALANG ERROR!
-                    Dim accountId As String = ""
-                    If Not dr.Item("ACCOUNT_ID") Is DBNull.Value Then
-                        accountId = dr.Item("ACCOUNT_ID").ToString()
-                    End If
-
-                    Dim approvedBy As String = ""
-                    If Not dr.Item("APPROVED_BY") Is DBNull.Value Then
-                        approvedBy = dr.Item("APPROVED_BY").ToString()
-                    End If
-
-                    Dim drNum As String = ""
-                    If Not dr.Item("DR_NUMBER") Is DBNull.Value Then
-                        drNum = dr.Item("DR_NUMBER").ToString()
-                    End If
-
-                    Dim fromBranch As String = ""
-                    If Not dr.Item("FROM_BRANCH") Is DBNull.Value Then
-                        fromBranch = dr.Item("FROM_BRANCH").ToString()
-                    End If
-
-                    Dim toBranch As String = ""
-                    If Not dr.Item("TO_BRANCH") Is DBNull.Value Then
-                        toBranch = dr.Item("TO_BRANCH").ToString()
-                    End If
-
-                    Dim strNum As String = ""
-                    If Not dr.Item("STR_NUMBER") Is DBNull.Value Then
-                        strNum = dr.Item("STR_NUMBER").ToString()
-                    End If
-
-                    Dim totalItems As String = ""
-                    If Not dr.Item("TOTAL_ITEMS") Is DBNull.Value Then
-                        totalItems = dr.Item("TOTAL_ITEMS").ToString()
-                    End If
-
-                    Dim preparedBy As String = ""
-                    If Not dr.Item("PREPARED_BY") Is DBNull.Value Then
-                        preparedBy = dr.Item("PREPARED_BY").ToString()
-                    End If
-
-                    Dim receivedBy As String = ""
-                    If Not dr.Item("RECEIVED_BY") Is DBNull.Value Then
-                        receivedBy = dr.Item("RECEIVED_BY").ToString()
-                    End If
-
-                    Dim status As String = ""
-                    If Not dr.Item("STATUS") Is DBNull.Value Then
-                        status = dr.Item("STATUS").ToString()
-                    End If
-
-                    Dim remarks As String = ""
-                    If Not dr.Item("REMARKS") Is DBNull.Value Then
-                        remarks = dr.Item("REMARKS").ToString()
-                    End If
-
-                    Dim idVal As String = dr.Item("ID").ToString()
-
-                    ' ✅ ILAGAY SA DATAGRID
-                    dgvReports.Rows.Add(
-        accountId,
-        approvedBy,
-        drNum,
-        fromBranch,
-        toBranch,
-        FormatDate(dr, "TRANSFER_DATE"),
-        strNum,
-        totalItems,
-        FormatAmount(dr, "TOTAL_AMOUNT"),
-        preparedBy,
-        receivedBy,
-        status,
-        remarks,
-        idVal
-    )
-                End While
+        Try
+            Using conn = DBConnection.CreateConnection()
+                conn.Open()
+                Using cmd As New NpgsqlCommand("
+                    SELECT account_id, approved_by, dr_number, from_branch, to_branch, transfer_date,
+                           str_number, total_items, total_amount, coalesce((SELECT nullif(trim(u.full_name), '') FROM user_accounts u WHERE u.account_id = trim(t.account_id) AND u.username = trim(t.prepared_by) ORDER BY (u.branch_id = trim(t.from_branch_id)) DESC NULLS LAST, u.id LIMIT 1), nullif(trim(t.prepared_by), ''), 'Unknown') AS prepared_by, received_by, status, remarks, id,
+                           from_branch_id
+                    FROM transfer_data t
+                    WHERE account_id = @account AND (from_branch_id = @branch OR to_branch_id = @branch)
+                    ORDER BY transfer_date DESC, str_number DESC", conn)
+                    cmd.Parameters.AddValue("account", DBConnection.CurrentUserAccountID.Trim())
+                    cmd.Parameters.AddValue("branch", CurrentBranch())
+                    Using reader = cmd.ExecuteReader()
+                        While reader.Read()
+                            Dim values(13) As Object
+                            For i = 0 To values.Length - 1
+                                values(i) = If(reader.IsDBNull(i), Nothing, reader.GetValue(i))
+                            Next
+                            Dim index = dgvReports.Rows.Add(values)
+                            dgvReports.Rows(index).Tag = Convert.ToString(reader("from_branch_id")).Trim()
+                        End While
+                    End Using
+                End Using
             End Using
-        End Using
+        Catch ex As Exception
+            dgvReports.Rows.Clear()
+            MessageBox.Show(Me, ex.Message, "Unable to load stock transfers", MessageBoxButtons.OK, MessageBoxIcon.Error)
+        End Try
+        UpdateFulfillButton()
     End Sub
 
-    ' ✅ AYUSIN ANG PETSA — GAMIT dr.Item() HINDI IsDBNull(STRING)
-    Private Function FormatDate(dr As NpgsqlDataReader, columnName As String) As String
-        If dr.Item(columnName) Is DBNull.Value Then
-            Return ""
-        End If
-        Try
-            Return Convert.ToDateTime(dr.Item(columnName)).ToString("yyyy-MM-dd HH:mm")
-        Catch
-            Return dr.Item(columnName).ToString()
-        End Try
+    Private Function CurrentBranch() As String
+        Return If(String.IsNullOrWhiteSpace(myBranchID), DBConnection.CurrentUserBranchID.Trim(), myBranchID.Trim())
     End Function
 
-    ' ✅ AYUSIN ANG HALAGA — GAMIT dr.Item() HINDI IsDBNull(STRING)
-    Private Function FormatAmount(dr As NpgsqlDataReader, columnName As String) As String
-        If dr.Item(columnName) Is DBNull.Value Then
-            Return ""
-        End If
-        Try
-            Return Convert.ToDecimal(dr.Item(columnName)).ToString("N2")
-        Catch
-            Return dr.Item(columnName).ToString()
-        End Try
-    End Function
+    Private Sub UpdateFulfillButton() Handles dgvReports.SelectionChanged
+        Dim row = dgvReports.CurrentRow
+        fulfillButton.Enabled = row IsNot Nothing AndAlso Convert.ToString(row.Tag) = DBConnection.CurrentUserBranchID.Trim() AndAlso
+                                Convert.ToString(row.Cells("STATUS").Value) = "REQUESTED"
+    End Sub
 
+    Private Sub FulfillRequest(sender As Object, e As EventArgs)
+        Dim row = dgvReports.CurrentRow
+        If row Is Nothing OrElse Not fulfillButton.Enabled Then Return
+        Dim number = Convert.ToString(row.Cells("STR_NUMBER").Value)
+        If MessageBox.Show(Me, $"Fulfill {number} and move stock to the destination branch?", "Fulfill Request",
+                           MessageBoxButtons.YesNo, MessageBoxIcon.Question) <> DialogResult.Yes Then Return
+        Try
+            Using conn = DBConnection.CreateConnection()
+                conn.Open()
+                Using tran = conn.BeginTransaction()
+                    frmStock_Transfer.LockTransfers(conn, tran)
+                    frmStock_Transfer.CompleteTransfer(conn, tran, DBConnection.CurrentUserAccountID.Trim(),
+                                                       DBConnection.CurrentUserBranchID.Trim(), number)
+                    tran.Commit()
+                End Using
+            End Using
+            MessageBox.Show(Me, "Transfer complete. Both inventories have been updated.")
+        Catch ex As Exception
+            MessageBox.Show(Me, ex.Message, "Unable to fulfill request", MessageBoxButtons.OK, MessageBoxIcon.Error)
+        End Try
+        LoadReportData()
+    End Sub
+
+    Private Sub ViewProducts(sender As Object, e As EventArgs) Handles btnHistory.Click
+        ShowTransferProducts(dgvReports.CurrentRow)
+    End Sub
+
+    Private Sub OpenProductsOnDoubleClick(sender As Object, e As DataGridViewCellEventArgs) Handles dgvReports.CellDoubleClick
+        If e.RowIndex < 0 OrElse e.ColumnIndex < 0 Then Return
+        ShowTransferProducts(dgvReports.Rows(e.RowIndex))
+    End Sub
+
+    Private Sub ShowTransferProducts(row As DataGridViewRow)
+        If row Is Nothing OrElse row.IsNewRow Then Return
+        Dim number = Convert.ToString(row.Cells("STR_NUMBER").Value)
+        If String.IsNullOrWhiteSpace(number) Then Return
+        Dim products As New DataTable()
+        Try
+            Using conn = DBConnection.CreateConnection()
+                conn.Open()
+                Using cmd As New NpgsqlCommand("
+                    SELECT trim(s.barcode) AS ""Barcode"", s.descriptions AS ""Product"", s.order_qty AS ""Quantity"",
+                           s.stock_out AS ""Stock Out"", s.stock_in AS ""Stock In"", s.total AS ""Amount""
+                    FROM stock_transfer s JOIN transfer_data t ON t.str_number = trim(s.str_number)
+                    WHERE t.str_number = @number AND t.account_id = @account
+                      AND (t.from_branch_id = @branch OR t.to_branch_id = @branch)
+                    ORDER BY s.id", conn)
+                    cmd.Parameters.AddValue("number", number)
+                    cmd.Parameters.AddValue("account", DBConnection.CurrentUserAccountID.Trim())
+                    cmd.Parameters.AddValue("branch", CurrentBranch())
+                    Using reader = cmd.ExecuteReader()
+                        products.Load(reader)
+                    End Using
+                End Using
+            End Using
+        Catch ex As Exception
+            MessageBox.Show(Me, ex.Message, "Unable to load transfer products", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            Return
+        End Try
+
+        Dim details As New Panel With {.Dock = DockStyle.Fill, .BackColor = SystemColors.Control, .Padding = New Padding(12)}
+        Dim header As New Panel With {.Dock = DockStyle.Top, .Height = 52}
+        Dim back As New Button With {
+            .Text = "Back to Reports", .Size = New Size(134, 36), .Location = New Point(0, 6),
+            .BackColor = Color.DarkRed, .ForeColor = Color.White, .FlatStyle = FlatStyle.Flat
+        }
+        Dim title As New Label With {
+            .Text = $"Products for {number}" & If(products.Rows.Count = 0, " (no products recorded)", ""),
+            .AutoSize = True, .Location = New Point(150, 15)
+        }
+        Dim grid As New CodeNectDataGridView With {
+            .Dock = DockStyle.Fill, .DataSource = products, .ReadOnly = True,
+            .AllowUserToAddRows = False, .AllowUserToDeleteRows = False,
+            .AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill
+        }
+        header.Controls.AddRange(New Control() {back, title})
+        details.Controls.Add(grid)
+        details.Controls.Add(header)
+        Controls.Add(details)
+        details.BringToFront()
+        AddHandler back.Click,
+            Sub(sender, args)
+                details.Dispose()
+                dgvReports.Focus()
+            End Sub
+        back.Focus()
+    End Sub
 End Class

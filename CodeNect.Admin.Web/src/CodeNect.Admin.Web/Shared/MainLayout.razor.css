@@ -1,0 +1,4 @@
+.admin-workspace {
+    min-width: 0;
+    padding: clamp(16px, 3vw, 32px);
+}

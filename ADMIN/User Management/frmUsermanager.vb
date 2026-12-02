@@ -26,7 +26,6 @@ Public Class frmUsermanager
     Private Sub SetupRoleFilter()
         cboRole.Items.Clear()
         cboRole.Items.Add("ALL")
-        cboRole.Items.Add("Branch Administrator")
         cboRole.Items.Add("IT Support")
         cboRole.Items.Add("Branch Manager")
         cboRole.Items.Add("Supervisor")

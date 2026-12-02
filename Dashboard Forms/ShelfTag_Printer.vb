@@ -372,14 +372,14 @@ Public Class ShelfTag_Printer
             Dim p As DataRow = tempPrintList.Rows(currentItemIndex)
 
             If Not isPromoSize Then
-                Dim fBrand As New Font("Arial", 10, FontStyle.Bold)
-                Dim fDesc As New Font("Arial", 8.5, FontStyle.Regular)
-                Dim fSize As New Font("Arial", 7, FontStyle.Regular)
-                Dim fPriceBig As New Font("Arial", 26, FontStyle.Bold)
-                Dim fCent As New Font("Arial", 11, FontStyle.Bold)
-                Dim fPc As New Font("Arial", 7, FontStyle.Regular)
-                Dim fBarcodeNum As New Font("Arial", 7, FontStyle.Regular)
-                Dim fSku As New Font("Arial", 6.5, FontStyle.Regular)
+                Dim fBrand As New Font("Segoe UI", 10, FontStyle.Bold)
+                Dim fDesc As New Font("Segoe UI", 8.5, FontStyle.Regular)
+                Dim fSize As New Font("Segoe UI", 7, FontStyle.Regular)
+                Dim fPriceBig As New Font("Segoe UI", 26, FontStyle.Bold)
+                Dim fCent As New Font("Segoe UI", 11, FontStyle.Bold)
+                Dim fPc As New Font("Segoe UI", 7, FontStyle.Regular)
+                Dim fBarcodeNum As New Font("Segoe UI", 7, FontStyle.Regular)
+                Dim fSku As New Font("Segoe UI", 6.5, FontStyle.Regular)
 
                 ' Tinanggal na ang image part
                 Dim skuText As String = p("SKU").ToString().Trim()
@@ -421,9 +421,9 @@ Public Class ShelfTag_Printer
                 If pureNumDisplay.Length = 12 Then pureNumDisplay &= CalculateCheckDigit(pureNumDisplay).ToString()
                 g.DrawString(pureNumDisplay, fBarcodeNum, Brushes.Black, presyoStartX, barcodeY + barcodeHeight + 0.5F)
             Else
-                Dim fBrandSmall As New Font("Arial", 7, FontStyle.Bold)
-                Dim fPriceSmall As New Font("Arial", 14, FontStyle.Bold)
-                Dim fPromoText As New Font("Arial", 6, FontStyle.Bold)
+                Dim fBrandSmall As New Font("Segoe UI", 7, FontStyle.Bold)
+                Dim fPriceSmall As New Font("Segoe UI", 14, FontStyle.Bold)
+                Dim fPromoText As New Font("Segoe UI", 6, FontStyle.Bold)
                 If selectedPrintType = "BUY1TAKE1" Then
                     g.FillRectangle(Brushes.Red, xStart, yStart, currentTagWidth, 3.5F)
                     g.DrawString("BUY 1 TAKE 1", fPromoText, Brushes.White, xStart + 1, yStart + 0.3F)
@@ -432,13 +432,13 @@ Public Class ShelfTag_Printer
                     g.DrawString(selectedPrintType, fPromoText, Brushes.White, xStart + 1, yStart + 0.3F)
                 End If
                 g.DrawString(p("BRAND").ToString().ToUpper(), fBrandSmall, Brushes.Black, xStart + safeMargin, yStart + 4, textFormat)
-                g.DrawString(p("DESCRIPTIONS").ToString().ToUpper(), New Font("Arial", 5.5F), Brushes.Black, New RectangleF(xStart + safeMargin, yStart + 7, currentTagWidth - 5, 5), textFormat)
+                g.DrawString(p("DESCRIPTIONS").ToString().ToUpper(), New Font("Segoe UI", 5.5F), Brushes.Black, New RectangleF(xStart + safeMargin, yStart + 7, currentTagWidth - 5, 5), textFormat)
                 Dim val As Decimal = CDec(p("PRICE"))
                 Dim whole As Integer = CInt(Math.Truncate(val))
                 Dim cent As Integer = CInt((val - whole) * 100)
                 Dim priceStr As String = "₱" & whole & "." & cent.ToString("00")
                 g.DrawString(priceStr, fPriceSmall, Brushes.Black, rightLimit, yStart + 3, alignRight)
-                g.DrawString("SKU: " & p("SKU").ToString(), New Font("Arial", 5), Brushes.Gray, xStart + safeMargin, yStart + 11)
+                g.DrawString("SKU: " & p("SKU").ToString(), New Font("Segoe UI", 5), Brushes.Gray, xStart + safeMargin, yStart + 11)
             End If
             printedThisPage += 1
             currentItemIndex += 1

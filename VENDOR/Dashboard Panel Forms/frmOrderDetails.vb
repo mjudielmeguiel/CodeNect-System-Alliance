@@ -61,7 +61,7 @@ Public Class frmOrderDetails
             Dim qty As Integer
 
             If Not Integer.TryParse(input, qty) OrElse qty < 0 Then
-                MessageBox.Show("Ilagay lang ang numero na 0 o mas mataas!", "Invalid Input", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                MessageBox.Show("Please enter a number of 0 or higher!", "Invalid Input", MessageBoxButtons.OK, MessageBoxIcon.Warning)
                 e.Cancel = True
                 Return
             End If
@@ -83,7 +83,7 @@ Public Class frmOrderDetails
                 CalculateGrandTotal()
 
             Catch ex As Exception
-                MessageBox.Show("Maling numero! Ilagay lamang ang dami.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
+                MessageBox.Show("Invalid number! Please enter the quantity only.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End Try
         End If
     End Sub
@@ -145,7 +145,7 @@ Public Class frmOrderDetails
 
     ' ✅ I-SAVE ANG MGA BINAGO — BAGONG DAMI AT BAGONG HALAGA
     Private Sub btnOrderPlaced_Click(sender As Object, e As EventArgs) Handles btnOrderPlaced.Click
-        If MessageBox.Show("I-saave ang binago at markahan as ORDER PLACED?",
+        If MessageBox.Show("Save changes and mark as ORDER PLACED?",
                            "Confirm", MessageBoxButtons.YesNo, MessageBoxIcon.Question) = DialogResult.No Then
             Return
         End If
@@ -190,7 +190,7 @@ Public Class frmOrderDetails
                 End Using
             End Using
 
-            MessageBox.Show($"✅ NA-SAVE! Kabuuang babayaran: {grandTotalAll:N2}", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information)
+            MessageBox.Show($"✅ SAVED! Total amount due: {grandTotalAll:N2}", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information)
             Me.Close()
 
         Catch ex As Exception

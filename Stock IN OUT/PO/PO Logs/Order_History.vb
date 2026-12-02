@@ -73,7 +73,7 @@ Public Class Order_History
 
                 Using dr = cmd.ExecuteReader()
                     If Not dr.HasRows Then
-                        MessageBox.Show("Walang nakitang RECEIVED o CANCELLED na transaction sa napiling petsa.", "No Data", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                        MessageBox.Show("No RECEIVED or CANCELLED transactions found on the selected date.", "No Data", MessageBoxButtons.OK, MessageBoxIcon.Information)
                         Return
                     End If
 
@@ -95,9 +95,6 @@ Public Class Order_History
                         ' ✅ Kulay ayon sa Status
                         Dim statusCell = dgvHistory.Rows(rowIndex).Cells("STATUS")
                         Select Case status
-                            Case "RECEIVED"
-                                statusCell.Style.BackColor = Color.Green
-                                statusCell.Style.ForeColor = Color.White
                             Case "CANCELLED"
                                 statusCell.Style.BackColor = Color.Red
                                 statusCell.Style.ForeColor = Color.White
@@ -124,7 +121,7 @@ Public Class Order_History
         Try
             Dim frmItems As New frmTransaction_Items()
             frmItems.SelectedPONumber = poNumber
-            frmItems.ShowDialog()
+            OpenDockedForm(Me, frmItems, "Back to History")
         Catch ex As Exception
             MessageBox.Show("Error opening items: " & ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
         End Try

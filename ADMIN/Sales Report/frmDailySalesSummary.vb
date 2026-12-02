@@ -122,7 +122,7 @@ Public Class frmDailySalesSummary
 
             Dim selectedDate As Date
             If Not Date.TryParse(row.Cells("transaction_date").Value?.ToString(), selectedDate) Then
-                MessageBox.Show("Hindi mabasa ang petsa.", "Notice", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                MessageBox.Show("Cannot read the date.", "Notice", MessageBoxButtons.OK, MessageBoxIcon.Warning)
                 Exit Sub
             End If
 
@@ -178,7 +178,7 @@ Public Class frmDailySalesSummary
             frmTrans.Show()
 
         Catch ex As Exception
-            MessageBox.Show($"Hindi mabuksan: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            MessageBox.Show($"Cannot open: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
             AuditLogger.LogAction("ERROR", "DailySalesSum", $"DoubleClick Error: {ex.Message} | {ex.StackTrace}")
         End Try
     End Sub

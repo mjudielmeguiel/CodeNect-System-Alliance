@@ -36,7 +36,7 @@ Partial Class Account_Recovery
         Me.txtConfirmPassword = New System.Windows.Forms.TextBox()
         Me.Panel1 = New System.Windows.Forms.Panel()
         Me.Label1 = New System.Windows.Forms.Label()
-        Me.adminpic = New System.Windows.Forms.PictureBox()
+        Me.recoveryLogo = New System.Windows.Forms.PictureBox()
         Me.btnCancel = New System.Windows.Forms.Button()
         Me.btnSave = New System.Windows.Forms.Button()
         Me.cboReason = New System.Windows.Forms.ComboBox()
@@ -46,7 +46,7 @@ Partial Class Account_Recovery
         Label3 = New System.Windows.Forms.Label()
         Label2 = New System.Windows.Forms.Label()
         Me.Panel1.SuspendLayout()
-        CType(Me.adminpic, System.ComponentModel.ISupportInitialize).BeginInit()
+        CType(Me.recoveryLogo, System.ComponentModel.ISupportInitialize).BeginInit()
         Me.SuspendLayout()
         '
         'REASONLabel
@@ -160,7 +160,7 @@ Partial Class Account_Recovery
         '
         Me.Panel1.BackColor = System.Drawing.Color.DarkRed
         Me.Panel1.Controls.Add(Me.Label1)
-        Me.Panel1.Controls.Add(Me.adminpic)
+        Me.Panel1.Controls.Add(Me.recoveryLogo)
         Me.Panel1.Dock = System.Windows.Forms.DockStyle.Top
         Me.Panel1.Location = New System.Drawing.Point(0, 0)
         Me.Panel1.Name = "Panel1"
@@ -170,7 +170,7 @@ Partial Class Account_Recovery
         'Label1
         '
         Me.Label1.AutoSize = True
-        Me.Label1.Font = New System.Drawing.Font("Microsoft YaHei UI Light", 15.75!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.Label1.Font = New System.Drawing.Font("Segoe UI", 15.75!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.Label1.ForeColor = System.Drawing.SystemColors.Control
         Me.Label1.Location = New System.Drawing.Point(89, 14)
         Me.Label1.Name = "Label1"
@@ -178,16 +178,16 @@ Partial Class Account_Recovery
         Me.Label1.TabIndex = 0
         Me.Label1.Text = "Recover Account"
         '
-        'adminpic
+        'recoveryLogo
         '
-        Me.adminpic.Dock = System.Windows.Forms.DockStyle.Left
-        Me.adminpic.Image = CType(resources.GetObject("adminpic.Image"), System.Drawing.Image)
-        Me.adminpic.Location = New System.Drawing.Point(0, 0)
-        Me.adminpic.Name = "adminpic"
-        Me.adminpic.Size = New System.Drawing.Size(73, 54)
-        Me.adminpic.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom
-        Me.adminpic.TabIndex = 6
-        Me.adminpic.TabStop = False
+        Me.recoveryLogo.Dock = System.Windows.Forms.DockStyle.Left
+        Me.recoveryLogo.Image = CType(resources.GetObject("recoveryLogo.Image"), System.Drawing.Image)
+        Me.recoveryLogo.Location = New System.Drawing.Point(0, 0)
+        Me.recoveryLogo.Name = "recoveryLogo"
+        Me.recoveryLogo.Size = New System.Drawing.Size(73, 54)
+        Me.recoveryLogo.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom
+        Me.recoveryLogo.TabIndex = 6
+        Me.recoveryLogo.TabStop = False
         '
         'btnCancel
         '
@@ -195,7 +195,7 @@ Partial Class Account_Recovery
         Me.btnCancel.BackColor = System.Drawing.SystemColors.ControlLight
         Me.btnCancel.BackgroundImageLayout = System.Windows.Forms.ImageLayout.None
         Me.btnCancel.FlatStyle = System.Windows.Forms.FlatStyle.Flat
-        Me.btnCancel.Font = New System.Drawing.Font("Microsoft YaHei UI", 9.75!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.btnCancel.Font = New System.Drawing.Font("Segoe UI", 9.75!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.btnCancel.ForeColor = System.Drawing.Color.Maroon
         Me.btnCancel.Location = New System.Drawing.Point(77, 481)
         Me.btnCancel.Name = "btnCancel"
@@ -212,7 +212,7 @@ Partial Class Account_Recovery
         Me.btnSave.BackgroundImageLayout = System.Windows.Forms.ImageLayout.None
         Me.btnSave.FlatAppearance.BorderSize = 0
         Me.btnSave.FlatStyle = System.Windows.Forms.FlatStyle.Flat
-        Me.btnSave.Font = New System.Drawing.Font("Microsoft YaHei UI", 9.75!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.btnSave.Font = New System.Drawing.Font("Segoe UI", 9.75!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.btnSave.ForeColor = System.Drawing.SystemColors.ButtonHighlight
         Me.btnSave.ImageAlign = System.Drawing.ContentAlignment.MiddleRight
         Me.btnSave.Location = New System.Drawing.Point(217, 481)
@@ -236,6 +236,7 @@ Partial Class Account_Recovery
         '
         'Account_Recovery
         '
+        Me.Font = New System.Drawing.Font("Segoe UI", 9.0!)
         Me.AutoScaleDimensions = New System.Drawing.SizeF(6.0!, 13.0!)
         Me.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font
         Me.ClientSize = New System.Drawing.Size(363, 530)
@@ -261,7 +262,7 @@ Partial Class Account_Recovery
         Me.Text = "Account_Recovery"
         Me.Panel1.ResumeLayout(False)
         Me.Panel1.PerformLayout()
-        CType(Me.adminpic, System.ComponentModel.ISupportInitialize).EndInit()
+        CType(Me.recoveryLogo, System.ComponentModel.ISupportInitialize).EndInit()
         Me.ResumeLayout(False)
         Me.PerformLayout()
 
@@ -274,7 +275,7 @@ Partial Class Account_Recovery
     Friend WithEvents lblPasswordverification As Label
     Friend WithEvents Panel1 As Panel
     Friend WithEvents Label1 As Label
-    Friend WithEvents adminpic As PictureBox
+    Friend WithEvents recoveryLogo As PictureBox
     Friend WithEvents btnCancel As Button
     Friend WithEvents btnSave As Button
     Friend WithEvents cboReason As ComboBox

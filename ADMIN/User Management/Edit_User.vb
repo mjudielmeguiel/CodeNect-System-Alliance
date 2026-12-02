@@ -19,7 +19,7 @@ Public Class Edit_User
             isEditingAdmin = userInfo.USER_TYPE?.ToString().Equals("BUSINESS ADMIN", StringComparison.OrdinalIgnoreCase)
             cbousertype.Items.Clear()
             cbousertype.Items.AddRange({
-                "Branch Administrator", "IT Support", "Branch Manager", "Supervisor",
+                "IT Support", "Branch Manager", "Supervisor",
                 "Cashier", "Receiving Department Unit", "Inventory Clerk", "Sales Staff"
             })
             If Not String.IsNullOrWhiteSpace(userInfo.USER_TYPE?.ToString()) Then

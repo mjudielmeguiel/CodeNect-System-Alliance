@@ -42,7 +42,7 @@ Public Class ADD_Description
             Dim BranchNameFromDashboard As String = DashBoard.ToolStripStatusLabel4.Text.Trim()
 
             If String.IsNullOrEmpty(BranchNameFromDashboard) Then
-                MessageBox.Show("❌ Walang nakuhang pangalan ng Branch mula sa Dashboard.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
+                MessageBox.Show("❌ No Branch name retrieved from the Dashboard.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
                 Return
             End If
 
@@ -67,21 +67,21 @@ Public Class ADD_Description
                         Current_AccountID = dr("ACCOUNT_ID").ToString().Trim()
                         Current_BranchID = dr("BRANCH_ID").ToString().Trim()
 
-                        MessageBox.Show($"✅ Matagumpay na nakuha ang mga ID!{Environment.NewLine}" &
-                                        $"Pangalan ng Branch: {BranchNameFromDashboard}{Environment.NewLine}" &
+                        MessageBox.Show($"✅ Successfully retrieved the IDs!{Environment.NewLine}" &
+                                        $"Branch Name: {BranchNameFromDashboard}{Environment.NewLine}" &
                                         $"Account ID: {Current_AccountID}{Environment.NewLine}" &
-                                        $"Branch ID: {Current_BranchID}", "Tagumpay", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                                        $"Branch ID: {Current_BranchID}", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information)
                     Else
-                        MessageBox.Show($"⚠️ Hindi makita ang impormasyon para sa Branch: [{BranchNameFromDashboard}]{Environment.NewLine}" &
-                                        "Tingnan kung pareho ang baybay nito sa table na User_Accounts.",
-                                        "Walang Natagpuan", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                        MessageBox.Show($"⚠️ Cannot find information for Branch: [{BranchNameFromDashboard}]{Environment.NewLine}" &
+                                        "Check if it is spelled the same in the User_Accounts table.",
+                                        "Not Found", MessageBoxButtons.OK, MessageBoxIcon.Warning)
                     End If
                     dr.Close()
                 End Using
             End Using
 
         Catch ex As Exception
-            MessageBox.Show("❌ Error habang kinukuha ang ID:" & vbCrLf & ex.Message, "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            MessageBox.Show("❌ Error while retrieving the ID:" & vbCrLf & ex.Message, "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
         End Try
     End Sub
 
@@ -90,14 +90,14 @@ Public Class ADD_Description
     '=====================================================
     Private Sub picProduct_DoubleClick(sender As Object, e As EventArgs) Handles picProduct.DoubleClick
         Using ofd As New OpenFileDialog()
-            ofd.Title = "Pumili ng Litrato ng Produkto"
-            ofd.Filter = "Mga Larawan|*.jpg;*.jpeg;*.png;*.bmp;*.gif"
+            ofd.Title = "Select Product Image"
+            ofd.Filter = "Images|*.jpg;*.jpeg;*.png;*.bmp;*.gif"
             ofd.RestoreDirectory = True
             If ofd.ShowDialog() = DialogResult.OK Then
                 Try
                     picProduct.Image = Image.FromFile(ofd.FileName)
                 Catch ex As Exception
-                    MessageBox.Show("Hindi mabuksan ang litrato: " & ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
+                    MessageBox.Show("Cannot open the image: " & ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
                 End Try
             End If
         End Using
@@ -198,7 +198,7 @@ Public Class ADD_Description
                 End Using
             End Using
         Catch ex As Exception
-            MessageBox.Show("Info mula sa vendor: " & ex.Message, "Paalala", MessageBoxButtons.OK, MessageBoxIcon.Information)
+            MessageBox.Show("Info from vendor: " & ex.Message, "Notice", MessageBoxButtons.OK, MessageBoxIcon.Information)
         End Try
     End Sub
 
@@ -287,14 +287,14 @@ Public Class ADD_Description
     '=====================================================
     Private Sub btnSaveProduct_Click(sender As Object, e As EventArgs) Handles btnSaveProduct.Click
         If String.IsNullOrEmpty(Current_AccountID) Or String.IsNullOrEmpty(Current_BranchID) Then
-            MessageBox.Show("❌ Walang nakuhang Account o Branch ID. Hindi makakapag-save.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            MessageBox.Show("❌ No Account or Branch ID retrieved. Cannot save.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
             Return
         End If
 
         ' MGA PAGTITIGIL SA KINAKAILANGANG IMPORMASYON
-        If String.IsNullOrWhiteSpace(txtBarcode.Text) Then MessageBox.Show("Ilagay ang Barcode.", "Kailangan", MessageBoxButtons.OK, MessageBoxIcon.Warning) : txtBarcode.Focus() : Return
-        If String.IsNullOrWhiteSpace(txtDescription.Text) Then MessageBox.Show("Ilagay ang Deskripsyon.", "Kailangan", MessageBoxButtons.OK, MessageBoxIcon.Warning) : Return
-        If String.IsNullOrWhiteSpace(txtStockAvailable.Text) OrElse Not Integer.TryParse(txtStockAvailable.Text.Trim(), Nothing) Then MessageBox.Show("Ilagay ang dami ng Stock.", "Kailangan", MessageBoxButtons.OK, MessageBoxIcon.Warning) : txtStockAvailable.Focus() : Return
+        If String.IsNullOrWhiteSpace(txtBarcode.Text) Then MessageBox.Show("Please enter the Barcode.", "Required", MessageBoxButtons.OK, MessageBoxIcon.Warning) : txtBarcode.Focus() : Return
+        If String.IsNullOrWhiteSpace(txtDescription.Text) Then MessageBox.Show("Please enter the Description.", "Required", MessageBoxButtons.OK, MessageBoxIcon.Warning) : Return
+        If String.IsNullOrWhiteSpace(txtStockAvailable.Text) OrElse Not Integer.TryParse(txtStockAvailable.Text.Trim(), Nothing) Then MessageBox.Show("Please enter the Stock quantity.", "Required", MessageBoxButtons.OK, MessageBoxIcon.Warning) : txtStockAvailable.Focus() : Return
 
         ' ✅ TINGNAN KUNG MAY EXISTING NA PRODUKTO
         Try
@@ -318,16 +318,16 @@ Public Class ADD_Description
 
                     ' ❌ ERROR MESSAGE KAPAG MAY KAPAREHO NA
                     If existingCount > 0 Then
-                        MessageBox.Show("⚠️ MAYROON NANG KAPAREHONG PRODUKTO SA DATABASE!" & Environment.NewLine &
-                                        "Ang Barcode o SKU na iyong inilagay ay nakarehistro na para sa Branch at Account na ito." & Environment.NewLine &
-                                        "Hindi maaaring magkaroon ng dalawang magkatulad na talaan.",
-                                        "Paalala: Mayroon na", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                        MessageBox.Show("⚠️ A DUPLICATE PRODUCT ALREADY EXISTS IN THE DATABASE!" & Environment.NewLine &
+                                        "The Barcode or SKU you entered is already registered for this Branch and Account." & Environment.NewLine &
+                                        "Cannot have two identical records.",
+                                        "Notice: Already exists", MessageBoxButtons.OK, MessageBoxIcon.Warning)
                         Return ' Ihinto ang pag-save
                     End If
                 End Using
             End Using
         Catch ex As Exception
-            MessageBox.Show("❌ Error habang tinitingnan kung may kapareho: " & ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            MessageBox.Show("❌ Error while checking for duplicates: " & ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
             Return
         End Try
         ' ==================================================
@@ -335,7 +335,7 @@ Public Class ADD_Description
         ' ==================================================
 
 
-        Dim confirm = MessageBox.Show($"I-save ang produkto?{Environment.NewLine}Account ID: {Current_AccountID}{Environment.NewLine}Branch ID: {Current_BranchID}{Environment.NewLine}SKU: {txtSKU.Text}", "Kumpirmahin", MessageBoxButtons.YesNo, MessageBoxIcon.Question)
+        Dim confirm = MessageBox.Show($"Save the product?{Environment.NewLine}Account ID: {Current_AccountID}{Environment.NewLine}Branch ID: {Current_BranchID}{Environment.NewLine}SKU: {txtSKU.Text}", "Confirm", MessageBoxButtons.YesNo, MessageBoxIcon.Question)
             If confirm <> DialogResult.Yes Then Return
 
             Try
@@ -369,12 +369,12 @@ Public Class ADD_Description
                         cmd.ExecuteNonQuery()
                     End Using
                 End Using
-                MessageBox.Show($"✅ Na-save nang matagumpay!{Environment.NewLine}Account ID: {Current_AccountID}{Environment.NewLine}Branch ID: {Current_BranchID}", "Tagumpay", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                MessageBox.Show($"✅ Saved successfully!{Environment.NewLine}Account ID: {Current_AccountID}{Environment.NewLine}Branch ID: {Current_BranchID}", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information)
                 ClearAll()
                 txtBarcode.Clear()
                 txtBarcode.Focus()
             Catch ex As Exception
-                MessageBox.Show("❌ Hindi na-save: " & ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
+                MessageBox.Show("❌ Not saved: " & ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End Try
 End Sub
 

@@ -1,0 +1,435 @@
+@import url('open-iconic/font/css/open-iconic-bootstrap.min.css');
+
+html, body {
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+}
+
+h1:focus {
+    outline: none;
+}
+
+a, .btn-link {
+    color: #0071c1;
+}
+
+.btn-primary {
+    color: #fff;
+    background-color: #1b6ec2;
+    border-color: #1861ac;
+}
+
+.content {
+    padding-top: 1.1rem;
+}
+
+.valid.modified:not([type=checkbox]) {
+    outline: 1px solid #26b050;
+}
+
+.invalid {
+    outline: 1px solid red;
+}
+
+.validation-message {
+    color: red;
+}
+
+#blazor-error-ui {
+    background: lightyellow;
+    bottom: 0;
+    box-shadow: 0 -1px 2px rgba(0, 0, 0, 0.2);
+    display: none;
+    left: 0;
+    padding: 0.6rem 1.25rem 0.7rem 1.25rem;
+    position: fixed;
+    width: 100%;
+    z-index: 1000;
+}
+
+    #blazor-error-ui .dismiss {
+        cursor: pointer;
+        position: absolute;
+        right: 0.75rem;
+        top: 0.5rem;
+    }
+
+.blazor-error-boundary {
+    background: url(data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNTYiIGhlaWdodD0iNDkiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIG92ZXJmbG93PSJoaWRkZW4iPjxkZWZzPjxjbGlwUGF0aCBpZD0iY2xpcDAiPjxyZWN0IHg9IjIzNSIgeT0iNTEiIHdpZHRoPSI1NiIgaGVpZ2h0PSI0OSIvPjwvY2xpcFBhdGg+PC9kZWZzPjxnIGNsaXAtcGF0aD0idXJsKCNjbGlwMCkiIHRyYW5zZm9ybT0idHJhbnNsYXRlKC0yMzUgLTUxKSI+PHBhdGggZD0iTTI2My41MDYgNTFDMjY0LjcxNyA1MSAyNjUuODEzIDUxLjQ4MzcgMjY2LjYwNiA1Mi4yNjU4TDI2Ny4wNTIgNTIuNzk4NyAyNjcuNTM5IDUzLjYyODMgMjkwLjE4NSA5Mi4xODMxIDI5MC41NDUgOTIuNzk1IDI5MC42NTYgOTIuOTk2QzI5MC44NzcgOTMuNTEzIDI5MSA5NC4wODE1IDI5MSA5NC42NzgyIDI5MSA5Ny4wNjUxIDI4OS4wMzggOTkgMjg2LjYxNyA5OUwyNDAuMzgzIDk5QzIzNy45NjMgOTkgMjM2IDk3LjA2NTEgMjM2IDk0LjY3ODIgMjM2IDk0LjM3OTkgMjM2LjAzMSA5NC4wODg2IDIzNi4wODkgOTMuODA3MkwyMzYuMzM4IDkzLjAxNjIgMjM2Ljg1OCA5Mi4xMzE0IDI1OS40NzMgNTMuNjI5NCAyNTkuOTYxIDUyLjc5ODUgMjYwLjQwNyA1Mi4yNjU4QzI2MS4yIDUxLjQ4MzcgMjYyLjI5NiA1MSAyNjMuNTA2IDUxWk0yNjMuNTg2IDY2LjAxODNDMjYwLjczNyA2Ni4wMTgzIDI1OS4zMTMgNjcuMTI0NSAyNTkuMzEzIDY5LjMzNyAyNTkuMzEzIDY5LjYxMDIgMjU5LjMzMiA2OS44NjA4IDI1OS4zNzEgNzAuMDg4N0wyNjEuNzk1IDg0LjAxNjEgMjY1LjM4IDg0LjAxNjEgMjY3LjgyMSA2OS43NDc1QzI2Ny44NiA2OS43MzA5IDI2Ny44NzkgNjkuNTg3NyAyNjcuODc5IDY5LjMxNzkgMjY3Ljg3OSA2Ny4xMTgyIDI2Ni40NDggNjYuMDE4MyAyNjMuNTg2IDY2LjAxODNaTTI2My41NzYgODYuMDU0N0MyNjEuMDQ5IDg2LjA1NDcgMjU5Ljc4NiA4Ny4zMDA1IDI1OS43ODYgODkuNzkyMSAyNTkuNzg2IDkyLjI4MzcgMjYxLjA0OSA5My41Mjk1IDI2My41NzYgOTMuNTI5NSAyNjYuMTE2IDkzLjUyOTUgMjY3LjM4NyA5Mi4yODM3IDI2Ny4zODcgODkuNzkyMSAyNjcuMzg3IDg3LjMwMDUgMjY2LjExNiA4Ni4wNTQ3IDI2My41NzYgODYuMDU0N1oiIGZpbGw9IiNGRkU1MDAiIGZpbGwtcnVsZT0iZXZlbm9kZCIvPjwvZz48L3N2Zz4=) no-repeat 1rem/1.8rem, #b32121;
+    padding: 1rem 1rem 1rem 3.7rem;
+    color: white;
+}
+
+    .blazor-error-boundary::after {
+        content: "An error has occurred."
+    }
+
+.admin-login {
+    display: grid;
+    min-height: 100vh;
+    min-height: 100svh;
+    place-items: center;
+    padding: 24px;
+    background: #f0f0f0;
+}
+
+.admin-login-card {
+    width: min(100%, 400px);
+    text-align: center;
+    color: #222;
+}
+
+.admin-login-logo {
+    width: auto;
+    max-width: min(100%, 240px);
+    max-height: 112px;
+    margin-bottom: 20px;
+    object-fit: contain;
+}
+
+.admin-login-card h1 {
+    margin: 0 0 6px;
+    font-size: 2rem;
+    font-weight: 700;
+}
+
+.admin-login-card form {
+    display: grid;
+    gap: 8px;
+    text-align: left;
+    margin: 24px 0;
+}
+
+.admin-login-card input {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 8px;
+    border: 1px solid #737373;
+    border-radius: 4px;
+    background: #fff;
+}
+
+.admin-login-card button {
+    min-height: 44px;
+    border: 0;
+    border-radius: 4px;
+    background: #8b0000;
+    color: #fff;
+    font-weight: 600;
+}
+
+.admin-login-card button:hover {
+    background: #6f0000;
+}
+
+.admin-login-card footer {
+    color: #555;
+    font-size: .8rem;
+}
+
+.admin-login-error {
+    color: #8b0000;
+}
+
+.admin-login-error.validation-summary-valid {
+    display: none;
+}
+
+.admin-shell {
+    background: #f1f1f1;
+}
+
+.admin-shell .admin-topbar {
+    background: #8b0000;
+    color: #fff;
+}
+
+.admin-shell .admin-brand {
+    margin-inline-start: 12px;
+    font-size: clamp(1rem, 3vw, 1.25rem);
+    font-weight: 650;
+    line-height: 1.25;
+}
+
+.admin-shell .admin-drawer {
+    border-inline-end: 1px solid #d9d9d9;
+}
+
+.admin-shell .admin-navigation {
+    padding: 14px 8px;
+}
+
+.admin-shell .admin-navigation .mud-nav-link {
+    border-radius: 4px;
+}
+
+.admin-shell .admin-navigation .mud-nav-link.active {
+    color: #8b0000;
+    background: #f3dddd;
+    font-weight: 600;
+}
+
+.admin-page-title {
+    margin: 0 0 20px;
+    font-size: clamp(1.5rem, 3vw, 1.875rem);
+    font-weight: 650;
+}
+
+.admin-shell .admin-stat,
+.admin-shell .admin-panel {
+    border: 1px solid #ddd;
+    border-radius: 4px;
+}
+
+.admin-shell .admin-report-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 232px), 1fr));
+    gap: 10px;
+    margin: 0;
+}
+
+.admin-shell .admin-report-link {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    height: 100%;
+    min-height: 48px;
+    padding: 10px 14px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    background: #fff;
+    color: #242424;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.admin-shell .admin-report-count {
+    display: block;
+    margin-top: 5px;
+    color: #555;
+    font-size: .875rem;
+    font-weight: 400;
+}
+
+.admin-shell .admin-report-count strong {
+    color: #8b0000;
+    font-size: 1.2rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.admin-shell .admin-report-link > [aria-hidden] {
+    color: #8b0000;
+}
+
+.admin-shell .admin-report-link[href]:hover,
+.admin-shell .admin-report-link[aria-current="page"] {
+    border-color: #8b0000;
+    background: #fff5f5;
+    color: #8b0000;
+}
+
+.admin-shell .admin-report-link:focus-visible {
+    outline: 2px solid #8b0000;
+    outline-offset: 2px;
+}
+
+.admin-shell .admin-stat {
+    height: 100%;
+    padding: 14px 16px;
+    border-inline-start: 4px solid #8b0000;
+}
+
+.admin-shell .admin-stat .mud-typography-h4 {
+    color: #8b0000;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+}
+
+.admin-shell .admin-dashboard-grid + .admin-dashboard-grid {
+    margin-top: 0;
+}
+
+.admin-shell .mud-card-header-content {
+    font-weight: 650;
+}
+
+.admin-shell .mud-table-head .mud-table-cell {
+    background: #eceaea;
+    font-weight: 600;
+}
+
+/* MudSelect can display an item label even when its value is empty. */
+.admin-shell .mud-select .mud-input-text ~ label.mud-input-label-inputcontrol {
+    transform: translate(0, 1.5px) scale(0.75);
+    transform-origin: top left;
+}
+
+.admin-shell .mud-table-container {
+    overflow-x: auto;
+}
+
+.vendor-shell {
+    min-height: 100vh;
+    background: #f1f1f1;
+    color: #242424;
+    font-family: "Segoe UI", Roboto, sans-serif;
+}
+
+.vendor-topbar,
+.vendor-panel-heading {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.vendor-topbar {
+    background: #8b0000;
+    padding: 14px clamp(16px, 4vw, 40px);
+}
+
+.vendor-topbar form,
+.vendor-panel-heading h2 {
+    margin: 0;
+}
+
+.vendor-brand,
+.vendor-brand:hover {
+    color: #fff;
+    font-weight: 650;
+    text-decoration: none;
+}
+
+.vendor-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+    padding: 12px clamp(16px, 4vw, 40px);
+    background: white;
+    border-bottom: 1px solid #dedede;
+}
+
+.vendor-shell main a:not(.btn),
+.vendor-nav a {
+    color: #8b0000;
+}
+
+.vendor-content {
+    max-width: 1440px;
+    margin-inline: auto;
+    padding: clamp(16px, 4vw, 40px);
+}
+
+.vendor-panel {
+    padding: 18px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    background: white;
+    min-width: 0;
+}
+
+.vendor-panel-heading {
+    margin-bottom: 14px;
+}
+
+.vendor-metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    gap: 14px;
+    margin-bottom: 16px;
+}
+
+.vendor-metrics strong {
+    display: block;
+    font-size: 1.5rem;
+}
+
+.vendor-primary,
+.vendor-primary:hover,
+.vendor-primary:focus {
+    color: white;
+    background: #8b0000;
+}
+
+.admin-sales-trend {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 8px 12px;
+    align-items: center;
+    font-variant-numeric: tabular-nums;
+}
+
+.admin-sales-track,
+.admin-sales-track > span {
+    display: block;
+    height: 8px;
+    border-radius: 4px;
+}
+
+.admin-sales-track {
+    background: #eee8e8;
+}
+
+.admin-sales-track > span {
+    background: #8b0000;
+}
+
+.branch-map-canvas {
+    width: 100%;
+    height: clamp(280px, 50vh, 520px);
+    isolation: isolate;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    background: #ececec;
+}
+
+@media print {
+    .admin-shell:has(.admin-print-report) {
+        min-height: 0;
+        background: #fff;
+    }
+
+    .admin-shell:has(.admin-print-report) :is(.admin-topbar, .admin-drawer, .mud-overlay) {
+        display: none !important;
+    }
+
+    .admin-shell:has(.admin-print-report) :is(.mud-main-content, .admin-workspace) {
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .admin-print-report .admin-print-heading {
+        margin-bottom: 16px;
+    }
+
+    .admin-print-report.mud-card,
+    .admin-print-report :is(.mud-card, .mud-table-container, .table-responsive) {
+        overflow: visible !important;
+    }
+
+    .admin-print-report table {
+        width: 100%;
+    }
+
+    .admin-print-report table thead {
+        display: table-header-group !important;
+    }
+
+    .admin-print-report table tr {
+        display: table-row !important;
+        break-inside: avoid;
+    }
+
+    .admin-print-report table :is(th, td):not(.d-print-none) {
+        display: table-cell !important;
+        padding: 4px !important;
+        border-bottom: 1px solid #bbb;
+        font-size: 9pt;
+        overflow-wrap: anywhere;
+    }
+
+    .admin-print-report .mud-table-cell::before {
+        content: none !important;
+    }
+}

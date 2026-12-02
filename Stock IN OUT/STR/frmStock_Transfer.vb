@@ -53,7 +53,7 @@ Public Class frmStock_Transfer
 
         ' ✅ MAGLOAD NG LAHAT NG BRANCHES SA DALAWANG COMBOBOX
         LoadBranchList()
-        GenerateSTRNumber()
+        lblSTRNumber.Text = "Assigned on submit"
     End Sub
 
     Private Sub LoadBranchList()
@@ -63,7 +63,7 @@ Public Class frmStock_Transfer
         Dim userAccountId As String = DBConnection.CurrentUserAccountID.Trim()
 
         If String.IsNullOrWhiteSpace(userAccountId) Then
-            MessageBox.Show("Walang laman ang Account ID! Siguraduhin na naiset ito sa Login.", "Notice", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+            MessageBox.Show("Account ID is empty! Make sure it is set at Login.", "Notice", MessageBoxButtons.OK, MessageBoxIcon.Warning)
             Return
         End If
 
@@ -126,18 +126,12 @@ Public Class frmStock_Transfer
         End If
     End Sub
 
-    Private Sub GenerateSTRNumber()
-        Try
-            Using conn As NpgsqlConnection = DBConnection.CreateConnection()
-                conn.Open()
-                Dim sql As String = "SELECT CONCAT('STR-', to_char(CURRENT_DATE, 'YYYYMMDD'), LPAD(CAST(COALESCE(MAX(CAST(RIGHT(STR_NUMBER, 4) AS integer)), 0) + 1 AS text), 4, '0')) FROM transfer_data"
-                Dim cmd As New NpgsqlCommand(sql, conn)
-                Dim result = cmd.ExecuteScalar()
-                lblSTRNumber.Text = If(result IsNot Nothing AndAlso result IsNot DBNull.Value, result.ToString(), "STR-" & DateTime.Now.ToString("yyyyMMdd") & "0001")
-            End Using
-        Catch
-            lblSTRNumber.Text = "STR-" & DateTime.Now.ToString("yyyyMMdd") & "0001"
-        End Try
+    Private Sub BranchSelectionChanged(sender As Object, e As EventArgs) Handles cboFromBranch.SelectedIndexChanged, cboToBranch.SelectedIndexChanged
+        dgvOrderList.Rows.Clear()
+        totalAmount = 0
+        Dim origin = cboFromBranch.SelectedItem
+        If origin Is Nothing Then Return
+        btnSubmit.Text = If(DirectCast(origin, KeyValuePair(Of String, String)).Value = DBConnection.CurrentUserBranchID.Trim(), "Send Stock", "Request Stock")
     End Sub
 
     Private Sub rdoScan_CheckedChanged(sender As Object, e As EventArgs) Handles rdoScan.CheckedChanged, rdoManual.CheckedChanged
@@ -145,21 +139,18 @@ Public Class frmStock_Transfer
         txtScan.Focus()
     End Sub
 
-    Private Sub txtScan_TextChanged(sender As Object, e As EventArgs) Handles txtScan.TextChanged
-        If rdoScan.Checked AndAlso Not String.IsNullOrWhiteSpace(txtScan.Text) Then
-            Dim code = txtScan.Text.Trim()
-            txtScan.Clear()
-            AddProductToOrder(code)
-        End If
-    End Sub
-
     Private Sub txtScan_KeyPress(sender As Object, e As KeyPressEventArgs) Handles txtScan.KeyPress
-        If rdoManual.Checked AndAlso e.KeyChar = ChrW(Keys.Enter) Then
+        If e.KeyChar <> ChrW(Keys.Enter) Then Return
+        e.Handled = True
+        Try
             AddProductToOrder(txtScan.Text.Trim())
             txtScan.Clear()
+        Catch ex As Exception
+            MessageBox.Show(Me, ex.Message, "Unable to look up product", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            txtScan.SelectAll()
+        Finally
             txtScan.Focus()
-            e.Handled = True
-        End If
+        End Try
     End Sub
 
     Private Sub dgvOrderList_EditingControlShowing(sender As Object, e As DataGridViewEditingControlShowingEventArgs) Handles dgvOrderList.EditingControlShowing
@@ -239,9 +230,11 @@ Public Class frmStock_Transfer
             Dim cmdCheckSource As New NpgsqlCommand("
                 SELECT BARCODE, SKU, BRAND, DESCRIPTIONS, SIZE, PRICE 
                 FROM inventory_information 
-                WHERE (BARCODE = @CODE OR SKU = @CODE) AND BRANCH_ID = @FROM_BRANCH
+                WHERE (BARCODE = @CODE OR SKU = @CODE) AND BRANCH_ID = @FROM_BRANCH AND ACCOUNT_ID = @ACCOUNT
+                ORDER BY CASE WHEN BARCODE = @CODE THEN 0 ELSE 1 END, id
                 LIMIT 1", conn)
 
+            cmdCheckSource.Parameters.AddValue("@ACCOUNT", DBConnection.CurrentUserAccountID.Trim())
             cmdCheckSource.Parameters.AddValue("@CODE", searchCode)
             cmdCheckSource.Parameters.AddValue("@FROM_BRANCH", fromBranchId)
 
@@ -256,26 +249,8 @@ Public Class frmStock_Transfer
                 Dim brand = drSource("BRAND").ToString()
                 Dim desc = drSource("DESCRIPTIONS").ToString()
                 Dim size = drSource("SIZE").ToString()
-                Dim price = Convert.ToDecimal(drSource("PRICE"))
+                Dim price = If(drSource.IsDBNull(drSource.GetOrdinal("PRICE")), 0D, Convert.ToDecimal(drSource("PRICE")))
 
-                drSource.Close()
-
-                ' ✅ SURIIN KUNG MAY PRODUKTO SA DESTINATION BRANCH
-                Dim cmdCheckDest As New NpgsqlCommand("
-                    SELECT COUNT(*) FROM inventory_information 
-                    WHERE BARCODE = @BAR AND BRANCH_ID = @TO_BRANCH", conn)
-
-                cmdCheckDest.Parameters.AddValue("@BAR", barcode)
-                cmdCheckDest.Parameters.AddValue("@TO_BRANCH", toBranchId)
-
-                Dim existsInDest = Convert.ToInt32(cmdCheckDest.ExecuteScalar()) > 0
-                If Not existsInDest Then
-                    MessageBox.Show($"This product is not carried by {toBranchName}.{vbCrLf}{vbCrLf}Item: {desc} ({sku})", "Product Not Carried", MessageBoxButtons.OK, MessageBoxIcon.Warning)
-                    txtScan.Focus()
-                    Return
-                End If
-
-                ' ✅ KUNG MAY KATULAD NA — DAGDAGAN ANG DAMI
                 For Each row As DataGridViewRow In dgvOrderList.Rows
                     If row.Cells("colBarcode").Value.ToString().Equals(barcode, StringComparison.OrdinalIgnoreCase) Then
                         Dim currentQty = Convert.ToInt32(row.Cells("colQty").Value)
@@ -303,6 +278,8 @@ Public Class frmStock_Transfer
     End Sub
 
     Private Sub btnSubmit_Click(sender As Object, e As EventArgs) Handles btnSubmit.Click
+        If Not dgvOrderList.EndEdit() OrElse Not Validate() Then Return
+
         If dgvOrderList.Rows.Count = 0 Then
             MessageBox.Show("No items added to transfer!", "Empty", MessageBoxButtons.OK, MessageBoxIcon.Warning)
             Return
@@ -329,97 +306,187 @@ Public Class frmStock_Transfer
             Return
         End If
 
-        Dim strNumber = lblSTRNumber.Text.Trim()
-        Dim totalItems = dgvOrderList.Rows.Count
-        Dim preparedBy = DBConnection.CurrentLoggedInUser.Trim()
-        Dim userAccountId = DBConnection.CurrentUserAccountID.Trim()
+        Dim branch = DBConnection.CurrentUserBranchID.Trim()
+        Dim account = DBConnection.CurrentUserAccountID.Trim()
+        If account = "" OrElse branch = "" OrElse (branch <> fromBranchId AndAlso branch <> toBranchId) Then
+            MessageBox.Show(Me, "Select your branch as the origin to send stock, or as the destination to request it.")
+            Return
+        End If
+        Dim isRequest = branch = toBranchId
+        Dim action = If(isRequest, "Request stock", "Send stock")
+        If MessageBox.Show(Me, $"{action} from {fromBranchName} to {toBranchName}?", action,
+                           MessageBoxButtons.YesNo, MessageBoxIcon.Question) <> DialogResult.Yes Then Return
+        CalculateTotal()
 
-        Using conn As NpgsqlConnection = DBConnection.CreateConnection()
-            conn.Open()
-            Using tran = conn.BeginTransaction()
-                Try
-                    ' ✅ 1. I-SAVE SA transfer_data TABLE
-                    Dim cmdHeader As New NpgsqlCommand("
-                        INSERT INTO transfer_data 
-                        (ACCOUNT_ID, APPROVED_BY, DR_NUMBER, FROM_BRANCH, FROM_BRANCH_ID, 
-                         PREPARED_BY, RECEIVED_BY, REMARKS, STATUS, STR_NUMBER, 
-                         TOTAL_AMOUNT, TOTAL_ITEMS, TO_BRANCH, TO_BRANCH_ID, TRANSFER_DATE)
-                        VALUES (@ACCT, NULL, NULL, @FROM_BRANCH_NAME, @FROM_BRANCH_ID, 
-                                @PREPARED, NULL, NULL, 'PENDING', @STRNUMBER, 
-                                @TOTALAMT, @TOTALITEMS, @TO_BRANCH_NAME, @TO_BRANCH_ID, NOW())", conn, tran)
+        Try
+            Using conn = DBConnection.CreateConnection()
+                conn.Open()
+                Using tran = conn.BeginTransaction()
+                    ' Serialize number allocation and inventory changes for this workflow.
+                    LockTransfers(conn, tran)
+                    ValidateBranches(conn, tran, account, fromBranchId, toBranchId)
+                    Dim strNumber As String
+                    Using number As New NpgsqlCommand("
+                        SELECT prefix || lpad((coalesce(max(right(str_number, 5)::integer), 0) + 1)::text, 5, '0')
+                        FROM (SELECT 'STR-' || to_char(current_date, 'YYMMDD') AS prefix) n
+                        LEFT JOIN transfer_data ON str_number ~ ('^' || prefix || '[0-9]{5}$')
+                        GROUP BY prefix
+                        HAVING coalesce(max(right(str_number, 5)::integer), 0) < 99999", conn, tran)
+                        strNumber = Convert.ToString(number.ExecuteScalar())
+                    End Using
+                    If strNumber = "" Then Throw New InvalidOperationException("The daily transfer number limit has been reached.")
 
-                    cmdHeader.Parameters.AddValue("@ACCT", userAccountId)
-                    cmdHeader.Parameters.AddValue("@FROM_BRANCH_NAME", fromBranchName)
-                    cmdHeader.Parameters.AddValue("@FROM_BRANCH_ID", fromBranchId)
-                    cmdHeader.Parameters.AddValue("@PREPARED", preparedBy)
-                    cmdHeader.Parameters.AddValue("@STRNUMBER", strNumber)
-                    cmdHeader.Parameters.AddValue("@TOTALAMT", totalAmount)
-                    cmdHeader.Parameters.AddValue("@TOTALITEMS", totalItems)
-                    cmdHeader.Parameters.AddValue("@TO_BRANCH_NAME", toBranchName)
-                    cmdHeader.Parameters.AddValue("@TO_BRANCH_ID", toBranchId)
-                    cmdHeader.ExecuteNonQuery()
+                    Using cmd As New NpgsqlCommand("
+                        INSERT INTO transfer_data
+                        (account_id, from_branch, from_branch_id, to_branch, to_branch_id, prepared_by,
+                         status, str_number, total_amount, total_items, transfer_date)
+                        VALUES (@account, @from_name, @origin, @to_name, @destination, @user,
+                                'REQUESTED', @number, @amount, @items, now())", conn, tran)
+                        cmd.Parameters.AddValue("account", account)
+                        cmd.Parameters.AddValue("from_name", fromBranchName)
+                        cmd.Parameters.AddValue("origin", fromBranchId)
+                        cmd.Parameters.AddValue("to_name", toBranchName)
+                        cmd.Parameters.AddValue("destination", toBranchId)
+                        cmd.Parameters.AddValue("user", DBConnection.CurrentLoggedInUser.Trim())
+                        cmd.Parameters.AddValue("number", strNumber)
+                        cmd.Parameters.AddValue("amount", totalAmount)
+                        cmd.Parameters.AddValue("items", dgvOrderList.Rows.Count)
+                        cmd.ExecuteNonQuery()
+                    End Using
 
-                    ' ✅ 2. I-SAVE SA stock_transfer + UPDATE INVENTORY
                     For Each row As DataGridViewRow In dgvOrderList.Rows
-                        Dim barcode = row.Cells("colBarcode").Value.ToString()
-                        Dim qtyVal = Convert.ToInt32(row.Cells("colQty").Value)
-                        Dim lineTotalVal = Convert.ToDecimal(row.Cells("colTotal").Value)
-
-                        ' ✅ I-SAVE ANG PRODUKTO
-                        Dim cmdDetail As New NpgsqlCommand("
-                            INSERT INTO stock_transfer 
-                            (STR_NUMBER, BARCODE, SKU, BRAND, DESCRIPTIONS, SIZE, PRICE, ORDER_QTY, TOTAL, STOCK_IN, STOCK_OUT)
-                            VALUES (@STR, @BAR, @SKU, @BRAND, @DESC, @SIZE, @PRICE, @QTY, @LINE_TOTAL, 0, @STOCK_OUT_VAL)", conn, tran)
-
-                        cmdDetail.Parameters.AddValue("@STR", strNumber)
-                        cmdDetail.Parameters.AddValue("@BAR", barcode)
-                        cmdDetail.Parameters.AddValue("@SKU", row.Cells("colSKU").Value)
-                        cmdDetail.Parameters.AddValue("@BRAND", row.Cells("colBrand").Value)
-                        cmdDetail.Parameters.AddValue("@DESC", row.Cells("colDesc").Value)
-                        cmdDetail.Parameters.AddValue("@SIZE", row.Cells("colSize").Value)
-                        cmdDetail.Parameters.AddValue("@PRICE", row.Cells("colPrice").Value)
-                        cmdDetail.Parameters.AddValue("@QTY", qtyVal)
-                        cmdDetail.Parameters.AddValue("@LINE_TOTAL", lineTotalVal)
-                        cmdDetail.Parameters.AddValue("@STOCK_OUT_VAL", qtyVal)
-                        cmdDetail.ExecuteNonQuery()
-
-                        ' ✅ 3. BAWASAN SA PINANGGALINGANG BRANCH
-                        ' ⚠️ PALITAN ANG "AVAILABLE" KUNG IBA ANG PANGALAN NG COLUMN MO
-                        Dim cmdUpdateFrom As New NpgsqlCommand("
-                            UPDATE inventory_information 
-                            SET AVAILABLE = AVAILABLE - @QTY 
-                            WHERE BARCODE = @BARCODE AND BRANCH_ID = @BRANCHID", conn, tran)
-
-                        cmdUpdateFrom.Parameters.AddValue("@QTY", qtyVal)
-                        cmdUpdateFrom.Parameters.AddValue("@BARCODE", barcode)
-                        cmdUpdateFrom.Parameters.AddValue("@BRANCHID", fromBranchId)
-                        cmdUpdateFrom.ExecuteNonQuery()
-
-                        ' ✅ 4. DAGDAGAN SA PINADALHANG BRANCH
-                        Dim cmdUpdateTo As New NpgsqlCommand("
-                            UPDATE inventory_information 
-                            SET AVAILABLE = AVAILABLE + @QTY 
-                            WHERE BARCODE = @BARCODE AND BRANCH_ID = @BRANCHID", conn, tran)
-
-                        cmdUpdateTo.Parameters.AddValue("@QTY", qtyVal)
-                        cmdUpdateTo.Parameters.AddValue("@BARCODE", barcode)
-                        cmdUpdateTo.Parameters.AddValue("@BRANCHID", toBranchId)
-                        cmdUpdateTo.ExecuteNonQuery()
+                        Dim quantity As Integer
+                        If Not Integer.TryParse(Convert.ToString(row.Cells("colQty").Value), quantity) OrElse quantity <= 0 Then
+                            Throw New InvalidOperationException("Enter a positive quantity for each product.")
+                        End If
+                        Using cmd As New NpgsqlCommand("
+                            INSERT INTO stock_transfer
+                            (str_number, barcode, sku, brand, descriptions, size, price, order_qty, total, stock_in, stock_out)
+                            SELECT @number, barcode, sku, brand, descriptions, size, coalesce(price, 0),
+                                   @qty, coalesce(price, 0) * @qty, 0, 0
+                            FROM inventory_information
+                            WHERE account_id = @account AND branch_id = @origin AND barcode = @barcode", conn, tran)
+                            cmd.Parameters.AddValue("number", strNumber)
+                            cmd.Parameters.AddValue("account", account)
+                            cmd.Parameters.AddValue("origin", fromBranchId)
+                            cmd.Parameters.AddValue("barcode", Convert.ToString(row.Cells("colBarcode").Value).Trim())
+                            cmd.Parameters.AddValue("qty", quantity)
+                            If cmd.ExecuteNonQuery() <> 1 Then Throw New InvalidOperationException("Each product must match exactly one origin inventory record.")
+                        End Using
                     Next
-
+                    Using cmd As New NpgsqlCommand("
+                        UPDATE transfer_data SET total_amount =
+                            (SELECT sum(total) FROM stock_transfer WHERE str_number = @number)
+                        WHERE str_number = @number", conn, tran)
+                        cmd.Parameters.AddValue("number", strNumber)
+                        cmd.ExecuteNonQuery()
+                    End Using
+                    If Not isRequest Then CompleteTransfer(conn, tran, account, branch, strNumber)
                     tran.Commit()
-                    MessageBox.Show($"✅ Transfer Saved!{vbCrLf}From: {fromBranchName}{vbCrLf}To: {toBranchName}", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information)
-                    dgvOrderList.Rows.Clear()
-                    totalAmount = 0
-                    GenerateSTRNumber()
-                    LoadBranchList() ' ✅ I-REFRESH ANG BRANCH SELECTION
-
-                Catch ex As Exception
-                    tran.Rollback()
-                    MessageBox.Show("Error: " & ex.Message, "Save Failed", MessageBoxButtons.OK, MessageBoxIcon.Error)
-                End Try
+                    lblSTRNumber.Text = strNumber
+                End Using
             End Using
+            dgvOrderList.Rows.Clear()
+            totalAmount = 0
+            MessageBox.Show(Me, If(isRequest, "Request saved. The origin branch can fulfill it in Stock Transfer Reports.", "Transfer complete. Both inventories have been updated."))
+        Catch ex As Exception
+            MessageBox.Show(Me, ex.Message, "Save Failed", MessageBoxButtons.OK, MessageBoxIcon.Error)
+        End Try
+    End Sub
+
+    Friend Shared Sub LockTransfers(conn As NpgsqlConnection, tran As NpgsqlTransaction)
+        Using cmd As New NpgsqlCommand("SELECT pg_advisory_xact_lock(731405, 1)", conn, tran)
+            cmd.ExecuteNonQuery()
         End Using
     End Sub
 
+    Private Shared Sub ValidateBranches(conn As NpgsqlConnection, tran As NpgsqlTransaction, account As String, origin As String, destination As String)
+        Using cmd As New NpgsqlCommand("
+            SELECT count(DISTINCT trim(branch_id)) FROM branches
+            WHERE account_id = @account AND trim(branch_id) IN (@origin, @destination)", conn, tran)
+            cmd.Parameters.AddValue("account", account)
+            cmd.Parameters.AddValue("origin", origin)
+            cmd.Parameters.AddValue("destination", destination)
+            If Convert.ToInt32(cmd.ExecuteScalar()) <> 2 Then Throw New InvalidOperationException("Select two branches in your account.")
+        End Using
+    End Sub
+
+    Friend Shared Sub CompleteTransfer(conn As NpgsqlConnection, tran As NpgsqlTransaction, account As String, origin As String, number As String)
+        Dim destination As String
+        Using cmd As New NpgsqlCommand("
+            UPDATE transfer_data SET status = 'COMPLETED', approved_by = @user
+            WHERE str_number = @number AND account_id = @account AND from_branch_id = @origin AND status = 'REQUESTED'
+            RETURNING to_branch_id", conn, tran)
+            cmd.Parameters.AddValue("number", number)
+            cmd.Parameters.AddValue("account", account)
+            cmd.Parameters.AddValue("origin", origin)
+            cmd.Parameters.AddValue("user", DBConnection.CurrentLoggedInUser.Trim())
+            destination = Convert.ToString(cmd.ExecuteScalar()).Trim()
+        End Using
+        If destination = "" Then Throw New InvalidOperationException("This request is no longer awaiting fulfillment by your branch.")
+        ValidateBranches(conn, tran, account, origin, destination)
+
+        Dim lines As New DataTable()
+        Using cmd As New NpgsqlCommand("
+            SELECT trim(barcode) AS barcode, order_qty FROM stock_transfer WHERE str_number = @number ORDER BY barcode", conn, tran)
+            cmd.Parameters.AddValue("number", number)
+            Using reader = cmd.ExecuteReader()
+                lines.Load(reader)
+            End Using
+        End Using
+        If lines.Rows.Count = 0 Then Throw New InvalidOperationException("The transfer has no products.")
+
+        For Each line As DataRow In lines.Rows
+            Dim barcode = Convert.ToString(line("barcode"))
+            Dim qty = Convert.ToInt32(line("order_qty"))
+            If qty <= 0 OrElse barcode = "" Then Throw New InvalidOperationException("The request contains an invalid product or quantity.")
+            Using cmd As New NpgsqlCommand("
+                UPDATE inventory_information
+                SET available = available - @qty,
+                    total = (available - @qty) * coalesce(price, 0),
+                    availability = CASE WHEN available > @qty THEN 'Available' ELSE 'Out of Stock' END
+                WHERE account_id = @account AND branch_id = @origin AND barcode = @barcode
+                  AND available >= @qty
+                  AND (SELECT count(*) FROM inventory_information
+                       WHERE account_id = @account AND branch_id = @origin AND barcode = @barcode) = 1", conn, tran)
+                AddInventoryParameters(cmd, account, origin, destination, barcode, qty)
+                If cmd.ExecuteNonQuery() <> 1 Then Throw New InvalidOperationException($"Insufficient stock or an invalid origin inventory record for {barcode}.")
+            End Using
+            Using cmd As New NpgsqlCommand("
+                UPDATE inventory_information
+                SET available = coalesce(available, 0) + @qty,
+                    total = (coalesce(available, 0) + @qty) * coalesce(price, 0), availability = 'Available'
+                WHERE account_id = @account AND branch_id = @destination AND barcode = @barcode", conn, tran)
+                AddInventoryParameters(cmd, account, origin, destination, barcode, qty)
+                Dim affected = cmd.ExecuteNonQuery()
+                If affected > 1 Then Throw New InvalidOperationException($"Duplicate destination inventory records for {barcode}.")
+                If affected = 1 Then Continue For
+            End Using
+            Using cmd As New NpgsqlCommand("
+                INSERT INTO inventory_information
+                    (account_id, branch_id, barcode, sku, brand, descriptions, category, size, price,
+                     unit, available, availability, vendor_code, vendor, total)
+                SELECT account_id, @destination, barcode, sku, brand, descriptions, category, size, price,
+                       unit, @qty, 'Available', vendor_code, vendor, @qty * coalesce(price, 0)
+                FROM inventory_information
+                WHERE account_id = @account AND branch_id = @origin AND barcode = @barcode", conn, tran)
+                AddInventoryParameters(cmd, account, origin, destination, barcode, qty)
+                If cmd.ExecuteNonQuery() <> 1 Then Throw New InvalidOperationException($"Could not add {barcode} to destination inventory.")
+            End Using
+        Next
+        Using cmd As New NpgsqlCommand("
+            UPDATE stock_transfer SET stock_in = order_qty, stock_out = order_qty WHERE str_number = @number", conn, tran)
+            cmd.Parameters.AddValue("number", number)
+            cmd.ExecuteNonQuery()
+        End Using
+    End Sub
+
+    Private Shared Sub AddInventoryParameters(cmd As NpgsqlCommand, account As String, origin As String,
+                                              destination As String, barcode As String, qty As Integer)
+        cmd.Parameters.AddValue("account", account)
+        cmd.Parameters.AddValue("origin", origin)
+        cmd.Parameters.AddValue("destination", destination)
+        cmd.Parameters.AddValue("barcode", barcode)
+        cmd.Parameters.AddValue("qty", qty)
+    End Sub
 End Class

@@ -24,14 +24,14 @@ Public Class frmCash_Deposit
     Private Sub btnDeclare_Click(sender As Object, e As EventArgs) Handles btnDeclare.Click
         ' Validate inputs
         If String.IsNullOrWhiteSpace(txtFullName.Text) Then
-            MessageBox.Show("Ilagay ang buong pangalan.", "Kinakailangan", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+            MessageBox.Show("Please enter the full name.", "Required", MessageBoxButtons.OK, MessageBoxIcon.Warning)
             txtFullName.Focus()
             Return
         End If
 
         Dim depositAmount As Decimal = 0
         If Not Decimal.TryParse(txtAmount.Text.Trim(), depositAmount) OrElse depositAmount <= 0 Then
-            MessageBox.Show("Ilagay ang tamang halaga na mas mataas sa 0.", "Maling Halaga", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+            MessageBox.Show("Please enter a valid amount greater than 0.", "Invalid Amount", MessageBoxButtons.OK, MessageBoxIcon.Warning)
             txtAmount.Focus()
             Return
         End If
@@ -55,7 +55,7 @@ Public Class frmCash_Deposit
                 End Using
             End Using
 
-            MessageBox.Show("Cash Deposit naitala nang matagumpay! 🎉", "Tagumpay", MessageBoxButtons.OK, MessageBoxIcon.Information)
+            MessageBox.Show("Cash Deposit recorded successfully! 🎉", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information)
 
             ' I-reset ang form para sa susunod na transaksyon
             GenerateTransactionID()
@@ -65,7 +65,7 @@ Public Class frmCash_Deposit
             txtFullName.Focus()
 
         Catch ex As Exception
-            MessageBox.Show("Error habang nagse-save: " & ex.Message, "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            MessageBox.Show("Error while saving: " & ex.Message, "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
         End Try
     End Sub
 

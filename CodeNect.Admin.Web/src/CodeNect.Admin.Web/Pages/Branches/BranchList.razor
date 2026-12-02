@@ -1,0 +1,201 @@
+@page "/branches"
+@using CodeNect.Admin.Web.Components
+@inject IAdminService AdminService
+@inject IDialogService DialogService
+@inject ISnackbar Snackbar
+
+<PageTitle>Branch Management</PageTitle>
+
+<MudCard Elevation="3" Class="mb-4">
+    <MudCardHeader>
+        <CardHeaderContent>Branch List</CardHeaderContent>
+        <CardHeaderActions>
+            <MudButton Href="/branches/map" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Place">Branch Map</MudButton>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" Href="/branches/create" StartIcon="@Icons.Material.Filled.AddBusiness">Add Branch</MudButton>
+        </CardHeaderActions>
+    </MudCardHeader>
+    <MudCardContent>
+        <MudGrid Class="mb-4">
+            <MudItem xs="12" sm="6" md="3">
+                <MudTextField @bind-Value="_searchText" Label="Search" Placeholder="Search by name, address..." Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" Immediate="true" />
+            </MudItem>
+            <MudItem xs="12" sm="6" md="3">
+                <MudSelect @bind-Value="_selectedType" Label="Filter by Type" Dense="true">
+                    <MudSelectItem Value="@("")">All Types</MudSelectItem>
+                    @foreach (var type in BusinessTypes.AllTypes)
+                    {
+                        <MudSelectItem Value="@type">@type</MudSelectItem>
+                    }
+                </MudSelect>
+            </MudItem>
+            <MudItem xs="12" sm="6" md="3">
+                <MudSelect @bind-Value="_selectedStatus" Label="Filter by Status" Dense="true">
+                    <MudSelectItem Value="@("")">All Status</MudSelectItem>
+                    <MudSelectItem Value="@("Active")">Active</MudSelectItem>
+                    <MudSelectItem Value="@("Inactive")">Inactive</MudSelectItem>
+                    <MudSelectItem Value="@("Pending")">Pending</MudSelectItem>
+                </MudSelect>
+            </MudItem>
+        </MudGrid>
+
+        <MudTable T="Branch" ServerData="@LoadBranches" Dense="true" Hover="true" Striped="true" RowsPerPage="10" @ref="_table">
+            <HeaderContent>
+                <MudTh><MudTableSortLabel T="Branch" SortLabel="BranchId">Branch ID</MudTableSortLabel></MudTh>
+                <MudTh><MudTableSortLabel T="Branch" SortLabel="BranchName">Branch Name</MudTableSortLabel></MudTh>
+                <MudTh><MudTableSortLabel T="Branch" SortLabel="BusinessType">Type</MudTableSortLabel></MudTh>
+                <MudTh><MudTableSortLabel T="Branch" SortLabel="Manager">Manager</MudTableSortLabel></MudTh>
+                <MudTh><MudTableSortLabel T="Branch" SortLabel="Address">Address</MudTableSortLabel></MudTh>
+                <MudTh><MudTableSortLabel T="Branch" SortLabel="Contact">Contact</MudTableSortLabel></MudTh>
+                <MudTh><MudTableSortLabel T="Branch" SortLabel="Email">Email</MudTableSortLabel></MudTh>
+                <MudTh><MudTableSortLabel T="Branch" SortLabel="Status">Status</MudTableSortLabel></MudTh>
+                <MudTh><MudTableSortLabel T="Branch" SortLabel="RegistrationDate">Reg. Date</MudTableSortLabel></MudTh>
+                <MudTh>Actions</MudTh>
+            </HeaderContent>
+            <RowTemplate>
+                <MudTd>@context.BranchId</MudTd>
+                <MudTd>@context.BranchName</MudTd>
+                <MudTd>
+                    <MudChip Size="Size.Small" Color="@GetTypeColor(context.BusinessType)">@context.BusinessType</MudChip>
+                </MudTd>
+                <MudTd>@context.Manager</MudTd>
+                <MudTd>@context.Address</MudTd>
+                <MudTd>@context.Contact</MudTd>
+                <MudTd>@context.Email</MudTd>
+                <MudTd>
+                    <MudChip Color="@GetStatusColor(context.Status)" Size="Size.Small">@context.Status</MudChip>
+                </MudTd>
+                <MudTd>@context.RegistrationDate?.ToString("MMM dd, yyyy")</MudTd>
+                <MudTd>
+                    <MudButton Variant="Variant.Text" Size="Size.Small" Color="Color.Primary" Href="@($"/sales?branch={Uri.EscapeDataString(context.BranchId)}")">Sales</MudButton>
+                    <MudButton Variant="Variant.Text" Size="Size.Small" Color="Color.Primary" Href="@($"/branches/edit/{context.Id}")" StartIcon="@Icons.Material.Filled.Edit" />
+                    <MudButton Variant="Variant.Text" Size="Size.Small" Color="Color.Error" OnClick="@(() => DeleteBranch(context.Id, context.BranchName))" StartIcon="@Icons.Material.Filled.Delete" />
+                </MudTd>
+            </RowTemplate>
+            <PagerContent>
+                <MudTablePager PageSizeOptions="new int[] { 10, 25, 50, 100 }" />
+            </PagerContent>
+        </MudTable>
+    </MudCardContent>
+</MudCard>
+
+@code {
+    private string _searchText = "";
+    private string _selectedType = "";
+    private string _selectedStatus = "";
+    private MudTable<Branch> _table = default!;
+
+    private async Task<TableData<Branch>> LoadBranches(TableState state)
+    {
+        try
+        {
+            var branches = await AdminService.GetBranchesAsync();
+
+            // Apply filters
+            if (!string.IsNullOrWhiteSpace(_searchText))
+            {
+                branches = branches.Where(b =>
+                    (b.BranchName?.Contains(_searchText, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                    (b.Address?.Contains(_searchText, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                    (b.Manager?.Contains(_searchText, StringComparison.OrdinalIgnoreCase) ?? false)
+                ).ToList();
+            }
+
+            if (!string.IsNullOrWhiteSpace(_selectedType))
+            {
+                branches = branches.Where(b => b.BusinessType == _selectedType).ToList();
+            }
+
+            if (!string.IsNullOrWhiteSpace(_selectedStatus))
+            {
+                branches = branches.Where(b => b.Status?.ToLower() == _selectedStatus.ToLower()).ToList();
+            }
+
+            var sortedItems = state.SortDirection switch
+            {
+                SortDirection.Ascending => branches.OrderBy(b => GetPropertyValue(b, state.SortLabel)),
+                SortDirection.Descending => branches.OrderByDescending(b => GetPropertyValue(b, state.SortLabel)),
+                _ => branches.OrderBy(b => b.BranchName)
+            };
+
+            return new TableData<Branch>
+            {
+                Items = sortedItems.Skip(state.Page * state.PageSize).Take(state.PageSize).ToList(),
+                TotalItems = branches.Count
+            };
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Error loading branches: {ex.Message}", Severity.Error);
+            return new TableData<Branch> { Items = new List<Branch>(), TotalItems = 0 };
+        }
+    }
+
+    private object? GetPropertyValue(Branch branch, string propertyName)
+    {
+        return propertyName switch
+        {
+            "Id" => branch.Id,
+            "BranchId" => branch.BranchId,
+            "BranchName" => branch.BranchName,
+            "BusinessType" => branch.BusinessType,
+            "Manager" => branch.Manager,
+            "Address" => branch.Address,
+            "Contact" => branch.Contact,
+            "Email" => branch.Email,
+            "Status" => branch.Status,
+            "RegistrationDate" => branch.RegistrationDate,
+            _ => branch.Id
+        };
+    }
+
+    private async Task DeleteBranch(int id, string branchName)
+    {
+        var parameters = new DialogParameters
+        {
+            { nameof(ConfirmDialog.ContentText), $"Are you sure you want to delete branch '{branchName}'?" },
+            { nameof(ConfirmDialog.ButtonText), "Delete" },
+            { nameof(ConfirmDialog.Color), Color.Error }
+        };
+
+        var dialog = DialogService.Show<ConfirmDialog>("Delete Branch", parameters);
+        var result = await dialog.Result;
+
+        if (result is { Cancelled: false, Data: true })
+        {
+            var success = await AdminService.DeleteBranchAsync(id);
+            if (success)
+            {
+                Snackbar.Add("Branch deleted successfully", Severity.Success);
+                await _table.ReloadServerData();
+            }
+            else
+            {
+                Snackbar.Add("Failed to delete branch", Severity.Error);
+            }
+        }
+    }
+
+    private Color GetStatusColor(string? status)
+    {
+        return status?.ToLower() switch
+        {
+            "active" => Color.Success,
+            "inactive" => Color.Error,
+            "pending" => Color.Warning,
+            _ => Color.Default
+        };
+    }
+
+    private Color GetTypeColor(string? type)
+    {
+        return type switch
+        {
+            "MAIN OFFICE" => Color.Primary,
+            "BRANCH" => Color.Secondary,
+            "RETAIL STORE" => Color.Success,
+            "FOOD OUTLET" => Color.Warning,
+            "WAREHOUSE" => Color.Info,
+            _ => Color.Default
+        };
+    }
+}

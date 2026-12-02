@@ -1,5 +1,4 @@
-﻿Imports Npgsql
-Imports System.Collections.Generic
+Imports Npgsql
 
 Public Class frmPOS_System
 
@@ -19,14 +18,20 @@ Public Class frmPOS_System
 
     Private finalTotal As Decimal = 0
     Private totalPaid As Decimal = 0
-    Private paymentDetails As New List(Of String)()
 
     Private paymentMethod As String = "Cash"
     Private cashAmount As Decimal = 0
     Private onlineAmount As Decimal = 0
+    Private cashChange As Decimal = 0
+    Private ReadOnly creditedOnlineReferences As New HashSet(Of String)(StringComparer.Ordinal)
     Private LoggedInUserID As Integer = 0
 
     Private Sub frmPOS_System_FormClosing(sender As Object, e As FormClosingEventArgs) Handles MyBase.FormClosing
+        If totalPaid > 0 Then
+            e.Cancel = True
+            MessageBox.Show("Complete the current paid transaction before leaving the POS.")
+            Return
+        End If
         SetUserStatus("OFFLINE")
         AuditLogger.LogAction("LOGOUT", "POS", $"User logged out | User: {LoggedInUser} | Branch: {UserBranchCode}")
     End Sub
@@ -37,11 +42,11 @@ Public Class frmPOS_System
                 Dim sql As String = "
                 UPDATE user_accounts
                 SET status = @NewStatus, last_login = NOW()
-                WHERE username = @User"
+                WHERE id = @User"
 
                 Using cmd As New NpgsqlCommand(sql, conn)
                     cmd.Parameters.AddValue("@NewStatus", status)
-                    cmd.Parameters.AddValue("@User", Login.txtUsername.Text.Trim())
+                    cmd.Parameters.AddWithValue("User", LoggedInUserID)
                     conn.Open()
                     cmd.ExecuteNonQuery()
                 End Using
@@ -53,20 +58,6 @@ Public Class frmPOS_System
     End Sub
 
     Private Sub DeterminePaymentMethod()
-        paymentMethod = "Cash"
-        cashAmount = 0
-        onlineAmount = 0
-
-        For Each line As String In paymentDetails
-            If line.StartsWith("Cash:") Then
-                Dim amtStr = line.Split("₱")(1).Trim()
-                Decimal.TryParse(amtStr, cashAmount)
-            ElseIf line.Contains("GCash") OrElse line.Contains("Maya") OrElse line.Contains("Online") OrElse line.Contains("Ref:") Then
-                Dim amtStr = line.Split("₱")(1).Split("|")(0).Trim()
-                Decimal.TryParse(amtStr, onlineAmount)
-            End If
-        Next
-
         If cashAmount > 0 AndAlso onlineAmount > 0 Then
             paymentMethod = "Split Payment (Cash + Online)"
         ElseIf onlineAmount > 0 Then
@@ -82,10 +73,13 @@ Public Class frmPOS_System
         txtBarcode.Clear()
         txtBarcode.Focus()
 
-        LoggedInUser = Login.txtUsername.Text.Trim()
+        Me.Text = "Cashier Dashboard | Point of Sale"
+        LoggedInUser = Login.LoggedInUsername
+        LoggedInUserID = Integer.Parse(Login.LoggedInUserID)
+        UserBranchCode = Login.LoggedInBranchID
+        BranchAccountID = Login.LoggedInAccountID
         txtAmountInput.Enabled = False
 
-        GetUserBranch()
         GetBranchDetails()
 
         rtbReceipt.ReadOnly = True
@@ -101,39 +95,13 @@ Public Class frmPOS_System
         AuditLogger.LogAction("LOGIN", "POS", $"User logged in | User: {LoggedInUser} | Branch: {UserBranchCode}")
     End Sub
 
-    Private Sub GetUserBranch()
-        Try
-            Using conn As NpgsqlConnection = DBConnection.CreateConnection()
-                Dim sql As String = "SELECT branch_id, full_name, account_id, user_id FROM user_accounts WHERE username = @Username"
-                Using cmd As New NpgsqlCommand(sql, conn)
-                    cmd.Parameters.AddValue("@Username", LoggedInUser)
-                    conn.Open()
-                    Using dr As NpgsqlDataReader = cmd.ExecuteReader()
-                        If dr.Read() Then
-                            UserBranchCode = dr("branch_id").ToString().Trim()
-                            LoggedInUser = dr("full_name").ToString().Trim()
-                            LoggedInUserID = CInt(dr("user_id"))
-                        Else
-                            UserBranchCode = "MAIN"
-                            LoggedInUser = "Unknown User"
-                            LoggedInUserID = 0
-                        End If
-                    End Using
-                End Using
-            End Using
-        Catch ex As Exception
-            MessageBox.Show("Error getting user branch: " & ex.Message, "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Warning)
-            UserBranchCode = "MAIN"
-            AuditLogger.LogAction("ERROR", "POS", $"Failed to load user branch | User: {LoggedInUser} | Error: {ex.Message}")
-        End Try
-    End Sub
-
     Private Sub GetBranchDetails()
         Try
             Using conn As NpgsqlConnection = DBConnection.CreateConnection()
-                Dim sql As String = "SELECT branch AS BranchName, address, tin, account_id FROM branches WHERE branch_id = @BranchCode"
+                Dim sql As String = "SELECT branch AS BranchName, address, tin, account_id FROM branches WHERE branch_id = @BranchCode AND account_id = @AccountID"
 
                 Using cmd As New NpgsqlCommand(sql, conn)
+                    cmd.Parameters.AddValue("@AccountID", BranchAccountID)
                     cmd.Parameters.AddValue("@BranchCode", UserBranchCode)
                     conn.Open()
                     Using dr As NpgsqlDataReader = cmd.ExecuteReader()
@@ -146,15 +114,14 @@ Public Class frmPOS_System
                             BranchName = UserBranchCode & " BRANCH"
                             BranchAddress = "Not Registered"
                             BranchTIN = "---"
-                            BranchAccountID = ""
                         End If
                     End Using
                 End Using
             End Using
         Catch ex As Exception
             BranchName = UserBranchCode & " BRANCH"
-            BranchAddress = "Muntinlupa City, Metro Manila"
-            BranchTIN = "138-647-329-002"
+            BranchAddress = ""
+            BranchTIN = ""
             AuditLogger.LogAction("WARNING", "POS", $"Using default branch details | Branch: {UserBranchCode}")
         End Try
     End Sub
@@ -167,14 +134,20 @@ Public Class frmPOS_System
             .RowHeadersVisible = False
             .SelectionMode = DataGridViewSelectionMode.FullRowSelect
             .ReadOnly = False
-            .EditMode = DataGridViewEditMode.EditProgrammatically
+            .EditMode = DataGridViewEditMode.EditOnKeystrokeOrF2
 
             .Columns.Add("Barcode", "Barcode")
             .Columns.Add("ProductName", "Product Name")
             .Columns.Add("Size", "Size")
             .Columns.Add("Price", "Price")
-            .Columns.Add("Qty", "Qty")
-            .Columns.Add("SubTotal", "Sub Total")
+            .Columns.Add("Qty", "Quantity")
+            .Columns.Add("SubTotal", "Amount")
+            .Columns.Add("Available", "Available Stock")
+            .Columns("Available").DisplayIndex = .Columns("Qty").DisplayIndex
+            For Each column As DataGridViewColumn In .Columns
+                column.ReadOnly = column.Name <> "Qty"
+            Next
+            .Columns("Qty").ValueType = GetType(Integer)
 
             .Columns("Price").DefaultCellStyle.Format = "N2"
             .Columns("SubTotal").DefaultCellStyle.Format = "N2"
@@ -194,6 +167,10 @@ Public Class frmPOS_System
     End Sub
 
     Private Sub AddProduct(barcode As String)
+        If totalPaid > 0 Then
+            MessageBox.Show("Payments have already been recorded. Complete this sale before changing the cart.")
+            Return
+        End If
         Try
             Using conn As NpgsqlConnection = DBConnection.CreateConnection()
                 Dim sql As String = "SELECT barcode, descriptions, size, price, available FROM inventory_information WHERE TRIM(barcode) = @bcode AND TRIM(branch_id) = @branchId"
@@ -214,6 +191,7 @@ Public Class frmPOS_System
                             Next
 
                             If existingRow IsNot Nothing Then
+                                existingRow.Cells("Available").Value = stockAvailable
                                 Dim currentQty As Integer = CInt(existingRow.Cells("Qty").Value)
                                 Dim newQty As Integer = currentQty + 1
 
@@ -238,14 +216,19 @@ Public Class frmPOS_System
                                     MessageBox.Show($"NOTICE: Only {stockAvailable} piece(s) left in stock for this product.", "Low Stock Alert", MessageBoxButtons.OK, MessageBoxIcon.Information)
                                 End If
 
+                                If dr.IsDBNull(dr.GetOrdinal("price")) Then
+                                    MessageBox.Show("This product has no selling price. Ask your administrator to set it in the Admin Portal.",
+                                                    "Product Pricing", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                                    Return
+                                End If
                                 Dim price As Decimal = CDec(dr("PRICE"))
-                                dgvCart.Rows.Add(dr("BARCODE"), dr("DESCRIPTIONS"), dr("SIZE"), price, 1, price)
+                                dgvCart.Rows.Add(dr("BARCODE"), dr("DESCRIPTIONS"), dr("SIZE"), price, 1, price, stockAvailable)
                                 AuditLogger.LogAction("ADD_TO_CART", "POS", $"Item added | Barcode: {barcode} | Name: {dr("DESCRIPTIONS")} | Price: {price:N2} | TransID: {currentOrderID}")
                             End If
 
                             ComputeTotal()
 
-                            If dgvCart.Rows.Count = 1 Then
+                            If String.IsNullOrEmpty(currentOrderID) Then
                                 currentOrderID = New Random().Next(10000000, 99999999).ToString()
                                 txtAmountInput.Enabled = True
                                 AuditLogger.LogAction("NEW_TRANS", "POS", $"New transaction started | TransID: {currentOrderID} | Cashier: {LoggedInUser}")
@@ -281,32 +264,53 @@ Public Class frmPOS_System
     End Function
 
     Private Sub dgvCart_KeyDown(sender As Object, e As KeyEventArgs) Handles dgvCart.KeyDown
-        If e.KeyCode = Keys.Enter AndAlso dgvCart.SelectedRows.Count > 0 Then
+        If e.KeyCode = Keys.Enter AndAlso dgvCart.CurrentRow IsNot Nothing AndAlso Not dgvCart.IsCurrentCellInEditMode Then
             e.SuppressKeyPress = True
-
-            Dim row As DataGridViewRow = dgvCart.SelectedRows(0)
-            Dim barcode As String = row.Cells("Barcode").Value.ToString().Trim()
-
-            Using frmQty As New frmProductQTY()
-                frmQty.Barcode = barcode
-                frmQty.CurrentQty = CInt(row.Cells("Qty").Value)
-                frmQty.UserBranchCode = UserBranchCode
-
-                If frmQty.ShowDialog() = DialogResult.OK Then
-                    Dim newQuantity As Integer = frmQty.CurrentQty
-                    Dim price As Decimal = CDec(row.Cells("Price").Value)
-
-                    row.Cells("Qty").Value = newQuantity
-                    row.Cells("SubTotal").Value = Math.Round(price * newQuantity, 2)
-
-                    ComputeTotal()
-                    AuditLogger.LogAction("EDIT_QTY", "POS", $"Item qty edited | Barcode: {barcode} | New Qty: {newQuantity} | TransID: {currentOrderID}")
-                End If
-            End Using
+            dgvCart.CurrentCell = dgvCart.CurrentRow.Cells("Qty")
+            dgvCart.BeginEdit(True)
         End If
     End Sub
 
+    Private Sub dgvCart_CellValidating(sender As Object, e As DataGridViewCellValidatingEventArgs) Handles dgvCart.CellValidating
+        If e.RowIndex < 0 OrElse dgvCart.Columns(e.ColumnIndex).Name <> "Qty" OrElse Not dgvCart.IsCurrentCellDirty Then Return
+
+        Dim row = dgvCart.Rows(e.RowIndex)
+        Dim quantity As Integer
+        Dim message As String = ""
+        If Not Integer.TryParse(Convert.ToString(e.FormattedValue), quantity) OrElse quantity < 1 Then
+            message = "Enter a whole quantity greater than zero."
+        Else
+            Try
+                Using conn = DBConnection.CreateConnection()
+                    Const sql As String = "SELECT COALESCE(available, 0) FROM inventory_information WHERE TRIM(barcode) = @barcode AND TRIM(branch_id) = @branch"
+                    Using cmd As New NpgsqlCommand(sql, conn)
+                        cmd.Parameters.AddValue("@barcode", CStr(row.Cells("Barcode").Value).Trim())
+                        cmd.Parameters.AddValue("@branch", UserBranchCode.Trim())
+                        conn.Open()
+                        Dim available = Convert.ToInt32(cmd.ExecuteScalar())
+                        row.Cells("Available").Value = available
+                        If quantity > available Then message = $"Only {available} units are available at this branch."
+                    End Using
+                End Using
+            Catch ex As NpgsqlException
+                message = "Could not verify branch stock. Retry or press Esc to cancel."
+            End Try
+        End If
+        row.ErrorText = message
+        e.Cancel = message.Length > 0
+        If e.Cancel Then MessageBox.Show(Me, message, "Quantity", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+    End Sub
+
+    Private Sub dgvCart_CellEndEdit(sender As Object, e As DataGridViewCellEventArgs) Handles dgvCart.CellEndEdit
+        If e.RowIndex < 0 OrElse dgvCart.Columns(e.ColumnIndex).Name <> "Qty" Then Return
+        Dim row = dgvCart.Rows(e.RowIndex)
+        row.ErrorText = ""
+        row.Cells("SubTotal").Value = Math.Round(CDec(row.Cells("Price").Value) * CInt(row.Cells("Qty").Value), 2)
+        ComputeTotal()
+    End Sub
+
     Public Sub ApplyPWDDiscount(discountPercentValue As Integer, vatExemptStatus As Boolean)
+        If totalPaid > 0 Then Return
         discountPercent = discountPercentValue
         isVATExempt = vatExemptStatus
         ComputeTotal()
@@ -332,7 +336,7 @@ Public Class frmPOS_System
         Dim vatableSales As Decimal = GetVatableSales()
 
         discountAmount = Math.Round(vatableSales * (discountPercent / 100), 2)
-        finalTotal = Math.Round(vatableSales - discountAmount, 2)
+        finalTotal = Math.Round(vatableSales - discountAmount + GetVatAmount(vatableSales), 2)
 
         RefreshDisplay()
     End Sub
@@ -344,14 +348,18 @@ Public Class frmPOS_System
 
         Dim currentInput As Decimal = 0
         Decimal.TryParse(txtAmountInput.Text.Trim(), currentInput)
-        Dim totalNowPaid As Decimal = Math.Round(totalPaid + currentInput, 2)
+        currentInput = Math.Max(0, Math.Round(currentInput, 2))
+        Dim totalNowPaid As Decimal = Math.Round(totalPaid, 2)
 
         Dim remainingBalance As Decimal = Math.Max(0, finalTotal - totalNowPaid)
-        Dim changeAmount As Decimal = Math.Max(0, totalNowPaid - finalTotal)
+        Dim changeAmount As Decimal = cashChange + Math.Max(0, currentInput - Math.Max(0, finalTotal - totalPaid))
         Dim amountPaidDisplay As Decimal = Math.Min(totalNowPaid, finalTotal)
 
         btnCheckOut.Text = finalTotal.ToString("N2")
         lblChange.Text = changeAmount.ToString("N2")
+        DeterminePaymentMethod()
+        Label6.Text = If(cashAmount > 0 AndAlso onlineAmount > 0, "Cash + Online", If(totalPaid = 0, "-", If(onlineAmount > 0, "Online", "Cash")))
+        dgvCart.ReadOnly = totalPaid > 0
 
         If remainingBalance > 0 Then
             lblRemainingBalance.Text = remainingBalance.ToString("N2")
@@ -445,32 +453,35 @@ Public Class frmPOS_System
         End If
     End Sub
 
-    Private Sub ProcessCashPayment()
+    Private Function ProcessCashPayment() As Boolean
         Dim inputAmt As Decimal = 0
         If Not Decimal.TryParse(txtAmountInput.Text.Trim(), inputAmt) OrElse inputAmt <= 0 Then
             MessageBox.Show("Please enter a valid amount greater than zero.", "Invalid Input", MessageBoxButtons.OK, MessageBoxIcon.Warning)
             AuditLogger.LogAction("PAY_FAILED", "POS", $"Invalid cash amount | TransID: {currentOrderID}")
-            Return
+            Return False
         End If
 
+        inputAmt = Math.Round(inputAmt, 2)
         Dim applyAmt As Decimal = Math.Min(inputAmt, finalTotal - totalPaid)
         If applyAmt <= 0 Then
             MessageBox.Show("No remaining balance to pay.", "Notice", MessageBoxButtons.OK, MessageBoxIcon.Information)
             txtAmountInput.Clear()
-            Return
+            Return False
         End If
 
+        If Not SaveCashPaymentToDB(applyAmt) Then Return False
         totalPaid = Math.Round(totalPaid + applyAmt, 2)
-        paymentDetails.Add($"Cash: ₱{applyAmt:N2}")
+        cashAmount += applyAmt
+        cashChange += Math.Max(0, Math.Round(inputAmt, 2) - applyAmt)
 
-        SaveCashPaymentToDB(applyAmt)
         AuditLogger.LogAction("CASH_PAY", "POS", $"Cash payment added | TransID: {currentOrderID} | Amount: {applyAmt:N2}")
 
         txtAmountInput.Clear()
         RefreshDisplay()
-    End Sub
+        Return True
+    End Function
 
-    Private Sub SaveCashPaymentToDB(amount As Decimal)
+    Private Function SaveCashPaymentToDB(amount As Decimal) As Boolean
         Try
             Using conn As NpgsqlConnection = DBConnection.CreateConnection()
                 Dim sql As String = "
@@ -491,11 +502,13 @@ Public Class frmPOS_System
                     cmd.ExecuteNonQuery()
                 End Using
             End Using
+            Return True
         Catch ex As Exception
             MessageBox.Show("Error saving cash payment: " & ex.Message, "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
             AuditLogger.LogAction("ERROR", "POS", $"Save cash pay error | TransID: {currentOrderID} | Error: {ex.Message}")
+            Return False
         End Try
-    End Sub
+    End Function
 
     Private Sub SaveSalesTransaction(ByVal changeValue As Decimal)
         Try
@@ -633,7 +646,12 @@ Public Class frmPOS_System
         End If
 
         Dim currentInput As Decimal = 0
-        Decimal.TryParse(txtAmountInput.Text.Trim(), currentInput)
+        If Not String.IsNullOrWhiteSpace(txtAmountInput.Text) AndAlso
+            (Not Decimal.TryParse(txtAmountInput.Text.Trim(), currentInput) OrElse currentInput < 0) Then
+            MessageBox.Show("Enter a valid cash amount or clear Amount Input.")
+            Return
+        End If
+        currentInput = Math.Round(currentInput, 2)
         Dim totalNowPaid As Decimal = Math.Round(totalPaid + currentInput, 2)
 
         If totalNowPaid < finalTotal Then
@@ -643,13 +661,9 @@ Public Class frmPOS_System
             Return
         End If
 
-        ' Idagdag ang huling bayad
-        If currentInput > 0 Then
-            Dim applyAmt As Decimal = Math.Min(currentInput, finalTotal - totalPaid)
-            If applyAmt > 0 Then
-                totalPaid = Math.Round(totalPaid + applyAmt, 2)
-                paymentDetails.Add($"Cash: ₱{applyAmt:N2}")
-            End If
+        If currentInput > 0 AndAlso totalPaid < finalTotal Then
+            If Not ProcessCashPayment() Then Return
+        Else
             txtAmountInput.Clear()
         End If
 
@@ -657,7 +671,8 @@ Public Class frmPOS_System
         DeterminePaymentMethod()
 
         ' ✅ DITO NA KUNIN ANG SUKLI — HINDI NA MABABAGO KAHIT ANONG MANGYARI
-        Dim finalChange As Decimal = Math.Max(0, totalPaid - finalTotal)
+        Dim finalChange As Decimal = cashChange
+        RefreshDisplay()
 
         DeductStockFromInventory()
 
@@ -699,6 +714,15 @@ Public Class frmPOS_System
             Return
         End If
 
+        'Commit the entered cash portion before offering the remaining amount online.
+        If Not String.IsNullOrWhiteSpace(txtAmountInput.Text) Then
+            Dim cashInput As Decimal
+            If Not Decimal.TryParse(txtAmountInput.Text, cashInput) OrElse cashInput < 0 Then
+                MessageBox.Show("Enter a valid cash amount or clear Amount Input before paying online.")
+                Return
+            End If
+            If cashInput > 0 AndAlso Not ProcessCashPayment() Then Return
+        End If
         Dim remainingToPay As Decimal = Math.Round(finalTotal - totalPaid, 2)
         If remainingToPay <= 0 Then
             MessageBox.Show("This transaction is already fully paid.", "Notice", MessageBoxButtons.OK, MessageBoxIcon.Information)
@@ -709,10 +733,15 @@ Public Class frmPOS_System
         Using frmOnline As New frmOnlinePayment()
             frmOnline.TransID = currentOrderID
             frmOnline.RemainingBalance = remainingToPay
-            If frmOnline.ShowDialog() = DialogResult.OK Then
+            If frmOnline.ShowDialog(Me) = DialogResult.OK Then
+                If Not String.IsNullOrWhiteSpace(frmOnline.ReferenceNo) AndAlso
+                    Not creditedOnlineReferences.Add(frmOnline.PaymentMethod & ":" & frmOnline.ReferenceNo) Then
+                    MessageBox.Show("This online payment is already included in the sale.")
+                    Return
+                End If
                 Dim payAmount As Decimal = Math.Min(Math.Round(frmOnline.PaidAmount, 2), remainingToPay)
                 totalPaid = Math.Round(totalPaid + payAmount, 2)
-                paymentDetails.Add($"{frmOnline.PaymentMethod}: ₱{payAmount:N2} | Ref: {If(String.IsNullOrEmpty(frmOnline.ReferenceNo), "None", frmOnline.ReferenceNo)}")
+                onlineAmount += payAmount
                 AuditLogger.LogAction("ONLINE_PAY", "POS", $"Online payment added | TransID: {currentOrderID} | Method: {frmOnline.PaymentMethod} | Amount: {payAmount:N2} | Ref: {frmOnline.ReferenceNo}")
                 RefreshDisplay()
             End If
@@ -720,6 +749,10 @@ Public Class frmPOS_System
     End Sub
 
     Private Sub btnDiscount_Click(sender As Object, e As EventArgs) Handles btnDiscount.Click
+        If totalPaid > 0 Then
+            MessageBox.Show("Apply discounts before accepting payment.")
+            Return
+        End If
         If dgvCart.Rows.Count = 0 Then
             MessageBox.Show("No items in the cart to apply discount.", "Empty Transaction", MessageBoxButtons.OK, MessageBoxIcon.Warning)
             Return
@@ -732,6 +765,10 @@ Public Class frmPOS_System
     End Sub
 
     Private Sub btnVoid_Click(sender As Object, e As EventArgs) Handles btnVoid.Click
+        If totalPaid > 0 Then
+            MessageBox.Show("Payments have already been recorded. Complete this sale before changing the cart.")
+            Return
+        End If
         If dgvCart.SelectedRows.Count = 0 Then
             MessageBox.Show("Please select an item to remove.", "No Item Selected", MessageBoxButtons.OK, MessageBoxIcon.Warning)
             Return
@@ -746,6 +783,10 @@ Public Class frmPOS_System
     End Sub
 
     Private Sub btnCancelTransaction_Click(sender As Object, e As EventArgs) Handles btnCancelTransaction.Click
+        If totalPaid > 0 Then
+            MessageBox.Show("This transaction has recorded payments. Complete the sale; refunds must be handled separately.")
+            Return
+        End If
         If MessageBox.Show("Cancel the entire transaction?", "CodeNect System Alliance", MessageBoxButtons.YesNo, MessageBoxIcon.Question) = DialogResult.Yes Then
             AuditLogger.LogAction("CANCEL_TRANS", "POS", $"Transaction cancelled | TransID: {currentOrderID} | Total: {finalTotal:N2}")
             ResetAll()
@@ -754,9 +795,7 @@ Public Class frmPOS_System
 
     Private Sub btnExit_Click(sender As Object, e As EventArgs) Handles btnExit.Click
         If MessageBox.Show("Are you sure you want to exit/logout?", "Confirm", MessageBoxButtons.YesNo, MessageBoxIcon.Question) = DialogResult.Yes Then
-            SetUserStatus("OFFLINE")
-            Me.Hide()
-            Login.Show()
+            Me.Close()
         End If
     End Sub
 
@@ -779,21 +818,28 @@ Public Class frmPOS_System
         isVATExempt = False
         finalTotal = 0
         totalPaid = 0
-        paymentDetails.Clear()
         cashAmount = 0
         onlineAmount = 0
+        cashChange = 0
+        creditedOnlineReferences.Clear()
+        dgvCart.ReadOnly = False
+        Label6.Text = "-"
         paymentMethod = "Cash"
         currentOrderID = ""
     End Sub
 
     Private Sub Button1_Click(sender As Object, e As EventArgs) Handles Button1.Click
         AuditLogger.LogAction("OPEN_CASH_DECL", "POS", "Opened Cash Declaration form")
-        frmCash_Declaration.Show()
+        frmCash_Declaration.Show(Me)
     End Sub
 
     Private Sub Button2_Click(sender As Object, e As EventArgs) Handles Button2.Click
+        If totalPaid > 0 Then
+            MessageBox.Show("Complete the partially paid sale before holding another transaction.")
+            Return
+        End If
         AuditLogger.LogAction("OPEN_HOLD", "POS", $"Opened Hold Transaction | TransID: {currentOrderID}")
-        frmHold_Transaction.Show()
+        frmHold_Transaction.Show(Me)
         Me.Enabled = False
         frmHold_Transaction.TopMost = True
     End Sub

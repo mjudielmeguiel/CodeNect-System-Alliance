@@ -161,7 +161,7 @@ Public Class Select_Branch
             ' ✅ Hanapin ang ADD_Branch form — pupunan lang ang Branch Name
             Dim frm As ADD_Branch = Application.OpenForms.OfType(Of ADD_Branch)().FirstOrDefault()
             If frm Is Nothing Then
-                MessageBox.Show("❌ Buksan muna ang **Add New Branch** form bago pumili ng branch.", "Paalala", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                MessageBox.Show("❌ Open the **Add New Branch** form first before selecting a branch.", "Notice", MessageBoxButtons.OK, MessageBoxIcon.Warning)
                 Return
             End If
 
